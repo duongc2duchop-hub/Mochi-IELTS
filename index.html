@@ -1414,7 +1414,7 @@ async function callGeminiJson(prompt) {
   startCooldownTimer();
 
   const errors = [];
-  const baseHost = "[https://generativelanguage.googleapis.com](https://generativelanguage.googleapis.com)";
+ const baseHost = "https://generativelanguage.googleapis.com";
 
   for (const model of MODEL_CHAIN) {
     const maxAttempts = model === "gemini-3.5-flash" ? 2 : 1;
