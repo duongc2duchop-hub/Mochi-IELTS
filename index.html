@@ -393,9 +393,9 @@
     const MODEL = 'gemini-3.5-flash-lite';
     const COLS = ['word','pos','ipa_uk','ipa_us','cefr','vi','en','syn','ant','collocation','example'];
     const KEYS = {
-      api: 'mochi_key_v10', fb: 'mochi_fb_v10', vocab: 'mochi_vocab_v10', folders: 'mochi_folders_v10',
-      vault: 'mochi_vault_v10', samples: 'mochi_samples_v10', autoLearn: 'mochi_autolearn_v10',
-      autoAdv: 'mochi_autoadv_v10', stats: 'mochi_stats_v10', night: 'mochi_night_v10', wide: 'mochi_wide_v10'
+      api: 'mochi_key_v11', fb: 'mochi_fb_v11', vocab: 'mochi_vocab_v11', folders: 'mochi_folders_v11',
+      vault: 'mochi_vault_v11', samples: 'mochi_samples_v11', autoLearn: 'mochi_autolearn_v11',
+      autoAdv: 'mochi_autoadv_v11', stats: 'mochi_stats_v11', night: 'mochi_night_v11', wide: 'mochi_wide_v11'
     };
     const seedVocab = [
       { word: 'mitigate', pos: 'v', ipa_uk: '/ˈmɪt.ɪ.ɡeɪt/', ipa_us: '/ˈmɪt.ə.ɡeɪt/', cefr: 'C1', vi: 'giảm nhẹ, làm dịu', en: 'reduce severity or harm', syn: 'alleviate, lessen', ant: 'aggravate', collocation: 'mitigate traffic congestion', example: 'Smart signals help mitigate congestion.', folder: 'Urban', topic: 'Urban', level: 1, streak: 0, dueDate: todayISO() },
@@ -699,19 +699,183 @@
     const nextDrillBtn = document.getElementById('btn-next-drill');
     nextDrillBtn.onclick = () => { if (!spellingUnlocked) return; cardIdx++; renderDrill(); };
 
+    // Strict IELTS AI Grading Engine
+    function calBlock(skill) {
+      if (!autoToggle.checked || !vault.length) return '';
+      const rel = vault.filter(m => m.skill==='BOTH' || m.skill===skill).slice(-6);
+      return rel.length ? '\n\nKHO TỰ HỌC AI:\n' + rel.map((m,i)=>`${i+1}. [${m.type}] Band:${m.band} | ${m.note}`).join('\n') : '';
+    }
+
+    function normalizeBand(val, fallback = 5.5) {
+      const n = Number(String(val ?? '').replace(',', '.').match(/\d+(\.\d+)?/)?.[0]);
+      if (!Number.isFinite(n)) return fallback;
+      const clamped = Math.max(0, Math.min(9, n));
+      return Math.round(clamped * 2) / 2;
+    }
+
+    function calcIeltsOverall(scores) {
+      const nums = scores.map(s => normalizeBand(s, 0));
+      const avg = nums.reduce((a, b) => a + b, 0) / Math.max(nums.length, 1);
+      return Math.round(avg * 2) / 2;
+    }
+
+    function splitNumberedSentences(text) {
+      const sents = String(text || '')
+        .replace(/\r\n/g, '\n')
+        .split(/(?<=[.!?])\s+|\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      return sents.map((s, i) => `[${i + 1}] ${s}`).join('\n');
+    }
+
+    function getStrictExaminerSystem(skill) {
+      const base = [
+        `Bạn là giám khảo IELTS ${skill} cực kỳ khắt khe, chấm đúng chuẩn Band Descriptors chính thức (bước 0.5, không nương tay).`,
+        'Bắt buộc kiểm tra:',
+        '1. Off-topic / lạc đề / thiếu trả lời đủ các vế câu hỏi -> trần TR/TA hoặc FC ở mức 5.0-6.0.',
+        '2. Mâu thuẫn logic, tự bẻ ý, lặp ý rỗng hoặc thiếu liên kết mệnh đề -> hạ CC/FC và ghi rõ ở phần logic_audit.',
+        '3. Độ phức tạp từ vựng & collocation: chỉ tính từ vựng học thuật/tự nhiên đúng ngữ cảnh; lạm dụng từ khó sai nghĩa bị phạt LR.',
+        '4. Ngữ pháp & độ dài: đoạn văn cần >2 câu (lý tưởng 4-6 câu); bắt lỗi chia thì, mạo từ, giới từ, hòa hợp chủ-vị, câu cụt.',
+        '5. Sửa từng câu (sentence_fixes): PHẢI bao phủ ĐỦ MỌI CÂU từ [1] đến [N]; cột fixed là câu/cụm thay thế liền mạch, KHÔNG viết lời nhận xét thay cho câu sửa.',
+        '6. Điểm số từng tiêu chí phải là số thực bước 0.5 từ 0 đến 9.'
+      ];
+      if (skill === 'SPEAKING') {
+        base.push('7. Với Speaking: phân tích ipa_map cho từ khóa/từ dễ sai trọng âm, âm cuối, nối âm; chỉ ra lỗi phát âm/nhịp nói nếu có.');
+      }
+      return base.join('\n') + calBlock(skill);
+    }
+
+    function normalizeGradingPayload(rawObj, skill, sentencesCount) {
+      const obj = rawObj && typeof rawObj === 'object' ? rawObj : {};
+      const keys = skill === 'WRITING' ? ['tr', 'cc', 'lr', 'gra'] : ['fc', 'lr', 'gra', 'pr'];
+      const criteria = {};
+      for (const k of keys) criteria[k] = normalizeBand(obj[k], 5.5);
+      const overall = calcIeltsOverall(keys.map(k => criteria[k]));
+
+      const rawFixes = Array.isArray(obj.sentence_fixes) ? obj.sentence_fixes : [];
+      const sentence_fixes = rawFixes.map((item, idx) => ({
+        index: Number(item?.index) || idx + 1,
+        original: String(item?.original || '').trim(),
+        fixed: String(item?.fixed || '').trim(),
+        issue: String(item?.issue || '').trim()
+      }));
+
+      const errors = Array.isArray(obj.errors) ? obj.errors : [];
+      const normalizedErrors = errors.map(e => ({
+        tag: String(e?.tag || 'Lỗi').trim(),
+        quote: String(e?.quote || '').trim(),
+        fix: String(e?.fix || '').trim(),
+        explain: String(e?.explain || '').trim()
+      }));
+
+      const ipa_map = Array.isArray(obj.ipa_map)
+        ? obj.ipa_map.map(x => ({ word: String(x?.word || '').trim(), ipa: String(x?.ipa || '').trim() })).filter(x => x.word)
+        : [];
+
+      const coverageWarning =
+        sentencesCount > 0 && sentence_fixes.length < sentencesCount
+          ? ` (Lưu ý: AI mới sửa ${sentence_fixes.length}/${sentencesCount} câu, bấm Chấm lại nếu cần đủ 100%.)`
+          : '';
+
+      return {
+        overall,
+        ...criteria,
+        off_topic: Boolean(obj.off_topic),
+        logic_audit: String(obj.logic_audit || '').trim(),
+        feedback: (String(obj.feedback || '').trim() + coverageWarning).trim(),
+        model_answer: String(obj.model_essay || obj.model_answer || '').trim(),
+        sentence_fixes,
+        errors: normalizedErrors,
+        ipa_map
+      };
+    }
+
     async function callGemini(sys, user, json = true) {
       const apiKey = keyInput.value.trim();
-      if (!apiKey) { toast('Nhập Gemini API Key trong Cài đặt.'); throw new Error('NO_KEY'); }
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ systemInstruction:{parts:[{text:sys}]}, contents:[{role:'user',parts:[{text:user}]}], generationConfig:json?{responseMimeType:'application/json'}:{} })
+      if (!apiKey) {
+        toast('Nhập Gemini API Key trong Cài đặt.');
+        throw new Error('NO_KEY');
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: [{ role: 'user', parts: [{ text: user }] }],
+          generationConfig: json
+            ? { responseMimeType: 'application/json', temperature: 0.2 }
+            : { temperature: 0.35 }
+        })
       });
-      const data = await res.json().catch(()=>({}));
-      if (!res.ok) { const m = data?.error?.message || `HTTP ${res.status}`; toast(`AI lỗi: ${m}`); throw new Error(m); }
-      const raw = (data?.candidates?.[0]?.content?.parts || []).map(p=>p.text||'').join('').trim();
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const m = data?.error?.message || `HTTP ${res.status}`;
+        toast(`AI lỗi: ${m}`);
+        throw new Error(m);
+      }
+
+      const raw = (data?.candidates?.[0]?.content?.parts || [])
+        .map(p => p.text || '')
+        .join('')
+        .trim();
+
       if (!json) return raw;
-      try { return JSON.parse(raw.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/\s*```$/i,'').trim()); }
-      catch { toast('AI trả về JSON lỗi, thử lại.'); throw new Error('BAD_JSON'); }
+
+      const cleaned = raw
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            return JSON.parse(match[0]);
+          } catch {}
+        }
+        toast('AI trả về JSON lỗi, thử bấm lại.');
+        throw new Error('BAD_JSON');
+      }
+    }
+
+    async function gradeIeltsStrict({ skill, promptText, text, targetWords = [] }) {
+      const numbered = splitNumberedSentences(text);
+      const sentencesCount = numbered ? numbered.split('\n').length : 0;
+      const sys = getStrictExaminerSystem(skill);
+
+      const schemaHint =
+        skill === 'WRITING'
+          ? '{"off_topic":false,"tr":0,"cc":0,"lr":0,"gra":0,"logic_audit":"","feedback":"","model_essay":"","sentence_fixes":[{"index":1,"original":"","fixed":"","issue":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}'
+          : '{"off_topic":false,"fc":0,"lr":0,"gra":0,"pr":0,"logic_audit":"","feedback":"","model_answer":"","ipa_map":[{"word":"","ipa":""}],"sentence_fixes":[{"index":1,"original":"","fixed":"","issue":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}';
+
+      const user = [
+        promptText ? `Đề bài: ${promptText}` : '',
+        targetWords.length ? `Từ vựng mục tiêu kỳ vọng: ${targetWords.join(', ')}` : '',
+        `Tổng số câu: ${sentencesCount}`,
+        `Các câu đánh số:\n${numbered}`,
+        `Trả về đúng JSON theo mẫu: ${schemaHint}`
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      const rawObj = await callGemini(sys, user, true);
+      return normalizeGradingPayload(rawObj, skill, sentencesCount);
+    }
+
+    function buildReviewRows(payload) {
+      const fixRows = (payload.sentence_fixes || []).map(f =>
+        `<tr><td><span class="tag">Câu ${f.index}</span><br/>${f.original || ''}</td><td class="fix-col">${f.fixed || ''}</td><td>${f.issue || 'Sửa liền mạch theo chuẩn IELTS'}</td></tr>`
+      );
+      const errRows = (payload.errors || []).map(e =>
+        `<tr><td><span class="err-badge">${e.tag || 'Lỗi'}</span><br/>${e.quote || ''}</td><td class="fix-col">${e.fix || ''}</td><td>${e.explain || ''}</td></tr>`
+      );
+      return [...fixRows, ...errRows].join('');
     }
 
     function maskWord(text, word) { return (text || '').replace(new RegExp(`\\b${word}\\b`, 'gi'), '_____'); }
@@ -811,12 +975,6 @@
     async function syncL3Lock(ans) { if (l3BlankOk && l3McOk) { spellingUnlocked=true; nextDrillBtn.disabled=false; nextDrillBtn.textContent='✓ Nhấn Enter — Mức tiếp theo'; await recordAnswer(ans,true,false); } }
 
     // Writing Lab & word tracker
-    const STRICT = '(1) Bám sát IELTS Band Descriptor, soi lạc đề & mâu thuẫn logic; (2) Cột fix PHẢI là câu/cụm thay thế liền mạch cho TỪNG câu trong bài; (3) Liệt kê lỗi theo thứ tự.';
-    function calBlock(skill) {
-      if (!autoToggle.checked || !vault.length) return '';
-      const rel = vault.filter(m => m.skill==='BOTH' || m.skill===skill).slice(-6);
-      return rel.length ? '\n\nKHO TỰ HỌC AI:\n' + rel.map((m,i)=>`${i+1}. [${m.type}] Band:${m.band} | ${m.note}`).join('\n') : '';
-    }
     const essayEl = document.getElementById('w-essay');
     essayEl.addEventListener('input', () => {
       const txt = essayEl.value;
@@ -832,15 +990,17 @@
       const essay = essayEl.value.trim(), prompt = document.getElementById('w-prompt').value.trim();
       const sents = essay.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean);
       if (sents.length < 2) return toast('Đoạn văn cần >2 câu (lý tưởng 4–6 câu).');
-      const p = await callGemini(`Giám khảo IELTS Writing. ${STRICT} JSON: {"overall":0,"tr":0,"cc":0,"lr":0,"gra":0,"feedback":"","model_essay":"","errors":[{"tag":"","quote":"","fix":"","explain":""}]}`+calBlock('WRITING'), `Đề: ${prompt}\nSố câu: ${sents.length}\nBài:\n${essay}`);
+      const p = await gradeIeltsStrict({ skill: 'WRITING', promptText: prompt, text: essay, targetWords: vocab.map(x => x.word) });
       lastWriting = { prompt, essay, p };
       document.getElementById('w-result').classList.remove('hidden');
       ['overall','tr','cc','lr','gra'].forEach(k => document.getElementById('w-'+k).textContent = p[k] ?? '-');
-      document.getElementById('w-feedback').textContent = p.feedback || '';
-      document.getElementById('w-model').textContent = p.model_essay || '';
-      document.getElementById('w-errors-body').innerHTML = (p.errors||[]).map(e=>`<tr><td><span class="err-badge">${e.tag||'Câu/Lỗi'}</span><br/>${e.quote||''}</td><td class="fix-col">${e.fix||''}</td><td>${e.explain||''}</td></tr>`).join('');
+      const offBadge = p.off_topic ? '<div class="msg-bad" style="margin-bottom:4px">⚠️ Cảnh báo lạc đề (Off-topic)</div>' : '';
+      const logicBox = p.logic_audit ? `<div class="muted" style="margin-top:6px"><strong>Logic:</strong> ${p.logic_audit}</div>` : '';
+      document.getElementById('w-feedback').innerHTML = `${offBadge}${p.feedback || ''}${logicBox}`;
+      document.getElementById('w-model').textContent = p.model_answer || '';
+      document.getElementById('w-errors-body').innerHTML = buildReviewRows(p);
     };
-    document.getElementById('btn-w-save-good').onclick = async () => { if(!lastWriting) return; savedSamples.unshift({skill:'WRITING',type:'mẫu sửa',band:String(lastWriting.p.overall),note:lastWriting.p.model_essay||'Mẫu chuẩn',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài sửa mẫu.'); };
+    document.getElementById('btn-w-save-good').onclick = async () => { if(!lastWriting) return; savedSamples.unshift({skill:'WRITING',type:'mẫu sửa',band:String(lastWriting.p.overall),note:lastWriting.p.model_answer||'Mẫu chuẩn',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài sửa mẫu.'); };
     document.getElementById('btn-w-save-fix').onclick = async () => { if(!lastWriting) return; const b=prompt('Band đúng:'); const n=prompt('Luật sửa lệch:'); vault.push({skill:'WRITING',type:'sửa lệch',band:b||String(lastWriting.p.overall),note:n||'Hạ band khi mâu thuẫn logic.',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu luật.'); };
 
     // Speaking Studio (MediaRecorder + SpeechRecognition + IPA)
@@ -859,14 +1019,16 @@
     document.getElementById('sp-stop').onclick = () => { clearInterval(spTimerId); if(rec) rec.stop(); if(mr&&mr.state!=='inactive') mr.stop(); };
     document.getElementById('sp-grade').onclick = async () => {
       const txt = document.getElementById('sp-transcript').value.trim(); if(!txt) return toast('Chưa có transcript.');
-      const p = await callGemini(`Giám khảo IELTS Speaking. ${STRICT} Kèm ipa_map & model_answer. JSON: {"overall":0,"fc":0,"lr":0,"gra":0,"pr":0,"feedback":"","model_answer":"","ipa_map":[{"word":"","ipa":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}`+calBlock('SPEAKING'), `Transcript:\n${txt}`);
+      const p = await gradeIeltsStrict({ skill: 'SPEAKING', promptText: '', text: txt, targetWords: vocab.map(x => x.word) });
       lastSpeaking = { txt, p };
       document.getElementById('sp-ipa-map').innerHTML = (p.ipa_map||[]).map(x=>`<span class="ipa-chip"><strong>${x.word}</strong> ${x.ipa}</span>`).join('');
       document.getElementById('sp-result').classList.remove('hidden');
       ['overall','fc','lr','gra','pr'].forEach(k => document.getElementById('sp-'+k).textContent = p[k] ?? '-');
-      document.getElementById('sp-feedback').textContent = p.feedback || '';
+      const offBadge = p.off_topic ? '<div class="msg-bad" style="margin-bottom:4px">⚠️ Cảnh báo lạc đề (Off-topic)</div>' : '';
+      const logicBox = p.logic_audit ? `<div class="muted" style="margin-top:6px"><strong>Logic:</strong> ${p.logic_audit}</div>` : '';
+      document.getElementById('sp-feedback').innerHTML = `${offBadge}${p.feedback || ''}${logicBox}`;
       document.getElementById('sp-model').textContent = p.model_answer || '';
-      document.getElementById('sp-errors-body').innerHTML = (p.errors||[]).map(e=>`<tr><td><span class="err-badge">${e.tag||'Câu/Lỗi'}</span><br/>${e.quote||''}</td><td class="fix-col">${e.fix||''}</td><td>${e.explain||''}</td></tr>`).join('');
+      document.getElementById('sp-errors-body').innerHTML = buildReviewRows(p);
     };
     document.getElementById('sp-save-good').onclick = async () => { if(!lastSpeaking) return; savedSamples.unshift({skill:'SPEAKING',type:'mẫu sửa',band:String(lastSpeaking.p.overall),note:lastSpeaking.p.model_answer||'Mẫu chuẩn',excerpt:lastSpeaking.txt.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài sửa mẫu.'); };
     document.getElementById('sp-save-fix').onclick = async () => { if(!lastSpeaking) return; const b=prompt('Band đúng:'); const n=prompt('Luật sửa lệch:'); vault.push({skill:'SPEAKING',type:'sửa lệch',band:b||String(lastSpeaking.p.overall),note:n||'Hạ band khi mâu thuẫn logic.',excerpt:lastSpeaking.txt.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu luật.'); };
