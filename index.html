@@ -3,299 +3,365 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MochiIELTS Pro — Complete Edition</title>
+  <title>MochiIELTS Pro — Focus Workspace</title>
   <link rel="manifest" id="pwa-manifest" />
-  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
-      --bg: #f4f6fb; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
-      --primary: #4338ca; --primary-dark: #1e1b4b; --accent: #0ea5e9;
-      --border: #e2e8f0; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --brand: #3730a3;
+      --brand-soft: #eef2ff;
+      --ok: #047857;
+      --bad: #b91c1c;
+      --shadow: 0 1px 3px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.04);
+    }
+    body.night {
+      --bg: #0b1020;
+      --surface: #12192c;
+      --surface-2: #172038;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #24304d;
+      --brand: #6366f1;
+      --brand-soft: rgba(99,102,241,.16);
+      --shadow: none;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
-    header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff; padding: 16px 22px; display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30;
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, -apple-system, sans-serif; }
+
+    /* Top Focus Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      height: 60px; padding: 0 20px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    .toolbar, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
+    .status-dot { width: 8px; height: 8px; border-radius: 999px; background: #10b981; }
+    .nav-scroll {
+      display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none;
+      padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 7px 12px; border-radius: 9px; font-size: .86rem; font-weight: 600;
+      white-space: nowrap; cursor: pointer; transition: .15s ease;
+    }
+    .nav-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
     button, select, input, textarea {
-      font: inherit; border-radius: 10px; border: 1px solid var(--border); padding: 8px 12px; background: #fff; color: var(--ink);
+      font: inherit; color: var(--ink); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
     }
-    button { font-weight: 600; cursor: pointer; }
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.ghost { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.28); }
-    button.danger { background: #fee2e2; color: var(--bad); border-color: #fecaca; }
-    .app-shell { max-width: 1240px; margin: 18px auto; padding: 0 16px 64px; display: grid; gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 4px 18px rgba(15,23,42,.04); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+    button { font-weight: 600; font-size: .88rem; cursor: pointer; transition: .15s ease; }
+    button:hover { border-color: var(--brand); }
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button.danger { background: rgba(185,28,28,.1); color: var(--bad); border-color: rgba(185,28,28,.25); }
+    .icon-btn { padding: 7px 10px; background: var(--surface-2); }
+
+    /* Single-Pane Workspace */
+    .workspace { max-width: 1040px; margin: 28px auto; padding: 0 20px 72px; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn .16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .surface { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .panel-head h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.015em; }
+    .muted { color: var(--muted); font-size: .88rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--brand-soft); color: var(--brand); }
     .hidden { display: none !important; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; background: #eef2ff; color: var(--primary-dark); padding: 4px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; }
-    .muted { color: var(--muted); font-size: .9rem; }
-    .folder-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .folder-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; }
-    .folder-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* 3D Flashcard */
-    .scene { perspective: 1200px; min-height: 270px; cursor: pointer; }
-    .card-3d {
-      position: relative; width: 100%; min-height: 270px; transform-style: preserve-3d;
-      transition: transform .55s cubic-bezier(.22,.8,.36,1);
-    }
+    .scene { perspective: 1200px; cursor: pointer; margin: 14px 0; }
+    .card-3d { position: relative; min-height: 250px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,.8,.36,1); }
     .card-3d.flipped { transform: rotateY(180deg); }
     .face {
-      position: inset; position: absolute; inset: 0; backface-visibility: hidden;
-      background: linear-gradient(180deg, #ffffff, #f8faff); border: 2px solid #c7d2fe;
-      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
     }
-    .face.back { transform: rotateY(180deg); background: #f0f9ff; border-color: #bae6fd; text-align: left; }
-    .spotlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
-    .spot-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .face.back { transform: rotateY(180deg); gap: 10px; }
+    .meta-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .meta-tile small { display: block; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
 
     /* Chart */
-    .bar-wrap { display: flex; align-items: flex-end; gap: 10px; height: 120px; padding-top: 22px; }
-    .bar { flex: 1; background: linear-gradient(180deg, #4f46e5, #1e1b4b); border-radius: 10px 10px 0 0; min-height: 10px; position: relative; }
-    .bar span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .bars { display: flex; align-items: flex-end; gap: 12px; height: 112px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .bar { flex: 1; background: var(--brand); border-radius: 8px 8px 0 0; min-height: 8px; position: relative; opacity: .9; }
+    .bar span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
-    /* Scores & Table */
-    .score-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; }
-    .score-box { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border-radius: 12px; padding: 12px; text-align: center; }
-    .score-box .val { font-size: 1.45rem; font-weight: 800; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .92rem; }
-    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
-    th { background: #f1f5f9; }
-    .err-chip { display: inline-block; background: #fee2e2; color: var(--bad); padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-bottom: 4px; }
-    .fix-text { color: var(--ok); font-weight: 700; }
-    .ipa-token { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 8px; background: #eef2ff; font-size: .88rem; }
-    .toast {
-      position: fixed; right: 18px; bottom: 18px; background: var(--primary-dark); color: #fff;
-      padding: 12px 16px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.22); z-index: 60; font-weight: 600;
-    }
-    @media (max-width: 720px) { .score-strip { grid-template-columns: repeat(2, 1fr); } }
+    /* Band Strip & Table */
+    .bands { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+    .band-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .band-cell .num { font-size: 1.4rem; font-weight: 800; color: var(--brand); margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9rem; }
+    th, td { border: 1px solid var(--border); padding: 11px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; }
+    .err-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: .75rem; font-weight: 700; background: rgba(185,28,28,.12); color: var(--bad); margin-bottom: 5px; }
+    .fix-col { color: var(--ok); font-weight: 700; }
+    .ipa-chip { display: inline-block; margin: 3px; padding: 4px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: .84rem; }
+
+    /* Settings Drawer */
+    .backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.52); z-index: 60; display: flex; justify-content: flex-end; }
+    .drawer { width: min(420px, 92vw); height: 100%; background: var(--surface); border-left: 1px solid var(--border); padding: 22px; overflow-y: auto; display: grid; gap: 16px; align-content: start; }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 80; background: var(--brand); color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 600; font-size: .88rem; }
+    @media (max-width: 720px) { .bands { grid-template-columns: repeat(2, 1fr); } .topbar { padding: 0 12px; } .workspace { padding: 0 12px 64px; } }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>MochiIELTS Pro — Complete Edition</h1>
-      <div class="muted" style="color:#c7d2fe">17 tiêu chí gốc · Self-Calibrating AI (Writing + Speaking) · Firebase Sync</div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" id="sync-dot" title="Sẵn sàng"></span>
+      <span>MochiIELTS Pro</span>
     </div>
-    <div class="toolbar">
-      <button class="ghost" id="btn-install">📲 Cài App</button>
-      <button class="ghost" id="btn-ring-test">🔔 Test chuông</button>
-      <button class="ghost" id="btn-ics">📅 Xuất .ics (7h/12h/23h)</button>
-      <button class="ghost" id="btn-export-xlsx">📊 Xuất Excel 11 cột</button>
-      <label class="ghost" style="padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.28);cursor:pointer;font-weight:600">
-        📥 Nhập Excel/CSV 11 cột <input type="file" id="file-vocab" accept=".csv,.tsv,.txt,.json" hidden />
-      </label>
+    <nav class="nav-scroll" role="tablist">
+      <button class="nav-btn active" data-panel="vocab">Flashcards</button>
+      <button class="nav-btn" data-panel="practice">5 Cấp độ</button>
+      <button class="nav-btn" data-panel="writing">Writing Lab</button>
+      <button class="nav-btn" data-panel="speaking">Speaking</button>
+      <button class="nav-btn" data-panel="sample">Bóc tách mẫu</button>
+      <button class="nav-btn" data-panel="vault">Kho tự học (<span id="vault-count">0</span>)</button>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-night" title="Chế độ đêm">🌙</button>
+      <button class="icon-btn" id="btn-drawer">⚙️ Cài đặt</button>
     </div>
   </header>
 
-  <div class="app-shell">
-    <!-- Config & Reminder Banner -->
-    <section class="card">
-      <div class="grid-2">
+  <main class="workspace">
+    <!-- 1. FLASHCARDS -->
+    <section id="panel-vocab" class="panel active surface">
+      <div class="panel-head">
         <div>
-          <label class="muted">Gemini API Key (lưu cục bộ)</label>
-          <div class="row" style="margin-top:6px">
-            <input type="password" id="gemini-key" placeholder="AIza..." style="flex:1" />
-            <button class="primary" id="save-key">Lưu Key</button>
-          </div>
+          <h2>Folder / Set &amp; 3D Flashcards</h2>
+          <div class="muted" id="daily-goal-text">Mục tiêu hôm nay: 0/20 từ · Nhắc lịch 7h · 12h · 23h</div>
         </div>
-        <div>
-          <label class="muted">Firebase Realtime DB URL (đồng bộ từ vựng & kho tự học)</label>
-          <div class="row" style="margin-top:6px">
-            <input type="text" id="fb-url" value="https://learning-vocabulary-bf935-default-rtdb.firebaseio.com" style="flex:1" />
-            <button id="sync-now">Đồng bộ ngay</button>
-          </div>
-        </div>
-      </div>
-      <div class="row" style="margin-top:12px;justify-content:space-between">
         <div class="row">
-          <span class="pill">⏰ Nhắc lịch 7:00 · 12:00 · 23:00</span>
-          <span class="muted" id="reminder-status">Đang chạy bộ đếm chuông Web Audio trong app</span>
-        </div>
-        <label class="row"><input type="checkbox" id="auto-learn-toggle" checked /> Tự nạp Kho tự học AI cho cả Writing & Speaking</label>
-      </div>
-    </section>
-
-    <!-- Navigation -->
-    <nav class="tabs">
-      <button class="tab active" data-tab="vocab">1. Folder/Set & 3D Flashcards</button>
-      <button class="tab" data-tab="practice">2. Luyện tập 5 cấp (20 từ/ngày)</button>
-      <button class="tab" data-tab="writing">3. Writing Lab</button>
-      <button class="tab" data-tab="speaking">4. Speaking Studio</button>
-      <button class="tab" data-tab="sample">5. AI Bóc tách bài mẫu</button>
-      <button class="tab" data-tab="vault">6. 🧠 Kho tự học AI (<span id="vault-count">0</span>)</button>
-    </nav>
-
-    <!-- TAB 1: VOCAB & SPOTLIGHT -->
-    <section id="tab-vocab" class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <div class="folder-list" id="folder-list"></div>
-        <div class="row">
-          <input type="text" id="new-folder-name" placeholder="Tên Folder / Set mới..." />
-          <button id="btn-add-folder">+ Tạo Set</button>
-        </div>
-      </div>
-
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <div class="row">
-          <span class="pill" id="daily-goal-pill">Mục tiêu: 0/20 từ hôm nay</span>
+          <select id="folder-select"></select>
           <select id="level-filter">
             <option value="all">Tất cả cấp (1–5)</option>
             <option value="1">Cấp 1</option><option value="2">Cấp 2</option>
             <option value="3">Cấp 3</option><option value="4">Cấp 4</option><option value="5">Cấp 5</option>
           </select>
         </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <span class="tag" id="fc-cefr">C1 · v · L1</span>
+          <span class="muted" id="fc-ipa">UK /ˈmɪt.ɪ.ɡeɪt/ · US /ˈmɪt.ə.ɡeɪt/</span>
+        </div>
         <div class="row">
           <button id="speak-uk">🔊 UK</button>
           <button id="speak-us">🔊 US</button>
-          <a id="dict-cambridge" target="_blank" rel="noopener">Cambridge</a>
-          <a id="dict-oxford" target="_blank" rel="noopener">Oxford</a>
+          <a id="dict-cambridge" target="_blank" rel="noopener" class="muted">Cambridge</a>
+          <a id="dict-oxford" target="_blank" rel="noopener" class="muted">Oxford</a>
         </div>
       </div>
 
       <div class="scene" id="scene-3d">
         <div class="card-3d" id="card-3d">
           <div class="face front">
-            <div class="row"><span class="pill" id="fc-cefr">C1 · Level 1</span><span class="pill" id="fc-set">Smart Cities</span></div>
-            <h2 id="fc-word" style="margin:6px 0 0;font-size:2.1rem">mitigate</h2>
-            <div class="muted" id="fc-ipa">/ˈmɪt.ɪ.ɡeɪt/</div>
-            <div class="muted" style="margin-top:8px">Bấm để lật 3D xem nghĩa & ví dụ</div>
+            <div style="font-size:2.2rem;font-weight:800" id="fc-word">mitigate</div>
+            <div class="muted">Nhấn để lật xem nghĩa VI/EN, collocation và ví dụ</div>
           </div>
           <div class="face back">
-            <div><strong>Nghĩa VI:</strong> <span id="fc-vi">làm dịu, giảm nhẹ</span></div>
-            <div><strong>Nghĩa EN:</strong> <span id="fc-en">make something less severe or harmful</span></div>
+            <div><strong>VI:</strong> <span id="fc-vi">giảm nhẹ, làm dịu</span></div>
+            <div><strong>EN:</strong> <span id="fc-en">reduce severity or harm</span></div>
             <div><strong>Collocation:</strong> <span id="fc-colloc">mitigate traffic congestion</span></div>
-            <div><strong>Example:</strong> <span id="fc-ex">Smart signals can mitigate peak-hour congestion.</span></div>
+            <div><strong>Example:</strong> <span id="fc-ex">Smart signals help mitigate congestion.</span></div>
           </div>
         </div>
       </div>
 
-      <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="row" style="justify-content:space-between">
         <button id="prev-card">← Trước</button>
         <div class="row">
-          <button class="danger" id="mark-hard">Cần ôn lại (L1)</button>
+          <button class="danger" id="mark-hard">Ôn lại (L1)</button>
           <button class="primary" id="mark-ok">Đã nhớ (+cấp)</button>
         </div>
         <button id="next-card">Sau →</button>
       </div>
 
-      <div class="spotlight-grid" id="spotlight-box"></div>
-      <div class="bar-wrap" id="level-bars"></div>
+      <div class="grid-4" style="margin-top:16px" id="spotlight-box"></div>
+      <div class="bars" id="level-bars"></div>
     </section>
 
-    <!-- TAB 2: 5-LEVEL PRACTICE -->
-    <section id="tab-practice" class="card hidden">
-      <div class="row" style="justify-content:space-between">
-        <div class="row">
-          <button class="tab active" data-lv="1">Cấp 1: MC & Nối EN</button>
-          <button class="tab" data-lv="2">Cấp 2: Dictation 100%</button>
-          <button class="tab" data-lv="3">Cấp 3: Fill-in-the-gap (3 dạng)</button>
-          <button class="tab" data-lv="4">Cấp 4: Đặt câu</button>
-          <button class="tab" data-lv="5">Cấp 5: Gom trường từ → Đề</button>
-        </div>
-        <button class="primary" id="btn-gen-drill">Tạo đề / câu hỏi mới</button>
-      </div>
-      <div id="drill-area" style="margin-top:16px"></div>
-    </section>
-
-    <!-- TAB 3: WRITING LAB -->
-    <section id="tab-writing" class="card hidden">
-      <div class="grid-2">
+    <!-- 2. 5-LEVEL PRACTICE -->
+    <section id="panel-practice" class="panel surface">
+      <div class="panel-head">
         <div>
-          <label class="muted">Đề bài IELTS Writing</label>
-          <input type="text" id="w-prompt" style="width:100%;margin-top:6px" value="Discuss the advantages and disadvantages of living in smart cities." />
+          <h2>Luyện tập 5 cấp độ</h2>
+          <div class="muted">MC/Nối EN · Dictation 100% · Fill-in-the-gap (3 dạng) · Đặt câu · Gom trường từ</div>
         </div>
-        <div class="row" style="align-items:flex-end">
-          <button class="primary" id="btn-grade-writing">Chấm Writing (>2 câu)</button>
-          <button id="btn-w-save-good">⭐ Lưu làm mẫu chuẩn</button>
-          <button id="btn-w-save-fix">🛠️ Sửa band & lưu bài học</button>
+        <div class="row">
+          <select id="drill-level">
+            <option value="1">Cấp 1: MC &amp; Nối EN</option>
+            <option value="2">Cấp 2: Dictation 100%</option>
+            <option value="3">Cấp 3: Fill-in-the-gap (3 dạng)</option>
+            <option value="4">Cấp 4: Đặt câu</option>
+            <option value="5">Cấp 5: Gom trường từ → Đề</option>
+          </select>
+          <button class="primary" id="btn-gen-drill">Tạo câu hỏi mới</button>
         </div>
       </div>
-      <textarea id="w-essay" rows="7" style="width:100%;margin-top:12px" placeholder="Nhập bài viết IELTS (>2 câu)..."></textarea>
-      <div id="w-result" class="hidden" style="margin-top:14px">
-        <div class="score-strip">
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">Overall</div><div class="val" id="w-overall">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">TR</div><div class="val" id="w-tr">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">CC</div><div class="val" id="w-cc">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">LR</div><div class="val" id="w-lr">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">GRA</div><div class="val" id="w-gra">-</div></div>
+      <div id="drill-area"></div>
+    </section>
+
+    <!-- 3. WRITING LAB -->
+    <section id="panel-writing" class="panel surface">
+      <div class="panel-head">
+        <div>
+          <h2>Writing Lab</h2>
+          <div class="muted">Soi mâu thuẫn logic · Cụm thay thế liền mạch · Tự nạp Kho tự học AI</div>
+        </div>
+        <div class="row">
+          <button id="btn-w-save-good">⭐ Lưu mẫu chuẩn</button>
+          <button id="btn-w-save-fix">🛠️ Sửa band &amp; lưu</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px">
+        <input type="text" id="w-prompt" value="Discuss the advantages and disadvantages of living in smart cities." placeholder="Đề bài..." />
+        <button class="primary" id="btn-grade-writing">Chấm bài (&gt;2 câu)</button>
+      </div>
+      <textarea id="w-essay" rows="7" style="width:100%" placeholder="Dán bài viết IELTS vào đây..."></textarea>
+      <div id="w-result" class="hidden">
+        <div class="bands">
+          <div class="band-cell"><div class="muted">Overall</div><div class="num" id="w-overall">-</div></div>
+          <div class="band-cell"><div class="muted">TR</div><div class="num" id="w-tr">-</div></div>
+          <div class="band-cell"><div class="muted">CC</div><div class="num" id="w-cc">-</div></div>
+          <div class="band-cell"><div class="muted">LR</div><div class="num" id="w-lr">-</div></div>
+          <div class="band-cell"><div class="muted">GRA</div><div class="num" id="w-gra">-</div></div>
         </div>
         <table>
-          <thead><tr><th>Lỗi trong bài</th><th>Sửa thành (cụm liền mạch)</th><th>Giải thích chi tiết</th></tr></thead>
+          <thead><tr><th>Lỗi trong bài</th><th>Sửa thành (liền mạch)</th><th>Giải thích</th></tr></thead>
           <tbody id="w-errors-body"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- TAB 4: SPEAKING STUDIO -->
-    <section id="tab-speaking" class="card hidden">
-      <div class="row" style="justify-content:space-between">
-        <strong>Speaking Studio (Đồng hồ · Transcript · Soi IPA · Logic & Collocation + Tự học AI)</strong>
-        <span class="pill" id="sp-timer">00:00</span>
+    <!-- 4. SPEAKING STUDIO -->
+    <section id="panel-speaking" class="panel surface">
+      <div class="panel-head">
+        <div>
+          <h2>Speaking Studio</h2>
+          <div class="muted">Đồng hồ · Transcript · Soi IPA · Áp dụng đủ luật logic &amp; collocation như Writing</div>
+        </div>
+        <div class="row">
+          <span class="tag" id="sp-timer">00:00</span>
+          <button class="primary" id="sp-start">🎙️ Ghi âm</button>
+          <button id="sp-stop">⏹️ Dừng</button>
+        </div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <button class="primary" id="sp-start">🎙️ Bắt đầu ghi âm</button>
-        <button id="sp-stop">⏹️ Dừng</button>
-        <button class="primary" id="sp-grade">Chấm Speaking (áp dụng đủ luật Writing)</button>
+      <textarea id="sp-transcript" rows="5" style="width:100%" placeholder="Transcript hoặc dán câu nói..."></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="sp-grade">Chấm Speaking</button>
         <button id="sp-save-good">⭐ Lưu mẫu chuẩn</button>
-        <button id="sp-save-fix">🛠️ Sửa band & lưu bài học</button>
+        <button id="sp-save-fix">🛠️ Sửa band &amp; lưu</button>
       </div>
-      <textarea id="sp-transcript" rows="5" style="width:100%;margin-top:10px" placeholder="Transcript tự động hoặc dán câu nói..."></textarea>
-      <div id="sp-ipa-map" style="margin-top:10px"></div>
-      <div id="sp-result" class="hidden" style="margin-top:12px">
-        <div class="score-strip">
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">Overall</div><div class="val" id="sp-overall">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">FC</div><div class="val" id="sp-fc">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">LR</div><div class="val" id="sp-lr">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">GRA</div><div class="val" id="sp-gra">-</div></div>
-          <div class="score-box"><div class="muted" style="color:#e0e7ff">PR</div><div class="val" id="sp-pr">-</div></div>
+      <div id="sp-ipa-map" style="margin-top:12px"></div>
+      <div id="sp-result" class="hidden">
+        <div class="bands">
+          <div class="band-cell"><div class="muted">Overall</div><div class="num" id="sp-overall">-</div></div>
+          <div class="band-cell"><div class="muted">FC</div><div class="num" id="sp-fc">-</div></div>
+          <div class="band-cell"><div class="muted">LR</div><div class="num" id="sp-lr">-</div></div>
+          <div class="band-cell"><div class="muted">GRA</div><div class="num" id="sp-gra">-</div></div>
+          <div class="band-cell"><div class="muted">PR</div><div class="num" id="sp-pr">-</div></div>
         </div>
         <table>
-          <thead><tr><th>Lỗi trong bài nói</th><th>Sửa thành (cụm liền mạch)</th><th>Giải thích logic / IPA / collocation</th></tr></thead>
+          <thead><tr><th>Lỗi trong bài nói</th><th>Sửa thành (liền mạch)</th><th>Giải thích logic / IPA / collocation</th></tr></thead>
           <tbody id="sp-errors-body"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- TAB 5: SAMPLE AI -->
-    <section id="tab-sample" class="card hidden">
-      <h3>AI Bóc tách bài mẫu</h3>
-      <textarea id="sample-text" rows="6" style="width:100%" placeholder="Dán bài mẫu Band 7.5–8.5 vào đây để bóc tách cấu trúc, collocation, từ vựng đưa vào kho..."></textarea>
-      <div class="row" style="margin-top:10px">
-        <button class="primary" id="btn-analyze-sample">Bóc tách bài mẫu</button>
-        <button id="btn-import-sample-vocab">Nạp từ trích xuất vào Set hiện tại</button>
+    <!-- 5. SAMPLE AI -->
+    <section id="panel-sample" class="panel surface">
+      <div class="panel-head">
+        <div>
+          <h2>AI Bóc tách bài mẫu</h2>
+          <div class="muted">Trích xuất cấu trúc, collocation và từ vựng đưa thẳng vào Set hiện tại</div>
+        </div>
+        <div class="row">
+          <button class="primary" id="btn-analyze-sample">Bóc tách</button>
+          <button id="btn-import-sample-vocab">Nạp từ vào Set</button>
+        </div>
       </div>
-      <div id="sample-output" style="margin-top:14px"></div>
+      <textarea id="sample-text" rows="6" style="width:100%" placeholder="Dán bài mẫu Band 7.5–8.5..."></textarea>
+      <div id="sample-output" style="margin-top:16px"></div>
     </section>
 
-    <!-- TAB 6: SELF-LEARNING VAULT -->
-    <section id="tab-vault" class="card hidden">
-      <div class="row" style="justify-content:space-between">
+    <!-- 6. SELF-LEARNING VAULT -->
+    <section id="panel-vault" class="panel surface">
+      <div class="panel-head">
         <div>
-          <h3 style="margin:0">Kho tự học AI (tối đa 8 mẫu gần nhất — dùng chung Writing & Speaking)</h3>
-          <div class="muted">Lưu trên Firebase (<code>ai_calibration.json</code>) + <code>localStorage</code>.</div>
+          <h2>Kho tự học AI</h2>
+          <div class="muted">Tối đa 8 mẫu gần nhất trên Firebase (<code>ai_calibration.json</code>) + máy cục bộ</div>
         </div>
-        <button class="danger" id="btn-clear-vault">Xóa toàn bộ kho</button>
+        <button class="danger" id="btn-clear-vault">Xóa toàn bộ</button>
       </div>
-      <div class="grid-3" style="margin-top:12px">
+      <div class="grid-2" style="margin-bottom:12px">
         <select id="v-skill"><option value="BOTH">Writing + Speaking</option><option value="WRITING">Writing</option><option value="SPEAKING">Speaking</option></select>
         <input type="text" id="v-band" placeholder="Band chuẩn (vd: 3.5 | TR 3.0, CC 3.5)" />
-        <input type="text" id="v-note" placeholder="Luật AI phải tuân thủ..." />
       </div>
-      <button class="primary" id="btn-add-manual-vault" style="margin-top:10px">+ Thêm luật thủ công</button>
+      <div class="row">
+        <input type="text" id="v-note" style="flex:1" placeholder="Luật chấm AI phải tuân thủ..." />
+        <button class="primary" id="btn-add-manual-vault">Thêm luật</button>
+      </div>
       <table>
-        <thead><tr><th>Kỹ năng</th><th>Loại</th><th>Band chuẩn</th><th>Luật AI học được</th><th>Trích đoạn</th><th>Xóa</th></tr></thead>
+        <thead><tr><th>Kỹ năng</th><th>Loại</th><th>Band</th><th>Luật học được</th><th>Trích đoạn</th><th></th></tr></thead>
         <tbody id="vault-body"></tbody>
       </table>
     </section>
+  </main>
+
+  <!-- Settings & Tools Drawer -->
+  <div class="backdrop hidden" id="drawer-backdrop">
+    <aside class="drawer">
+      <div class="row" style="justify-content:space-between">
+        <strong>Cài đặt &amp; Công cụ</strong>
+        <button class="icon-btn" id="btn-close-drawer">✕</button>
+      </div>
+      <div>
+        <label class="muted">Gemini API Key</label>
+        <div class="row" style="margin-top:6px">
+          <input type="password" id="gemini-key" style="flex:1" placeholder="AIza..." />
+          <button class="primary" id="save-key">Lưu</button>
+        </div>
+      </div>
+      <div>
+        <label class="muted">Firebase Realtime DB URL</label>
+        <div class="row" style="margin-top:6px">
+          <input type="text" id="fb-url" style="flex:1" value="https://learning-vocabulary-bf935-default-rtdb.firebaseio.com" />
+          <button id="sync-now">Đồng bộ</button>
+        </div>
+      </div>
+      <label class="row"><input type="checkbox" id="auto-learn-toggle" checked /> Tự nạp Kho tự học AI (Writing &amp; Speaking)</label>
+      <div class="row">
+        <input type="text" id="new-folder-name" style="flex:1" placeholder="Tên Folder / Set mới..." />
+        <button id="btn-add-folder">+ Set</button>
+      </div>
+      <hr style="width:100%;border:0;border-top:1px solid var(--border)" />
+      <div class="grid-2">
+        <button id="btn-install">📲 Cài App (PWA)</button>
+        <button id="btn-ring-test">🔔 Test chuông</button>
+        <button id="btn-ics">📅 Xuất .ics</button>
+        <button id="btn-export-xlsx">📊 Xuất 11 cột</button>
+      </div>
+      <label style="display:block;padding:10px;border:1px dashed var(--border);border-radius:10px;text-align:center;cursor:pointer;font-weight:600">
+        📥 Nhập Excel / CSV 11 cột
+        <input type="file" id="file-vocab" accept=".csv,.tsv,.txt,.json" hidden />
+      </label>
+    </aside>
   </div>
 
   <div class="toast hidden" id="toast"></div>
@@ -303,122 +369,102 @@
   <script>
     const MODEL = 'gemini-3.5-flash-lite';
     const KEYS = {
-      api: 'mochi_gemini_key_v2',
-      fb: 'mochi_fb_url_v2',
-      vocab: 'mochi_vocab_11col_v2',
-      folders: 'mochi_folders_v2',
-      vault: 'mochi_ai_vault_v2',
-      autoLearn: 'mochi_auto_learn_v2',
-      reviewedToday: 'mochi_reviewed_today_v2'
+      api: 'mochi_key_v3', fb: 'mochi_fb_v3', vocab: 'mochi_vocab_v3',
+      folders: 'mochi_folders_v3', vault: 'mochi_vault_v3',
+      autoLearn: 'mochi_autolearn_v3', reviewed: 'mochi_reviewed_v3', night: 'mochi_night_v3'
     };
-
     const seedVocab = [
-      { word: 'mitigate', pos: 'v', ipa_uk: '/ˈmɪt.ɪ.ɡeɪt/', ipa_us: '/ˈmɪt.ə.ɡeɪt/', cefr: 'C1', vi: 'giảm nhẹ, làm dịu', en: 'reduce severity or harm', syn: 'alleviate, lessen', ant: 'aggravate, intensify', collocation: 'mitigate traffic congestion', example: 'Smart traffic lights help mitigate congestion.', folder: 'Smart Cities', level: 1 },
-      { word: 'infrastructure', pos: 'n', ipa_uk: '/ˈɪn.frə.strʌk.tʃər/', ipa_us: '/ˈɪn.frə.strʌk.tʃɚ/', cefr: 'B2', vi: 'cơ sở hạ tầng', en: 'basic physical systems of a city', syn: 'framework, facilities', ant: '—', collocation: 'develop sustainable infrastructure', example: 'Governments should develop sustainable infrastructure.', folder: 'Smart Cities', level: 2 },
-      { word: 'sustainable', pos: 'adj', ipa_uk: '/səˈsteɪ.nə.bəl/', ipa_us: '/səˈsteɪ.nə.bəl/', cefr: 'B2', vi: 'bền vững', en: 'able to continue over time', syn: 'viable, enduring', ant: 'unsustainable', collocation: 'sustainable urban growth', example: 'Clean energy supports sustainable urban growth.', folder: 'Smart Cities', level: 1 }
+      { word: 'mitigate', pos: 'v', ipa_uk: '/ˈmɪt.ɪ.ɡeɪt/', ipa_us: '/ˈmɪt.ə.ɡeɪt/', cefr: 'C1', vi: 'giảm nhẹ, làm dịu', en: 'reduce severity or harm', syn: 'alleviate, lessen', ant: 'aggravate', collocation: 'mitigate traffic congestion', example: 'Smart signals help mitigate congestion.', folder: 'Smart Cities', level: 1 },
+      { word: 'infrastructure', pos: 'n', ipa_uk: '/ˈɪn.frə.strʌk.tʃər/', ipa_us: '/ˈɪn.frə.strʌk.tʃɚ/', cefr: 'B2', vi: 'cơ sở hạ tầng', en: 'basic physical systems of a city', syn: 'framework', ant: '—', collocation: 'develop sustainable infrastructure', example: 'Governments should develop sustainable infrastructure.', folder: 'Smart Cities', level: 2 },
+      { word: 'sustainable', pos: 'adj', ipa_uk: '/səˈsteɪ.nə.bəl/', ipa_us: '/səˈsteɪ.nə.bəl/', cefr: 'B2', vi: 'bền vững', en: 'able to continue over time', syn: 'viable', ant: 'unsustainable', collocation: 'sustainable urban growth', example: 'Clean energy supports sustainable urban growth.', folder: 'Smart Cities', level: 1 }
     ];
 
     let folders = JSON.parse(localStorage.getItem(KEYS.folders) || '["Smart Cities"]');
     let activeFolder = folders[0] || 'Smart Cities';
     let vocab = JSON.parse(localStorage.getItem(KEYS.vocab) || 'null') || seedVocab;
     let vault = JSON.parse(localStorage.getItem(KEYS.vault) || '[]');
-    let cardIdx = 0;
-    let currentDrillLv = 1;
-    let lastWriting = null;
-    let lastSpeaking = null;
-    let extractedSampleVocab = [];
-    let deferredInstall = null;
+    let cardIdx = 0, lastWriting = null, lastSpeaking = null, extractedSampleVocab = [], deferredInstall = null;
 
-    // PWA Manifest
-    const manifestData = {
-      name: 'MochiIELTS Pro', short_name: 'MochiIELTS', start_url: '.',
-      display: 'standalone', background_color: '#1e1b4b', theme_color: '#1e1b4b'
+    // Night mode
+    if (localStorage.getItem(KEYS.night) === '1') document.body.classList.add('night');
+    document.getElementById('btn-night').onclick = () => {
+      document.body.classList.toggle('night');
+      localStorage.setItem(KEYS.night, document.body.classList.contains('night') ? '1' : '0');
     };
-    document.getElementById('pwa-manifest').href =
-      'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestData));
+
+    // Drawer
+    const backdrop = document.getElementById('drawer-backdrop');
+    document.getElementById('btn-drawer').onclick = () => backdrop.classList.remove('hidden');
+    document.getElementById('btn-close-drawer').onclick = () => backdrop.classList.add('hidden');
+    backdrop.onclick = e => { if (e.target === backdrop) backdrop.classList.add('hidden'); };
+
+    // Focus tab switching (single-pane)
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+
+    // PWA + Toast + Chime + Reminders
+    const manifestObj = { name: 'MochiIELTS Pro', short_name: 'MochiIELTS', start_url: '.', display: 'standalone', background_color: '#0f172a', theme_color: '#0f172a' };
+    document.getElementById('pwa-manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
-    document.getElementById('btn-install').onclick = async () => {
-      if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; }
-      else toast('Dùng "Add to Home Screen / Cài đặt ứng dụng" trên trình duyệt.');
-    };
+    document.getElementById('btn-install').onclick = () => deferredInstall ? deferredInstall.prompt() : toast('Dùng Cài đặt / Add to Home Screen.');
 
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-
-    // Web Audio Chime + 7h/12h/23h Reminder
     function playChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
+        [523.25, 659.25, 783.99].forEach((f, i) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'triangle'; o.frequency.value = freq;
+          o.type = 'triangle'; o.frequency.value = f;
           g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-          g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.16 + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.45);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.48);
+          g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.16 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.42);
+          o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.45);
         });
       } catch {}
     }
-    document.getElementById('btn-ring-test').onclick = () => { playChime(); toast('Đã phát chuông nhắc lịch.'); };
-    let lastRingKey = '';
+    document.getElementById('btn-ring-test').onclick = () => { playChime(); toast('Đã phát chuông.'); };
+    let lastRing = '';
     setInterval(() => {
-      const now = new Date();
-      const hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      const key = `${now.toDateString()}-${hm}`;
-      if (['07:00', '12:00', '23:00'].includes(hm) && lastRingKey !== key) {
-        lastRingKey = key; playChime(); toast(`⏰ Đến giờ ôn MochiIELTS (${hm})!`);
-      }
+      const d = new Date(), hm = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      const k = `${d.toDateString()}-${hm}`;
+      if (['07:00','12:00','23:00'].includes(hm) && lastRing !== k) { lastRing = k; playChime(); toast(`⏰ Đến giờ ôn (${hm})`); }
     }, 15000);
-
-    // .ics export
     document.getElementById('btn-ics').onclick = () => {
-      const events = ['070000', '120000', '230000'].map((t, i) =>
-        `BEGIN:VEVENT\nUID:mochi-pro-${i}@local\nDTSTART:20261222T${t}\nRRULE:FREQ=DAILY\nSUMMARY:MochiIELTS Pro — Ôn từ vựng\nEND:VEVENT`
-      ).join('\n');
+      const ve = ['070000','120000','230000'].map((t,i) => `BEGIN:VEVENT\nUID:mochi-${i}@local\nDTSTART:20261222T${t}\nRRULE:FREQ=DAILY\nSUMMARY:MochiIELTS Ôn từ\nEND:VEVENT`).join('\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\n${events}\nEND:VCALENDAR`], { type: 'text/calendar' }));
-      a.download = 'mochi_reminders_7_12_23.ics'; a.click();
+      a.href = URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\n${ve}\nEND:VCALENDAR`], { type: 'text/calendar' }));
+      a.download = 'mochi_7_12_23.ics'; a.click();
     };
 
-    // Init inputs
-    const keyInput = document.getElementById('gemini-key');
-    const fbInput = document.getElementById('fb-url');
-    const autoToggle = document.getElementById('auto-learn-toggle');
+    // Config & Firebase
+    const keyInput = document.getElementById('gemini-key'), fbInput = document.getElementById('fb-url'), autoToggle = document.getElementById('auto-learn-toggle');
     keyInput.value = localStorage.getItem(KEYS.api) || '';
     if (localStorage.getItem(KEYS.fb)) fbInput.value = localStorage.getItem(KEYS.fb);
     autoToggle.checked = localStorage.getItem(KEYS.autoLearn) !== 'false';
-    document.getElementById('save-key').onclick = () => { localStorage.setItem(KEYS.api, keyInput.value.trim()); toast('Đã lưu Gemini API Key.'); };
+    document.getElementById('save-key').onclick = () => { localStorage.setItem(KEYS.api, keyInput.value.trim()); toast('Đã lưu API Key.'); };
     autoToggle.onchange = () => localStorage.setItem(KEYS.autoLearn, autoToggle.checked);
+    const fbRoot = () => fbInput.value.trim().replace(/\/+$/, '');
 
-    // Tabs
-    document.querySelectorAll('nav .tab').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('nav .tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        ['vocab', 'practice', 'writing', 'speaking', 'sample', 'vault'].forEach(t => {
-          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
-        });
-      };
-    });
-
-    // Firebase Sync
-    function fbRoot() { return fbInput.value.trim().replace(/\/+$/, ''); }
     async function syncFirebase() {
       const root = fbRoot(); if (!root) return;
       try {
-        const [vRes, cRes, fRes] = await Promise.all([
-          fetch(`${root}/vocab.json`), fetch(`${root}/ai_calibration.json`), fetch(`${root}/folders.json`)
-        ]);
-        const [vData, cData, fData] = await Promise.all([vRes.json(), cRes.json(), fRes.json()]);
-        if (Array.isArray(vData) && vData.length) { vocab = vData; localStorage.setItem(KEYS.vocab, JSON.stringify(vocab)); }
-        if (Array.isArray(cData)) { vault = cData.slice(-8); localStorage.setItem(KEYS.vault, JSON.stringify(vault)); }
-        if (Array.isArray(fData) && fData.length) { folders = fData; activeFolder = folders[0]; }
-        renderAll(); toast('Đã đồng bộ Firebase.');
-      } catch { toast('Chưa đồng bộ được Firebase (kiểm tra rule/URL).'); }
+        const [v, c, f] = await Promise.all([fetch(`${root}/vocab.json`).then(r=>r.json()), fetch(`${root}/ai_calibration.json`).then(r=>r.json()), fetch(`${root}/folders.json`).then(r=>r.json())]);
+        if (Array.isArray(v) && v.length) { vocab = v; localStorage.setItem(KEYS.vocab, JSON.stringify(vocab)); }
+        if (Array.isArray(c)) { vault = c.slice(-8); localStorage.setItem(KEYS.vault, JSON.stringify(vault)); }
+        if (Array.isArray(f) && f.length) { folders = f; activeFolder = f[0]; }
+        renderAll(); toast('Đồng bộ xong.');
+      } catch {}
     }
     async function pushFirebase() {
       vault = vault.slice(-8);
@@ -427,36 +473,29 @@
       localStorage.setItem(KEYS.vault, JSON.stringify(vault));
       const root = fbRoot(); if (!root) return;
       await Promise.all([
-        fetch(`${root}/vocab.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vocab) }),
-        fetch(`${root}/ai_calibration.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vault) }),
-        fetch(`${root}/folders.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(folders) })
+        fetch(`${root}/vocab.json`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(vocab) }),
+        fetch(`${root}/ai_calibration.json`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(vault) }),
+        fetch(`${root}/folders.json`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(folders) })
       ]).catch(() => {});
     }
     document.getElementById('sync-now').onclick = () => { localStorage.setItem(KEYS.fb, fbRoot()); syncFirebase(); };
 
-    // Excel 11-column import/export
-    const COLS_11 = ['word','pos','ipa_uk','ipa_us','cefr','vi','en','syn','ant','collocation','example','folder','level'];
+    // Excel 11 columns
     document.getElementById('btn-export-xlsx').onclick = () => {
-      const header = 'word,pos,ipa_uk,ipa_us,cefr,vi,en,syn,ant,collocation,example';
-      const rows = vocab.map(x => [x.word,x.pos,x.ipa_uk,x.ipa_us,x.cefr,x.vi,x.en,x.syn,x.ant,x.collocation,x.example]
-        .map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'mochi_vocab_11cols.csv'; a.click();
+      const head = 'word,pos,ipa_uk,ipa_us,cefr,vi,en,syn,ant,collocation,example';
+      const rows = vocab.map(x => [x.word,x.pos,x.ipa_uk,x.ipa_us,x.cefr,x.vi,x.en,x.syn,x.ant,x.collocation,x.example].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[head,...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'mochi_11cols.csv'; a.click();
     };
-    document.getElementById('file-vocab').onchange = async (e) => {
+    document.getElementById('file-vocab').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      const lines = (await f.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = (await f.text()).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
       const sep = lines[0].includes('\t') ? '\t' : ',';
       const items = lines.slice(1).map(l => {
-        const c = l.split(sep).map(s => s.replace(/^"|"$/g,'').trim());
-        return {
-          word: c[0]||'', pos: c[1]||'n', ipa_uk: c[2]||'', ipa_us: c[3]||'', cefr: c[4]||'B2',
-          vi: c[5]||'', en: c[6]||'', syn: c[7]||'', ant: c[8]||'', collocation: c[9]||'', example: c[10]||'',
-          folder: activeFolder, level: 1
-        };
-      }).filter(x => x.word);
-      if (items.length) { vocab = [...vocab, ...items]; await pushFirebase(); renderAll(); toast(`Đã nhập ${items.length} từ (11 cột).`); }
+        const c = l.split(sep).map(s=>s.replace(/^"|"$/g,'').trim());
+        return { word:c[0]||'', pos:c[1]||'n', ipa_uk:c[2]||'', ipa_us:c[3]||'', cefr:c[4]||'B2', vi:c[5]||'', en:c[6]||'', syn:c[7]||'', ant:c[8]||'', collocation:c[9]||'', example:c[10]||'', folder:activeFolder, level:1 };
+      }).filter(x=>x.word);
+      if (items.length) { vocab = [...vocab, ...items]; await pushFirebase(); renderAll(); toast(`Đã nhập ${items.length} từ.`); }
     };
 
     // Folders & 3D Flashcards
@@ -466,317 +505,167 @@
       folders.push(name); activeFolder = name; document.getElementById('new-folder-name').value = '';
       await pushFirebase(); renderAll();
     };
+    const folderSel = document.getElementById('folder-select');
+    folderSel.onchange = () => { activeFolder = folderSel.value; cardIdx = 0; renderVocab(); };
     document.getElementById('scene-3d').onclick = () => document.getElementById('card-3d').classList.toggle('flipped');
 
     function speak(text, lang) {
       const u = new SpeechSynthesisUtterance(text); u.lang = lang;
-      const voices = speechSynthesis.getVoices();
-      const pick = voices.find(v => v.lang.startsWith(lang) && /natural|google/i.test(v.name)) || voices.find(v => v.lang.startsWith(lang));
+      const v = speechSynthesis.getVoices();
+      const pick = v.find(x => x.lang.startsWith(lang) && /natural|google/i.test(x.name)) || v.find(x => x.lang.startsWith(lang));
       if (pick) u.voice = pick;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     }
-
-    function getFilteredVocab() {
+    function filteredVocab() {
       const lv = document.getElementById('level-filter').value;
-      const byFolder = vocab.filter(x => (x.folder || activeFolder) === activeFolder);
-      const pool = byFolder.length ? byFolder : vocab;
-      return lv === 'all' ? pool : pool.filter(x => String(x.level) === lv);
+      const pool = vocab.filter(x => (x.folder || activeFolder) === activeFolder);
+      const base = pool.length ? pool : vocab;
+      return lv === 'all' ? base : base.filter(x => String(x.level) === lv);
     }
-
     function renderVocab() {
-      document.getElementById('folder-list').innerHTML = folders.map(f =>
-        `<button class="folder-chip ${f === activeFolder ? 'active' : ''}" onclick="selectFolder('${f.replace(/'/g,"\\'")}')">${f}</button>`
-      ).join('');
-
-      const list = getFilteredVocab();
-      const item = list[cardIdx % Math.max(list.length, 1)] || seedVocab[0];
+      folderSel.innerHTML = folders.map(f => `<option ${f===activeFolder?'selected':''}>${f}</option>`).join('');
+      const list = filteredVocab(), item = list[cardIdx % Math.max(list.length,1)] || seedVocab[0];
       document.getElementById('card-3d').classList.remove('flipped');
-      document.getElementById('fc-cefr').textContent = `${item.cefr || 'B2'} · ${item.pos || 'n'} · L${item.level || 1}`;
-      document.getElementById('fc-set').textContent = item.folder || activeFolder;
+      document.getElementById('fc-cefr').textContent = `${item.cefr||'B2'} · ${item.pos||'n'} · L${item.level||1}`;
+      document.getElementById('fc-ipa').textContent = `UK ${item.ipa_uk||''} · US ${item.ipa_us||''}`;
       document.getElementById('fc-word').textContent = item.word;
-      document.getElementById('fc-ipa').textContent = `UK ${item.ipa_uk || ''} · US ${item.ipa_us || ''}`;
-      document.getElementById('fc-vi').textContent = item.vi || '';
-      document.getElementById('fc-en').textContent = item.en || '';
-      document.getElementById('fc-colloc').textContent = item.collocation || '';
-      document.getElementById('fc-ex').textContent = item.example || '';
+      document.getElementById('fc-vi').textContent = item.vi||''; document.getElementById('fc-en').textContent = item.en||'';
+      document.getElementById('fc-colloc').textContent = item.collocation||''; document.getElementById('fc-ex').textContent = item.example||'';
       document.getElementById('dict-cambridge').href = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(item.word)}`;
       document.getElementById('dict-oxford').href = `https://www.oxfordlearnersdictionaries.com/definition/english/${encodeURIComponent(item.word)}`;
-
       document.getElementById('spotlight-box').innerHTML = `
-        <div class="spot-box"><strong>Synonym:</strong> ${item.syn || '—'}</div>
-        <div class="spot-box"><strong>Antonym:</strong> ${item.ant || '—'}</div>
-        <div class="spot-box"><strong>Collocation:</strong> ${item.collocation || '—'}</div>
-        <div class="spot-box"><strong>Example:</strong> ${item.example || '—'}</div>
+        <div class="meta-tile"><small>Synonym</small>${item.syn||'—'}</div>
+        <div class="meta-tile"><small>Antonym</small>${item.ant||'—'}</div>
+        <div class="meta-tile"><small>Collocation</small>${item.collocation||'—'}</div>
+        <div class="meta-tile"><small>Example</small>${item.example||'—'}</div>
       `;
-
-      const todayKey = new Date().toDateString();
-      const rev = JSON.parse(localStorage.getItem(KEYS.reviewedToday) || '{}');
-      const countToday = rev.date === todayKey ? rev.count : 0;
-      document.getElementById('daily-goal-pill').textContent = `Mục tiêu: ${countToday}/20 từ hôm nay`;
-
+      const today = new Date().toDateString(), rev = JSON.parse(localStorage.getItem(KEYS.reviewed)||'{}');
+      document.getElementById('daily-goal-text').textContent = `Mục tiêu hôm nay: ${rev.date===today?rev.count:0}/20 từ · Nhắc lịch 7h · 12h · 23h`;
       document.getElementById('level-bars').innerHTML = [1,2,3,4,5].map(lv => {
-        const c = vocab.filter(x => Number(x.level) === lv).length;
-        return `<div class="bar" style="height:${Math.min(105, c * 22 + 12)}px"><span>L${lv}: ${c}</span></div>`;
+        const c = vocab.filter(x => Number(x.level)===lv).length;
+        return `<div class="bar" style="height:${Math.min(100,c*20+10)}px"><span>L${lv}: ${c}</span></div>`;
       }).join('');
     }
-    window.selectFolder = f => { activeFolder = f; cardIdx = 0; renderVocab(); };
-
-    function bumpReviewed() {
-      const todayKey = new Date().toDateString();
-      const rev = JSON.parse(localStorage.getItem(KEYS.reviewedToday) || '{}');
-      const next = { date: todayKey, count: (rev.date === todayKey ? rev.count : 0) + 1 };
-      localStorage.setItem(KEYS.reviewedToday, JSON.stringify(next));
+    function bumpRev() {
+      const d = new Date().toDateString(), r = JSON.parse(localStorage.getItem(KEYS.reviewed)||'{}');
+      localStorage.setItem(KEYS.reviewed, JSON.stringify({ date:d, count:(r.date===d?r.count:0)+1 }));
     }
-
     document.getElementById('speak-uk').onclick = () => speak(document.getElementById('fc-word').textContent, 'en-GB');
     document.getElementById('speak-us').onclick = () => speak(document.getElementById('fc-word').textContent, 'en-US');
     document.getElementById('next-card').onclick = () => { cardIdx++; renderVocab(); };
-    document.getElementById('prev-card').onclick = () => { cardIdx = Math.max(0, cardIdx - 1); renderVocab(); };
-    document.getElementById('level-filter').onchange = () => { cardIdx = 0; renderVocab(); };
-    document.getElementById('mark-ok').onclick = async () => {
-      const w = document.getElementById('fc-word').textContent;
-      const it = vocab.find(x => x.word === w);
-      if (it) it.level = Math.min(5, (it.level || 1) + 1);
-      bumpReviewed(); cardIdx++; await pushFirebase(); renderVocab();
-    };
-    document.getElementById('mark-hard').onclick = async () => {
-      const w = document.getElementById('fc-word').textContent;
-      const it = vocab.find(x => x.word === w);
-      if (it) it.level = 1;
-      bumpReviewed(); cardIdx++; await pushFirebase(); renderVocab();
-    };
+    document.getElementById('prev-card').onclick = () => { cardIdx = Math.max(0,cardIdx-1); renderVocab(); };
+    document.getElementById('level-filter').onchange = () => { cardIdx=0; renderVocab(); };
+    document.getElementById('mark-ok').onclick = async () => { const it = vocab.find(x=>x.word===document.getElementById('fc-word').textContent); if(it) it.level=Math.min(5,(it.level||1)+1); bumpRev(); cardIdx++; await pushFirebase(); renderVocab(); };
+    document.getElementById('mark-hard').onclick = async () => { const it = vocab.find(x=>x.word===document.getElementById('fc-word').textContent); if(it) it.level=1; bumpRev(); cardIdx++; await pushFirebase(); renderVocab(); };
 
-    // 5-Level Practice
-    document.querySelectorAll('#tab-practice .tab').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('#tab-practice .tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentDrillLv = Number(btn.dataset.lv);
-        renderDrill();
-      };
-    });
-    document.getElementById('btn-gen-drill').onclick = renderDrill;
-
-    async function callGemini(systemText, userText, expectJson = true) {
+    // Gemini helper
+    async function callGemini(sys, user, json=true) {
       const apiKey = keyInput.value.trim();
-      if (!apiKey) { toast('Vui lòng nhập Gemini API Key.'); throw new Error('NO_KEY'); }
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents: [{ role: 'user', parts: [{ text: userText }] }],
-          generationConfig: expectJson ? { responseMimeType: 'application/json' } : {}
-        })
+      if (!apiKey) { toast('Nhập Gemini API Key trong Cài đặt.'); throw new Error('NO_KEY'); }
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ systemInstruction:{parts:[{text:sys}]}, contents:[{role:'user',parts:[{text:user}]}], generationConfig:json?{responseMimeType:'application/json'}:{} })
       });
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || (expectJson ? '{}' : '');
-      return expectJson ? JSON.parse(raw) : raw;
+      const raw = (await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text || (json?'{}':'');
+      return json ? JSON.parse(raw) : raw;
     }
 
+    // 5-Level Drill
+    const drillSel = document.getElementById('drill-level');
+    drillSel.onchange = renderDrill;
+    document.getElementById('btn-gen-drill').onclick = () => { cardIdx++; renderDrill(); };
     async function renderDrill() {
-      const area = document.getElementById('drill-area');
-      const target = vocab[cardIdx % vocab.length] || seedVocab[0];
-      if (currentDrillLv === 1) {
-        const opts = [target, ...vocab.filter(x => x.word !== target.word).slice(0, 3)].sort(() => Math.random() - 0.5);
+      const lv = Number(drillSel.value), area = document.getElementById('drill-area'), t = vocab[cardIdx%vocab.length]||seedVocab[0];
+      if (lv===1) {
+        const opts = [t,...vocab.filter(x=>x.word!==t.word).slice(0,3)].sort(()=>Math.random()-.5);
+        area.innerHTML = `<p class="muted">EN definition: <strong style="color:var(--ink)">${t.en}</strong></p><div class="row">${opts.map(o=>`<button onclick="toast(this.textContent==='${t.word}'?'✅ Chuẩn!':'❌ ${t.word}')">${o.word}</button>`).join('')}</div>`;
+      } else if (lv===2) {
+        area.innerHTML = `<button onclick="speak('${t.word}','en-US')">🔊 Nghe từ</button><div class="row" style="margin-top:10px"><input id="d-in" placeholder="Gõ chính xác 100%..." /><button class="primary" onclick="toast(document.getElementById('d-in').value.trim()==='${t.word}'?'✅ Khớp 100%!':'❌ Cần: ${t.word}')">Kiểm tra</button></div>`;
+      } else if (lv===3) {
         area.innerHTML = `
-          <h4>Cấp 1 — Multiple Choice & Nối định nghĩa EN</h4>
-          <p><strong>EN definition:</strong> ${target.en}</p>
-          <div class="row">${opts.map(o => `<button onclick="checkMC('${o.word}','${target.word}')">${o.word}</button>`).join('')}</div>
-        `;
-      } else if (currentDrillLv === 2) {
-        area.innerHTML = `
-          <h4>Cấp 2 — Dictation nghiêm ngặt (đúng 100% chính tả)</h4>
-          <button onclick="speak('${target.word}','en-US')">🔊 Nghe từ</button>
-          <div class="row" style="margin-top:8px">
-            <input type="text" id="dict-in" placeholder="Gõ chính xác từ..." />
-            <button class="primary" onclick="checkDict('${target.word}')">Kiểm tra</button>
-          </div>
-        `;
-      } else if (currentDrillLv === 3) {
-        area.innerHTML = `
-          <h4>Cấp 3 — Fill-in-the-gap đủ 3 dạng</h4>
-          <p><strong>Dạng 1 (Tự luận):</strong> ${target.example.replace(new RegExp(target.word, 'i'), '_____')} <input id="fg1" placeholder="từ..." /> <button onclick="checkFG1('${target.word}')">Check</button></p>
-          <p><strong>Dạng 2 (Trắc nghiệm):</strong> <select id="fg2">${vocab.map(x => `<option>${x.word}</option>`).join('')}</select> <button onclick="checkFG2('${target.word}')">Check</button></p>
-          <p><strong>Dạng 3 (Đoạn văn AI 3–4 câu):</strong> <button id="btn-ai-para">Tạo đoạn văn AI</button></p>
-          <div id="ai-para-box" class="muted"></div>
-        `;
-        document.getElementById('btn-ai-para').onclick = async () => {
-          const words = vocab.slice(0, 4).map(x => x.word).join(', ');
-          const txt = await callGemini('Viết đoạn văn IELTS 3–4 câu bỏ trống từ khóa để luyện điền từ.', `Từ khóa: ${words}`, false);
-          document.getElementById('ai-para-box').textContent = txt;
+          <div class="meta-tile" style="margin-bottom:10px"><small>Dạng 1 — Tự luận</small>${t.example.replace(new RegExp(t.word,'i'),'_____')} <input id="fg1" placeholder="từ..." /> <button onclick="toast(document.getElementById('fg1').value.trim().toLowerCase()==='${t.word.toLowerCase()}'?'✅':'❌ ${t.word}')">Check</button></div>
+          <div class="meta-tile" style="margin-bottom:10px"><small>Dạng 2 — Trắc nghiệm</small><select id="fg2">${vocab.map(x=>`<option>${x.word}</option>`).join('')}</select> <button onclick="toast(document.getElementById('fg2').value==='${t.word}'?'✅':'❌ ${t.word}')">Check</button></div>
+          <div class="meta-tile"><small>Dạng 3 — Đoạn văn AI 3–4 câu</small><button id="ai-p">Tạo đoạn văn</button><div id="ai-p-out" class="muted" style="margin-top:8px"></div></div>`;
+        document.getElementById('ai-p').onclick = async () => {
+          document.getElementById('ai-p-out').textContent = await callGemini('Viết đoạn văn IELTS 3–4 câu bỏ trống từ khóa.', vocab.slice(0,4).map(x=>x.word).join(', '), false);
         };
-      } else if (currentDrillLv === 4) {
-        area.innerHTML = `
-          <h4>Cấp 4 — Đặt câu với "${target.word}" (${target.collocation})</h4>
-          <textarea id="s4-in" rows="3" style="width:100%" placeholder="Viết 1 câu tự nhiên..."></textarea>
-          <button class="primary" style="margin-top:8px" onclick="checkS4('${target.word}')">Chấm câu</button>
-          <div id="s4-fb" class="muted" style="margin-top:8px"></div>
-        `;
+      } else if (lv===4) {
+        area.innerHTML = `<p>Đặt câu với <strong>${t.word}</strong> (${t.collocation})</p><textarea id="s4" rows="3" style="width:100%"></textarea><button class="primary" style="margin-top:8px" id="s4-go">Chấm câu</button><div id="s4-out" class="muted" style="margin-top:8px"></div>`;
+        document.getElementById('s4-go').onclick = async () => { document.getElementById('s4-out').textContent = await callGemini('Nhận xét ngắn gọn 1 câu về độ tự nhiên & collocation.', `Từ: ${t.word}\nCâu: ${document.getElementById('s4').value}`, false); };
       } else {
-        const pool = vocab.slice(0, 5).map(x => x.word).join(', ');
-        area.innerHTML = `
-          <h4>Cấp 5 — Gom trường từ vựng sang đề Writing / Speaking</h4>
-          <p>Trường từ: <span class="pill">${pool}</span></p>
-          <button class="primary" id="btn-send-lv5">Đẩy sang Writing Lab</button>
-        `;
-        document.getElementById('btn-send-lv5').onclick = () => {
-          document.getElementById('w-prompt').value = `Write a short essay using these lexical items: ${pool}.`;
-          document.querySelector('nav .tab[data-tab="writing"]').click();
-        };
+        const pool = vocab.slice(0,5).map(x=>x.word).join(', ');
+        area.innerHTML = `<p>Trường từ: <span class="tag">${pool}</span></p><button class="primary" id="lv5-go">Chuyển sang Writing Lab</button>`;
+        document.getElementById('lv5-go').onclick = () => { document.getElementById('w-prompt').value = `Write a short essay using: ${pool}.`; document.querySelector('.nav-btn[data-panel="writing"]').click(); };
       }
     }
-    window.checkMC = (pick, ans) => toast(pick === ans ? '✅ Chuẩn!' : `❌ Đáp án: ${ans}`);
-    window.checkDict = ans => {
-      const v = document.getElementById('dict-in').value.trim();
-      toast(v === ans ? '✅ Chính xác 100%!' : `❌ Chưa khớp (cần: ${ans})`);
-    };
-    window.checkFG1 = ans => toast(document.getElementById('fg1').value.trim().toLowerCase() === ans.toLowerCase() ? '✅ Đúng!' : `❌ ${ans}`);
-    window.checkFG2 = ans => toast(document.getElementById('fg2').value === ans ? '✅ Đúng!' : `❌ ${ans}`);
-    window.checkS4 = async w => {
-      const s = document.getElementById('s4-in').value.trim();
-      const fb = await callGemini('Nhận xét ngắn gọn 1 câu xem đặt câu dùng từ có tự nhiên & đúng collocation không.', `Từ: ${w}\nCâu: ${s}`, false);
-      document.getElementById('s4-fb').textContent = fb;
-    };
 
-    // Self-Calibrating Prompt Builder (shared by Writing & Speaking)
-    function buildCalibrationBlock(skill) {
+    // Shared strict rules + vault
+    const STRICT = '(1) Soi mâu thuẫn logic & hạ điểm TR/CC; (2) Cột fix PHẢI là cụm thay thế liền mạch, không viết nhận xét; (3) Liệt kê lỗi theo thứ tự.';
+    function calBlock(skill) {
       if (!autoToggle.checked || !vault.length) return '';
-      const rel = vault.filter(m => m.skill === 'BOTH' || m.skill === skill).slice(-6);
-      if (!rel.length) return '';
-      return '\n\nKHO TỰ HỌC AI (bắt buộc tuân thủ):\n' + rel.map((m, i) =>
-        `${i + 1}. [${m.type}] Band: ${m.band} | Luật: ${m.note} | Trích: "${(m.excerpt || '').slice(0,120)}"`
-      ).join('\n');
+      const rel = vault.filter(m => m.skill==='BOTH' || m.skill===skill).slice(-6);
+      return rel.length ? '\n\nKHO TỰ HỌC AI:\n' + rel.map((m,i)=>`${i+1}. [${m.type}] Band:${m.band} | Luật:${m.note} | "${(m.excerpt||'').slice(0,100)}"`).join('\n') : '';
     }
 
-    const STRICT_RULES =
-      'Bắt buộc: (1) Soi mâu thuẫn logic giữa các câu / tự đá nhau và hạ điểm TR/CC tương ứng; ' +
-      '(2) Soi collocation & dùng từ sai, cột "fix" PHẢI là cụm thay thế liền mạch (không viết nhận xét thay thế); ' +
-      '(3) Liệt kê lỗi theo thứ tự từ đầu đến cuối.';
-
-    // Writing Lab
+    // Writing
     document.getElementById('btn-grade-writing').onclick = async () => {
-      const promptTxt = document.getElementById('w-prompt').value.trim();
-      const essay = document.getElementById('w-essay').value.trim();
+      const essay = document.getElementById('w-essay').value.trim(), prompt = document.getElementById('w-prompt').value.trim();
       if (essay.split(/[.!?]+/).filter(Boolean).length < 2) return toast('Cần ít nhất 2 câu.');
-      const parsed = await callGemini(
-        `Bạn là giám khảo IELTS Writing khắt khe. ${STRICT_RULES} Trả về JSON: {"overall":number,"tr":number,"cc":number,"lr":number,"gra":number,"errors":[{"tag":"","quote":"","fix":"","explain":""}]}` + buildCalibrationBlock('WRITING'),
-        `Đề: ${promptTxt}\nBài:\n${essay}`
-      );
-      lastWriting = { prompt: promptTxt, essay, parsed };
+      const p = await callGemini(`Giám khảo IELTS Writing khắt khe. ${STRICT} JSON: {"overall":0,"tr":0,"cc":0,"lr":0,"gra":0,"errors":[{"tag":"","quote":"","fix":"","explain":""}]}`+calBlock('WRITING'), `Đề: ${prompt}\nBài:\n${essay}`);
+      lastWriting = { prompt, essay, p };
       document.getElementById('w-result').classList.remove('hidden');
-      ['overall','tr','cc','lr','gra'].forEach(k => document.getElementById('w-' + k).textContent = parsed[k] ?? '-');
-      document.getElementById('w-errors-body').innerHTML = (parsed.errors || []).map(e =>
-        `<tr><td><span class="err-chip">${e.tag||'Lỗi'}</span><br/>${e.quote||''}</td><td class="fix-text">${e.fix||''}</td><td>${e.explain||''}</td></tr>`
-      ).join('');
+      ['overall','tr','cc','lr','gra'].forEach(k => document.getElementById('w-'+k).textContent = p[k] ?? '-');
+      document.getElementById('w-errors-body').innerHTML = (p.errors||[]).map(e=>`<tr><td><span class="err-badge">${e.tag||'Lỗi'}</span><br/>${e.quote||''}</td><td class="fix-col">${e.fix||''}</td><td>${e.explain||''}</td></tr>`).join('');
     };
-    document.getElementById('btn-w-save-good').onclick = async () => {
-      if (!lastWriting) return toast('Chấm Writing trước đã.');
-      const { parsed, essay, prompt } = lastWriting;
-      vault.push({ skill: 'WRITING', type: 'chuẩn', band: `${parsed.overall} (TR ${parsed.tr}, CC ${parsed.cc}, LR ${parsed.lr}, GRA ${parsed.gra})`, note: 'Giữ độ gắt, bắt mâu thuẫn logic & cụm thay thế liền mạch.', excerpt: `${prompt} — ${essay.slice(0,120)}` });
-      await pushFirebase(); renderVault(); toast('Đã lưu mẫu chuẩn Writing.');
-    };
-    document.getElementById('btn-w-save-fix').onclick = async () => {
-      if (!lastWriting) return toast('Chấm Writing trước đã.');
-      const band = prompt('Band đúng mong muốn:'); const note = prompt('AI chấm lệch ở đâu:');
-      vault.push({ skill: 'WRITING', type: 'sửa lệch', band: band || String(lastWriting.parsed.overall), note: note || 'Hạ band khi có mâu thuẫn logic.', excerpt: lastWriting.essay.slice(0,120) });
-      await pushFirebase(); renderVault(); toast('Đã cập nhật bài học Writing.');
-    };
+    document.getElementById('btn-w-save-good').onclick = async () => { if(!lastWriting) return; vault.push({skill:'WRITING',type:'chuẩn',band:String(lastWriting.p.overall),note:'Giữ độ gắt & cụm liền mạch.',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu mẫu chuẩn.'); };
+    document.getElementById('btn-w-save-fix').onclick = async () => { if(!lastWriting) return; const b=prompt('Band đúng:'); const n=prompt('Lỗi chấm lệch:'); vault.push({skill:'WRITING',type:'sửa lệch',band:b||String(lastWriting.p.overall),note:n||'Hạ band khi mâu thuẫn logic.',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài học.'); };
 
-    // Speaking Studio (timer + SR + IPA + same strict logic/collocation + vault)
-    let sec = 0, timerId = null, rec = null;
+    // Speaking
+    let sec=0, tid=null, rec=null;
     document.getElementById('sp-start').onclick = () => {
-      sec = 0; clearInterval(timerId);
-      timerId = setInterval(() => {
-        sec++;
-        document.getElementById('sp-timer').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
-      }, 1000);
+      sec=0; clearInterval(tid); tid=setInterval(()=>{ sec++; document.getElementById('sp-timer').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; },1000);
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR) {
-        rec = new SR(); rec.lang = 'en-US'; rec.continuous = true;
-        rec.onresult = ev => { document.getElementById('sp-transcript').value = Array.from(ev.results).map(r => r[0].transcript).join(' '); };
-        rec.start();
-      }
+      if (SR) { rec=new SR(); rec.lang='en-US'; rec.continuous=true; rec.onresult=e=>document.getElementById('sp-transcript').value=Array.from(e.results).map(r=>r[0].transcript).join(' '); rec.start(); }
     };
-    document.getElementById('sp-stop').onclick = () => { clearInterval(timerId); if (rec) rec.stop(); };
-
+    document.getElementById('sp-stop').onclick = () => { clearInterval(tid); if(rec) rec.stop(); };
     document.getElementById('sp-grade').onclick = async () => {
-      const txt = document.getElementById('sp-transcript').value.trim();
-      if (!txt) return toast('Chưa có transcript.');
-      const parsed = await callGemini(
-        `Bạn là giám khảo IELTS Speaking khắt khe. ${STRICT_RULES} Ngoài ra soi phát âm/IPA từng từ. Trả về JSON: {"overall":number,"fc":number,"lr":number,"gra":number,"pr":number,"ipa_map":[{"word":"","ipa":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}` + buildCalibrationBlock('SPEAKING'),
-        `Transcript:\n${txt}`
-      );
-      lastSpeaking = { txt, parsed };
-      document.getElementById('sp-ipa-map').innerHTML = (parsed.ipa_map || []).map(x => `<span class="ipa-token"><strong>${x.word}</strong> ${x.ipa}</span>`).join('');
+      const txt = document.getElementById('sp-transcript').value.trim(); if(!txt) return toast('Chưa có transcript.');
+      const p = await callGemini(`Giám khảo IELTS Speaking khắt khe. ${STRICT} Kèm ipa_map. JSON: {"overall":0,"fc":0,"lr":0,"gra":0,"pr":0,"ipa_map":[{"word":"","ipa":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}`+calBlock('SPEAKING'), `Transcript:\n${txt}`);
+      lastSpeaking = { txt, p };
+      document.getElementById('sp-ipa-map').innerHTML = (p.ipa_map||[]).map(x=>`<span class="ipa-chip"><strong>${x.word}</strong> ${x.ipa}</span>`).join('');
       document.getElementById('sp-result').classList.remove('hidden');
-      ['overall','fc','lr','gra','pr'].forEach(k => document.getElementById('sp-' + k).textContent = parsed[k] ?? '-');
-      document.getElementById('sp-errors-body').innerHTML = (parsed.errors || []).map(e =>
-        `<tr><td><span class="err-chip">${e.tag||'Lỗi'}</span><br/>${e.quote||''}</td><td class="fix-text">${e.fix||''}</td><td>${e.explain||''}</td></tr>`
-      ).join('');
+      ['overall','fc','lr','gra','pr'].forEach(k => document.getElementById('sp-'+k).textContent = p[k] ?? '-');
+      document.getElementById('sp-errors-body').innerHTML = (p.errors||[]).map(e=>`<tr><td><span class="err-badge">${e.tag||'Lỗi'}</span><br/>${e.quote||''}</td><td class="fix-col">${e.fix||''}</td><td>${e.explain||''}</td></tr>`).join('');
     };
-    document.getElementById('sp-save-good').onclick = async () => {
-      if (!lastSpeaking) return toast('Chấm Speaking trước đã.');
-      const { parsed, txt } = lastSpeaking;
-      vault.push({ skill: 'SPEAKING', type: 'chuẩn', band: `${parsed.overall} (FC ${parsed.fc}, LR ${parsed.lr}, GRA ${parsed.gra}, PR ${parsed.pr})`, note: 'Giữ độ gắt, bắt mâu thuẫn logic & cụm thay thế liền mạch.', excerpt: txt.slice(0,120) });
-      await pushFirebase(); renderVault(); toast('Đã lưu mẫu chuẩn Speaking.');
-    };
-    document.getElementById('sp-save-fix').onclick = async () => {
-      if (!lastSpeaking) return toast('Chấm Speaking trước đã.');
-      const band = prompt('Band đúng mong muốn:'); const note = prompt('AI chấm lệch ở đâu:');
-      vault.push({ skill: 'SPEAKING', type: 'sửa lệch', band: band || String(lastSpeaking.parsed.overall), note: note || 'Hạ band khi có mâu thuẫn logic.', excerpt: lastSpeaking.txt.slice(0,120) });
-      await pushFirebase(); renderVault(); toast('Đã cập nhật bài học Speaking.');
-    };
+    document.getElementById('sp-save-good').onclick = async () => { if(!lastSpeaking) return; vault.push({skill:'SPEAKING',type:'chuẩn',band:String(lastSpeaking.p.overall),note:'Giữ độ gắt & cụm liền mạch.',excerpt:lastSpeaking.txt.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu mẫu chuẩn.'); };
+    document.getElementById('sp-save-fix').onclick = async () => { if(!lastSpeaking) return; const b=prompt('Band đúng:'); const n=prompt('Lỗi chấm lệch:'); vault.push({skill:'SPEAKING',type:'sửa lệch',band:b||String(lastSpeaking.p.overall),note:n||'Hạ band khi mâu thuẫn logic.',excerpt:lastSpeaking.txt.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài học.'); };
 
     // Sample AI
     document.getElementById('btn-analyze-sample').onclick = async () => {
-      const txt = document.getElementById('sample-text').value.trim();
-      if (!txt) return toast('Dán bài mẫu trước.');
-      const data = await callGemini(
-        'Bóc tách bài mẫu IELTS. Trả về JSON: {"summary":"","collocations":[""],"vocab":[{"word":"","pos":"","ipa_uk":"","ipa_us":"","cefr":"","vi":"","en":"","syn":"","ant":"","collocation":"","example":""}]}',
-        txt
-      );
-      extractedSampleVocab = data.vocab || [];
-      document.getElementById('sample-output').innerHTML = `
-        <p><strong>Cấu trúc:</strong> ${data.summary || ''}</p>
-        <p><strong>Collocations:</strong> ${(data.collocations || []).join(', ')}</p>
-        <p><strong>Từ vựng trích xuất:</strong> ${extractedSampleVocab.map(v => `<span class="pill">${v.word} (${v.vi})</span>`).join(' ')}</p>
-      `;
+      const txt = document.getElementById('sample-text').value.trim(); if(!txt) return;
+      const d = await callGemini('Bóc tách bài mẫu IELTS. JSON: {"summary":"","collocations":[""],"vocab":[{"word":"","pos":"","ipa_uk":"","ipa_us":"","cefr":"","vi":"","en":"","syn":"","ant":"","collocation":"","example":""}]}', txt);
+      extractedSampleVocab = d.vocab || [];
+      document.getElementById('sample-output').innerHTML = `<div class="meta-tile" style="margin-bottom:10px"><small>Cấu trúc</small>${d.summary||''}</div><div class="meta-tile" style="margin-bottom:10px"><small>Collocations</small>${(d.collocations||[]).join(', ')}</div><div class="row">${extractedSampleVocab.map(v=>`<span class="tag">${v.word} · ${v.vi}</span>`).join('')}</div>`;
     };
     document.getElementById('btn-import-sample-vocab').onclick = async () => {
-      if (!extractedSampleVocab.length) return toast('Chưa có từ trích xuất.');
-      vocab = [...vocab, ...extractedSampleVocab.map(v => ({ ...v, folder: activeFolder, level: 1 }))];
-      await pushFirebase(); renderVocab(); toast(`Đã nạp ${extractedSampleVocab.length} từ vào ${activeFolder}.`);
+      if(!extractedSampleVocab.length) return;
+      vocab = [...vocab, ...extractedSampleVocab.map(v=>({...v,folder:activeFolder,level:1}))];
+      await pushFirebase(); renderVocab(); toast(`Đã nạp ${extractedSampleVocab.length} từ.`);
     };
 
-    // Vault UI
+    // Vault
     function renderVault() {
       document.getElementById('vault-count').textContent = vault.length;
-      document.getElementById('vault-body').innerHTML = vault.map((m, i) => `
-        <tr>
-          <td><span class="pill">${m.skill || 'BOTH'}</span></td>
-          <td>${m.type}</td>
-          <td><strong>${m.band}</strong></td>
-          <td>${m.note}</td>
-          <td>${m.excerpt || ''}</td>
-          <td><button class="danger" onclick="delVault(${i})">Xóa</button></td>
-        </tr>
-      `).join('');
+      document.getElementById('vault-body').innerHTML = vault.map((m,i)=>`<tr><td><span class="tag">${m.skill||'BOTH'}</span></td><td>${m.type}</td><td><strong>${m.band}</strong></td><td>${m.note}</td><td>${m.excerpt||''}</td><td><button class="danger" onclick="delVault(${i})">Xóa</button></td></tr>`).join('');
     }
-    window.delVault = async i => { vault.splice(i, 1); await pushFirebase(); renderVault(); };
+    window.delVault = async i => { vault.splice(i,1); await pushFirebase(); renderVault(); };
     document.getElementById('btn-add-manual-vault').onclick = async () => {
-      const skill = document.getElementById('v-skill').value;
-      const band = document.getElementById('v-band').value.trim() || 'Chuẩn';
-      const note = document.getElementById('v-note').value.trim();
-      if (!note) return;
-      vault.push({ skill, type: 'luật tay', band, note, excerpt: 'Thêm thủ công' });
-      document.getElementById('v-note').value = ''; document.getElementById('v-band').value = '';
-      await pushFirebase(); renderVault(); toast('Đã thêm luật thủ công.');
+      const note = document.getElementById('v-note').value.trim(); if(!note) return;
+      vault.push({skill:document.getElementById('v-skill').value,type:'luật tay',band:document.getElementById('v-band').value.trim()||'Chuẩn',note,excerpt:'Thủ công'});
+      document.getElementById('v-note').value=''; document.getElementById('v-band').value='';
+      await pushFirebase(); renderVault(); toast('Đã thêm luật.');
     };
-    document.getElementById('btn-clear-vault').onclick = async () => {
-      if (!confirm('Xóa toàn bộ kho tự học?')) return;
-      vault = []; await pushFirebase(); renderVault();
-    };
+    document.getElementById('btn-clear-vault').onclick = async () => { if(!confirm('Xóa hết kho tự học?')) return; vault=[]; await pushFirebase(); renderVault(); };
 
     function renderAll() { renderVocab(); renderVault(); }
     renderAll(); renderDrill(); syncFirebase();
