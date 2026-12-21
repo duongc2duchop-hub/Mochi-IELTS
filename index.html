@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MochiIELTS Pro — Full Edition</title>
+  <title>MochiIELTS Pro — Full Edition v13</title>
   <link rel="manifest" id="pwa-manifest" />
   <meta name="theme-color" content="#0b1020" />
   <style>
@@ -22,7 +22,6 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, -apple-system, sans-serif; }
 
-    /* Animated Splash / Lockscreen */
     .splash {
       position: fixed; inset: 0; z-index: 90; overflow: hidden;
       background:
@@ -34,10 +33,7 @@
       transition: opacity .28s ease, visibility .28s ease;
     }
     .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .orb {
-      position: absolute; border-radius: 999px; filter: blur(52px); opacity: .5; pointer-events: none;
-      animation: drift 12s ease-in-out infinite alternate;
-    }
+    .orb { position: absolute; border-radius: 999px; filter: blur(52px); opacity: .5; pointer-events: none; animation: drift 12s ease-in-out infinite alternate; }
     .orb.a { width: 340px; height: 340px; background: #4f46e5; top: -70px; left: -70px; }
     .orb.b { width: 300px; height: 300px; background: #0284c7; bottom: -80px; right: -50px; animation-delay: -5s; }
     .orb.c { width: 220px; height: 220px; background: #0d9488; top: 45%; left: 62%; animation-delay: -8s; }
@@ -47,13 +43,9 @@
       background: rgba(15,23,42,.84); border: 1px solid rgba(148,163,184,.26); backdrop-filter: blur(14px);
       display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
     }
-    .float-word {
-      font-size: clamp(2.6rem, 6.5vw, 4.5rem); font-weight: 800; letter-spacing: -.02em; margin: 6px 0;
-      animation: bob 3.4s ease-in-out infinite;
-    }
+    .float-word { font-size: clamp(2.6rem, 6.5vw, 4.5rem); font-weight: 800; letter-spacing: -.02em; margin: 6px 0; animation: bob 3.4s ease-in-out infinite; }
     @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
-    /* Topbar */
     .topbar {
       position: sticky; top: 0; z-index: 40; height: 58px; padding: 0 14px;
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -61,10 +53,7 @@
     }
     .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; white-space: nowrap; }
     .dot { width: 9px; height: 9px; border-radius: 999px; background: #10b981; }
-    .nav-scroll {
-      display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
-      padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-    }
+    .nav-scroll { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
     .nav-scroll::-webkit-scrollbar { display: none; }
     .nav-btn { border: 0; background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 9px; font-weight: 600; font-size: .86rem; white-space: nowrap; cursor: pointer; }
     .nav-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
@@ -76,8 +65,8 @@
     button:disabled { opacity: .45; cursor: not-allowed; }
     button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
     button.danger { background: rgba(185,28,28,.12); color: var(--bad); border-color: rgba(185,28,28,.28); }
+    button.chip-active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-    /* Workspace */
     .workspace { width: 100%; max-width: none; padding: var(--pad); }
     .panel { display: none; }
     .panel.active { display: block; animation: fade .14s ease; }
@@ -88,6 +77,7 @@
     .muted { color: var(--muted); font-size: .9rem; }
     .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .tag { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--brand-soft); color: var(--brand); }
     .hidden { display: none !important; }
@@ -97,7 +87,13 @@
     .hint-mask { font-family: ui-monospace, Menlo, monospace; letter-spacing: .16em; font-weight: 700; }
     .used-word { background: rgba(16,185,129,.18); color: var(--ok); font-weight: 700; padding: 1px 6px; border-radius: 6px; }
 
-    /* 3D Flashcard */
+    /* Quizlet-like Folder & Set Hub on Home */
+    .hub-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 18px; }
+    .folder-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; transition: border-color .15s; }
+    .folder-card.active { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+    .set-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .set-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
     .scene { perspective: 1400px; cursor: pointer; margin: 16px 0; }
     .card-3d { position: relative; min-height: 330px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,.8,.36,1); }
     .card-3d.flipped { transform: rotateY(180deg); }
@@ -107,12 +103,10 @@
     .meta-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .meta-tile small { display: block; color: var(--muted); font-size: .74rem; text-transform: uppercase; margin-bottom: 4px; }
 
-    /* 5-Level Column Chart */
     .bars { display: flex; align-items: flex-end; gap: 14px; height: 124px; margin-top: 22px; padding-top: 24px; border-top: 1px solid var(--border); }
     .bar { flex: 1; background: var(--brand); border-radius: 10px 10px 0 0; min-height: 8px; position: relative; }
     .bar span { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: .78rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
-    /* Bands & Tables */
     .bands { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
     .band-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .band-cell .num { font-size: 1.45rem; font-weight: 800; color: var(--brand); }
@@ -123,7 +117,6 @@
     .fix-col { color: var(--ok); font-weight: 700; }
     .ipa-chip { display: inline-block; margin: 4px; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: .84rem; }
 
-    /* Drawer & Toast */
     .backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.55); z-index: 60; display: flex; justify-content: flex-end; }
     .drawer { width: min(460px, 94vw); height: 100%; background: var(--surface); border-left: 1px solid var(--border); padding: 22px; overflow-y: auto; display: grid; gap: 14px; align-content: start; }
     .toast { position: fixed; bottom: 18px; right: 18px; z-index: 100; background: var(--brand); color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 600; }
@@ -131,7 +124,6 @@
   </style>
 </head>
 <body>
-  <!-- Animated Splash / Lockscreen -->
   <div class="splash" id="splash">
     <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
     <div class="splash-card">
@@ -153,7 +145,7 @@
   <header class="topbar">
     <div class="brand"><span class="dot"></span><span>MochiIELTS Pro</span></div>
     <nav class="nav-scroll">
-      <button class="nav-btn active" data-panel="vocab">Flashcards</button>
+      <button class="nav-btn active" data-panel="vocab">Trang chủ &amp; Flashcards</button>
       <button class="nav-btn" data-panel="practice">5 Cấp (Tự động)</button>
       <button class="nav-btn" data-panel="writing">Writing Lab</button>
       <button class="nav-btn" data-panel="speaking">Speaking</button>
@@ -161,6 +153,7 @@
       <button class="nav-btn" data-panel="vault">Kho mẫu &amp; Luật (<span id="vault-count">0</span>)</button>
     </nav>
     <div class="top-actions">
+      <button id="btn-top-sync" class="primary" title="Đồng bộ PC ↔ Điện thoại">🔄 Đồng bộ</button>
       <button id="btn-wide" title="Mở rộng toàn màn hình">⤢ Rộng</button>
       <button id="btn-night" title="Chế độ đêm">🌙</button>
       <button id="btn-drawer">⚙️ Cài đặt</button>
@@ -168,17 +161,48 @@
   </header>
 
   <main class="workspace">
-    <!-- 1. FLASHCARDS & STATS -->
+    <!-- 1. HOME: FOLDERS + SETS (QUIZLET-LIKE) + DAILY 20 REVIEW + 3D FLASHCARDS -->
     <section id="panel-vocab" class="panel active surface">
       <div class="panel-head">
         <div>
-          <h2>Folder / Set &amp; 3D Flashcards</h2>
+          <h2>Trang chủ · Folder &amp; Set (Cơ chế Quizlet)</h2>
           <div class="muted" id="stats-summary">Sổ tay: 0 từ · Hôm nay: 0/20 · Đã ôn: 0 · Cần ôn tiếp: 0 · Nhắc: 07:00, 12:00, 23:00</div>
         </div>
         <div class="row">
-          <select id="folder-select"></select>
           <label class="row muted"><input type="checkbox" id="auto-advance-toggle" checked /> Tự động chuyển cấp</label>
           <button id="btn-push-lockscreen">📲 Đẩy thông báo</button>
+        </div>
+      </div>
+
+      <!-- Folder & Set Manager -->
+      <div class="hub-box">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <strong>📁 Thư mục (Folders)</strong>
+          <div class="row">
+            <input type="text" id="new-folder-input" placeholder="Folder mới (vd: CAM 21)..." />
+            <button class="primary" id="btn-create-folder">+ Folder</button>
+            <input type="text" id="new-set-input" placeholder="Set bài mới (vd: Reading Test 1)..." />
+            <button id="btn-create-set">+ Set bài</button>
+          </div>
+        </div>
+        <div class="grid-4" id="folder-cards"></div>
+        <div style="margin-top:12px">
+          <div class="muted" style="margin-bottom:6px">📚 Các Set bài trong Folder <strong id="active-folder-label">CAM 21</strong> (mỗi Set có Flashcard &amp; 5-Level Drill riêng):</div>
+          <div class="row" id="set-pills"></div>
+        </div>
+      </div>
+
+      <!-- Daily 20 Review Bar (always available on home even when browsing folders/sets) -->
+      <div class="meta-tile" style="margin-bottom:14px">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <small>Ôn tập 20 từ đến hạn hôm nay (Daily Review)</small>
+            <div id="daily-review-list" class="muted"></div>
+          </div>
+          <div class="row">
+            <button id="btn-mode-daily" class="chip-active">Review 20 từ/ngày</button>
+            <button id="btn-mode-set">Học theo Set đang chọn</button>
+          </div>
         </div>
       </div>
 
@@ -186,6 +210,7 @@
         <div class="row">
           <span class="tag" id="fc-cefr">C1 · v · L1 · Streak 0/2</span>
           <span class="muted" id="fc-ipa">UK /ˈmɪt.ɪ.ɡeɪt/ · US /ˈmɪt.ə.ɡeɪt/</span>
+          <span class="tag" id="fc-scope">Daily 20</span>
         </div>
         <div class="row">
           <button id="speak-uk">🔊 UK</button>
@@ -197,9 +222,7 @@
 
       <div class="scene" id="scene-3d">
         <div class="card-3d" id="card-3d">
-          <div class="face front">
-            <div style="font-size:clamp(2.8rem,6.5vw,4.6rem);font-weight:800;letter-spacing:-.02em" id="fc-word">mitigate</div>
-          </div>
+          <div class="face front"><div style="font-size:clamp(2.8rem,6.5vw,4.6rem);font-weight:800;letter-spacing:-.02em" id="fc-word">mitigate</div></div>
           <div class="face back">
             <div><strong>VI:</strong> <span id="fc-vi">giảm nhẹ, làm dịu</span></div>
             <div><strong>EN:</strong> <span id="fc-en">reduce severity or harm</span></div>
@@ -222,12 +245,12 @@
       <div class="bars" id="level-bars"></div>
     </section>
 
-    <!-- 2. 5-LEVEL DRILL + TOPIC IELTS PROMPT -->
+    <!-- 2. 5-LEVEL DRILL PER SET -->
     <section id="panel-practice" class="panel surface">
       <div class="panel-head">
         <div>
-          <h2>Luyện tập 5 cấp (Tự động chuyển cấp + Khóa Spelling)</h2>
-          <div class="muted">Lọc 20 từ đến hạn/ngày · Ẩn từ mục tiêu ở mọi cấp · Bài viết/điền tự luận khóa tới khi đúng 100% + <strong>Enter</strong></div>
+          <h2>Luyện tập 5 cấp (Theo Set bài đang chọn)</h2>
+          <div class="muted" id="practice-set-info">Folder: CAM 21 · Set: Reading Test 1 · Lọc 20 từ đến hạn/ngày · Khóa Spelling + Enter</div>
         </div>
         <div class="row">
           <select id="topic-filter"></select>
@@ -252,10 +275,13 @@
           <button id="btn-w-save-fix">🛠️ Sửa band &amp; lưu luật</button>
         </div>
       </div>
-      <div class="grid-2" style="margin-bottom:12px">
-        <input type="text" id="w-prompt" value="Discuss the advantages and disadvantages of living in smart cities. (Write 4–6 sentences using due vocabulary)" />
-        <button class="primary" id="btn-grade-writing">Chấm bài (&gt;2 câu, lý tưởng 4–6)</button>
+      <div class="grid-3" style="margin-bottom:12px">
+        <input type="text" id="w-title" value="Smart Cities — Advantages & Disadvantages" placeholder="Tên đề bài..." />
+        <input type="text" id="w-topic" value="Urban & Technology" placeholder="Chủ đề..." />
+        <button class="primary" id="btn-grade-writing">Chấm bài (Tiếng Việt + 4 tiêu chí)</button>
       </div>
+      <input type="text" id="w-prompt" style="width:100%;margin-bottom:10px" value="Discuss the advantages and disadvantages of living in smart cities. (Write 4–6 sentences using due vocabulary)" />
+      <div class="meta-tile" style="margin-bottom:10px" id="w-due-context"></div>
       <textarea id="w-essay" rows="8" style="width:100%" placeholder="Viết đoạn văn 4–6 câu hoặc bài Task 2..."></textarea>
       <div class="meta-tile" style="margin-top:10px"><small>Đánh dấu từ mục tiêu đã dùng</small><div id="w-highlight" class="muted">Chưa có nội dung.</div></div>
       <div id="w-result" class="hidden">
@@ -267,11 +293,11 @@
           <div class="band-cell"><div class="muted">GRA</div><div class="num" id="w-gra">-</div></div>
         </div>
         <div class="grid-2" style="margin-bottom:12px">
-          <div class="meta-tile"><small>Nhận xét chi tiết (Đạt / Cần sửa / Lạc đề / Logic)</small><div id="w-feedback"></div></div>
+          <div class="meta-tile"><small>Đối chiếu Band Descriptors — 4 tiêu chí (Tiếng Việt)</small><div id="w-feedback"></div></div>
           <div class="meta-tile"><small>Bài mẫu gợi ý nâng band</small><div id="w-model"></div></div>
         </div>
         <table>
-          <thead><tr><th>Câu / Lỗi trong bài</th><th>Sửa liền mạch (từng câu)</th><th>Giải thích tiêu chí</th></tr></thead>
+          <thead><tr><th>Nhóm lỗi / Câu trong bài</th><th>Sửa liền mạch (từng câu)</th><th>Giải thích chi tiết (Từ vựng / Ngữ pháp / Liên kết / Chính tả / Logic / Lạc đề)</th></tr></thead>
           <tbody id="w-errors-body"></tbody>
         </table>
       </div>
@@ -282,7 +308,7 @@
       <div class="panel-head">
         <div>
           <h2>Speaking Studio (MediaRecorder + SpeechRecognition + IPA)</h2>
-          <div class="muted">Ghi âm trực tiếp · Đồng hồ · Phân tích IPA · Chấm 4 tiêu chí + Bài mẫu gợi ý</div>
+          <div class="muted">Ghi âm trực tiếp · Đồng hồ · Phân tích IPA · Feedback Tiếng Việt đối chiếu 4 tiêu chí</div>
         </div>
         <div class="row">
           <span class="tag" id="sp-timer">00:00</span>
@@ -290,10 +316,15 @@
           <button id="sp-stop">⏹️ Dừng</button>
         </div>
       </div>
+      <div class="grid-2" style="margin-bottom:10px">
+        <input type="text" id="sp-title" value="Speaking Part 2 — Smart City Experience" placeholder="Tên đề bài Speaking..." />
+        <input type="text" id="sp-topic" value="Urban & Technology" placeholder="Chủ đề Speaking..." />
+      </div>
+      <div class="meta-tile" style="margin-bottom:10px" id="sp-due-context"></div>
       <audio id="sp-audio-player" controls class="hidden" style="width:100%;margin-bottom:10px"></audio>
       <textarea id="sp-transcript" rows="7" style="width:100%" placeholder="Transcript tự động hiện khi nói hoặc dán câu trả lời Part 1/2/3..."></textarea>
       <div class="row" style="margin-top:10px">
-        <button class="primary" id="sp-grade">Chấm Speaking</button>
+        <button class="primary" id="sp-grade">Chấm Speaking (Tiếng Việt + 4 tiêu chí)</button>
         <button id="sp-save-good">⭐ Lưu bài sửa mẫu</button>
         <button id="sp-save-fix">🛠️ Sửa band &amp; lưu luật</button>
       </div>
@@ -307,11 +338,11 @@
           <div class="band-cell"><div class="muted">PR</div><div class="num" id="sp-pr">-</div></div>
         </div>
         <div class="grid-2" style="margin-bottom:12px">
-          <div class="meta-tile"><small>Nhận xét chi tiết theo Band Descriptor</small><div id="sp-feedback"></div></div>
+          <div class="meta-tile"><small>Đối chiếu Band Descriptors — 4 tiêu chí (Tiếng Việt)</small><div id="sp-feedback"></div></div>
           <div class="meta-tile"><small>Bài nói mẫu gợi ý</small><div id="sp-model"></div></div>
         </div>
         <table>
-          <thead><tr><th>Câu / Lỗi trong bài nói</th><th>Sửa liền mạch (từng câu)</th><th>Giải thích Logic / IPA / Collocation</th></tr></thead>
+          <thead><tr><th>Nhóm lỗi / Câu trong bài nói</th><th>Sửa liền mạch (từng câu)</th><th>Giải thích chi tiết (Từ vựng / Ngữ pháp / Liên kết / Chính tả / Logic / Lạc đề / IPA)</th></tr></thead>
           <tbody id="sp-errors-body"></tbody>
         </table>
       </div>
@@ -322,7 +353,7 @@
       <div class="panel-head">
         <div>
           <h2>AI Bóc tách từ vựng từ Writing / Speaking mẫu</h2>
-          <div class="muted">Dán bài mẫu trên mạng để trích xuất từ vựng, IPA, collocation và nạp thẳng vào Set</div>
+          <div class="muted">Dán bài mẫu để trích xuất từ vựng, IPA, collocation và nạp thẳng vào Set đang chọn</div>
         </div>
         <div class="row">
           <button class="primary" id="btn-analyze-sample">Bóc tách mẫu</button>
@@ -357,7 +388,6 @@
     </section>
   </main>
 
-  <!-- Settings Drawer -->
   <div class="backdrop hidden" id="drawer-backdrop">
     <aside class="drawer">
       <div class="row" style="justify-content:space-between"><strong>Cài đặt &amp; Đồng bộ</strong><button id="btn-close-drawer">✕</button></div>
@@ -367,11 +397,15 @@
       </div>
       <div>
         <label class="muted">Firebase Realtime DB URL (PC ↔ Điện thoại)</label>
-        <div class="row" style="margin-top:6px"><input type="text" id="fb-url" style="flex:1" value="https://learning-vocabulary-bf935-default-rtdb.firebaseio.com" /><button id="sync-now">Đồng bộ</button></div>
+        <div class="row" style="margin-top:6px"><input type="text" id="fb-url" style="flex:1" value="https://learning-vocabulary-bf935-default-rtdb.firebaseio.com" /><button id="sync-now">Đồng bộ hóa</button></div>
+        <div class="row" style="margin-top:6px">
+          <button id="btn-push-device">⬆️ Đẩy lên Cloud</button>
+          <button id="btn-pull-device">⬇️ Kéo về máy</button>
+          <button id="btn-copy-sync-id">📋 Copy URL</button>
+        </div>
         <div class="muted" id="fb-status" style="margin-top:4px">Trạng thái: Chưa đồng bộ</div>
       </div>
       <label class="row"><input type="checkbox" id="auto-learn-toggle" checked /> Tự nạp Kho tự học AI</label>
-      <div class="row"><input type="text" id="new-folder-name" style="flex:1" placeholder="Tên Folder / Set mới..." /><button id="btn-add-folder">+ Set</button></div>
       <div class="grid-2">
         <button id="btn-open-splash">✨ Màn hình chờ</button>
         <button id="btn-notif-perm">🔔 Bật thông báo</button>
@@ -380,9 +414,11 @@
         <button id="btn-ics">📅 Lịch .ics</button>
         <button id="btn-export-csv">📊 Xuất 11 cột</button>
       </div>
+      <button id="btn-run-tests">🧪 Chạy Self-Test (Logic &amp; Schema)</button>
+      <pre id="test-log" class="meta-tile hidden" style="margin:0;white-space:pre-wrap;font-size:.78rem"></pre>
       <button id="btn-sample-excel">📄 Tải file mẫu Excel/CSV (11 cột)</button>
       <label style="display:block;padding:12px;border:1px dashed var(--border);border-radius:10px;text-align:center;cursor:pointer;font-weight:600">
-        📥 Nhập Excel (.xlsx/.csv) 11 cột
+        📥 Nhập Excel (.xlsx/.csv) 11 cột vào Set đang chọn
         <input type="file" id="file-vocab" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" hidden />
       </label>
     </aside>
@@ -390,24 +426,30 @@
   <div class="toast hidden" id="toast"></div>
 
   <script>
-    const MODEL = 'gemini-3.5-flash-lite';
+    const MODEL_CHAIN = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite'];
     const COLS = ['word','pos','ipa_uk','ipa_us','cefr','vi','en','syn','ant','collocation','example'];
     const KEYS = {
-      api: 'mochi_key_v11', fb: 'mochi_fb_v11', vocab: 'mochi_vocab_v11', folders: 'mochi_folders_v11',
-      vault: 'mochi_vault_v11', samples: 'mochi_samples_v11', autoLearn: 'mochi_autolearn_v11',
-      autoAdv: 'mochi_autoadv_v11', stats: 'mochi_stats_v11', night: 'mochi_night_v11', wide: 'mochi_wide_v11'
+      api: 'mochi_key_v13', fb: 'mochi_fb_v13', vocab: 'mochi_vocab_v13', tree: 'mochi_tree_v13',
+      vault: 'mochi_vault_v13', samples: 'mochi_samples_v13', autoLearn: 'mochi_autolearn_v13',
+      autoAdv: 'mochi_autoadv_v13', stats: 'mochi_stats_v13', night: 'mochi_night_v13', wide: 'mochi_wide_v13'
+    };
+    const defaultTree = {
+      'CAM 21': ['Reading Test 1', 'Listening Test 2'],
+      'Urban & Tech': ['Smart City Set', 'Environment Set']
     };
     const seedVocab = [
-      { word: 'mitigate', pos: 'v', ipa_uk: '/ˈmɪt.ɪ.ɡeɪt/', ipa_us: '/ˈmɪt.ə.ɡeɪt/', cefr: 'C1', vi: 'giảm nhẹ, làm dịu', en: 'reduce severity or harm', syn: 'alleviate, lessen', ant: 'aggravate', collocation: 'mitigate traffic congestion', example: 'Smart signals help mitigate congestion.', folder: 'Urban', topic: 'Urban', level: 1, streak: 0, dueDate: todayISO() },
-      { word: 'infrastructure', pos: 'n', ipa_uk: '/ˈɪn.frə.strʌk.tʃər/', ipa_us: '/ˈɪn.frə.strʌk.tʃɚ/', cefr: 'B2', vi: 'cơ sở hạ tầng', en: 'basic physical systems of a city', syn: 'framework', ant: '—', collocation: 'develop sustainable infrastructure', example: 'Governments should develop sustainable infrastructure.', folder: 'Urban', topic: 'Urban', level: 2, streak: 0, dueDate: todayISO() },
-      { word: 'sustainable', pos: 'adj', ipa_uk: '/səˈsteɪ.nə.bəl/', ipa_us: '/səˈsteɪ.nə.bəl/', cefr: 'B2', vi: 'bền vững', en: 'able to continue over time', syn: 'viable', ant: 'unsustainable', collocation: 'sustainable urban growth', example: 'Clean energy supports sustainable urban growth.', folder: 'Environment', topic: 'Environment', level: 1, streak: 0, dueDate: todayISO() }
+      { word: 'mitigate', pos: 'v', ipa_uk: '/ˈmɪt.ɪ.ɡeɪt/', ipa_us: '/ˈmɪt.ə.ɡeɪt/', cefr: 'C1', vi: 'giảm nhẹ, làm dịu', en: 'reduce severity or harm', syn: 'alleviate, lessen', ant: 'aggravate', collocation: 'mitigate traffic congestion', example: 'Smart signals help mitigate congestion.', folder: 'CAM 21', setName: 'Reading Test 1', topic: 'Urban & Tech', level: 1, streak: 0, dueDate: todayISO() },
+      { word: 'infrastructure', pos: 'n', ipa_uk: '/ˈɪn.frə.strʌk.tʃər/', ipa_us: '/ˈɪn.frə.strʌk.tʃɚ/', cefr: 'B2', vi: 'cơ sở hạ tầng', en: 'basic physical systems of a city', syn: 'framework', ant: '—', collocation: 'develop sustainable infrastructure', example: 'Governments should develop sustainable infrastructure.', folder: 'CAM 21', setName: 'Reading Test 1', topic: 'Urban & Tech', level: 2, streak: 0, dueDate: todayISO() },
+      { word: 'sustainable', pos: 'adj', ipa_uk: '/səˈsteɪ.nə.bəl/', ipa_us: '/səˈsteɪ.nə.bəl/', cefr: 'B2', vi: 'bền vững', en: 'able to continue over time', syn: 'viable', ant: 'unsustainable', collocation: 'sustainable urban growth', example: 'Clean energy supports sustainable urban growth.', folder: 'CAM 21', setName: 'Listening Test 2', topic: 'Environment', level: 1, streak: 0, dueDate: todayISO() }
     ];
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-    let folders = JSON.parse(localStorage.getItem(KEYS.folders) || '["Urban","Environment"]');
-    let activeFolder = folders[0] || 'Urban';
+    let folderTree = JSON.parse(localStorage.getItem(KEYS.tree) || 'null') || defaultTree;
+    let activeFolder = Object.keys(folderTree)[0] || 'CAM 21';
+    let activeSet = (folderTree[activeFolder] && folderTree[activeFolder][0]) || 'Reading Test 1';
+    let homeMode = 'daily'; // 'daily' | 'set'
     let vocab = JSON.parse(localStorage.getItem(KEYS.vocab) || 'null') || seedVocab;
     let vault = JSON.parse(localStorage.getItem(KEYS.vault) || '[]');
     let savedSamples = JSON.parse(localStorage.getItem(KEYS.samples) || '[]');
@@ -438,7 +480,6 @@
     wideBtn.onclick = toggleFullscreen;
     document.addEventListener('fullscreenchange', () => { const f = Boolean(document.fullscreenElement); wideBtn.textContent = f ? '↙ Thu gọn' : '⤢ Rộng'; document.body.classList.toggle('full-bleed', f); });
 
-    // Splash
     const splash = document.getElementById('splash');
     let splashIdx = 0;
     function renderSplash() {
@@ -455,7 +496,6 @@
     document.getElementById('btn-enter-app').onclick = () => splash.classList.add('hide');
     document.getElementById('btn-open-splash').onclick = () => { document.getElementById('drawer-backdrop').classList.add('hidden'); splash.classList.remove('hide'); };
 
-    // Navigation & Drawer
     const backdrop = document.getElementById('drawer-backdrop');
     document.getElementById('btn-drawer').onclick = () => backdrop.classList.remove('hidden');
     document.getElementById('btn-close-drawer').onclick = () => backdrop.classList.add('hidden');
@@ -466,13 +506,13 @@
         btn.classList.add('active');
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+        renderSkillDueContext();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
     });
 
     function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.add('hidden'),2800); }
 
-    // PWA & Chimes (07:00, 12:00, 23:00)
     const manifestObj = { name: 'MochiIELTS Pro', short_name: 'MochiIELTS', start_url: '.', display: 'standalone', background_color: '#0b1020', theme_color: '#0b1020' };
     document.getElementById('pwa-manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
@@ -504,7 +544,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\n${ve}\nEND:VCALENDAR`],{type:'text/calendar'})); a.download = 'mochi_7_12_23.ics'; a.click();
     };
 
-    // Config & Firebase Sync
+    // Config & Device Sync (PC <-> Phone)
     const keyInput = document.getElementById('gemini-key'), fbInput = document.getElementById('fb-url');
     const autoToggle = document.getElementById('auto-learn-toggle'), autoAdvToggle = document.getElementById('auto-advance-toggle');
     keyInput.value = localStorage.getItem(KEYS.api) || '';
@@ -517,26 +557,37 @@
     const fbRoot = () => fbInput.value.trim().replace(/\/+$/, '');
     function setFbStatus(text, cls = 'muted') { const el = document.getElementById('fb-status'); el.textContent = `Trạng thái: ${text}`; el.className = cls; }
 
-    async function syncFirebase() {
-      const root = fbRoot(); if (!root) return;
-      try {
-        const resList = await Promise.all([fetch(`${root}/vocab.json`), fetch(`${root}/ai_calibration.json`), fetch(`${root}/folders.json`)]);
-        if (resList.some(r => r.status === 401 || r.status === 403)) { setFbStatus('Lỗi quyền Firebase (401/403)', 'msg-bad'); return; }
-        const [v,c,f] = await Promise.all(resList.map(r => r.json()));
-        if (Array.isArray(v)&&v.length) vocab = v;
-        if (Array.isArray(c)) vault = c.slice(-8);
-        if (Array.isArray(f)&&f.length) { folders = f; activeFolder = f[0]; }
-        saveLocal(); renderAll(); setFbStatus('Đã đồng bộ thành công', 'msg-ok');
-      } catch { setFbStatus('Không kết nối được Firebase', 'msg-warn'); }
-    }
     function saveLocal() {
       vault = vault.slice(-8);
       localStorage.setItem(KEYS.vocab, JSON.stringify(vocab));
-      localStorage.setItem(KEYS.folders, JSON.stringify(folders));
+      localStorage.setItem(KEYS.tree, JSON.stringify(folderTree));
       localStorage.setItem(KEYS.vault, JSON.stringify(vault));
       localStorage.setItem(KEYS.samples, JSON.stringify(savedSamples));
       localStorage.setItem(KEYS.stats, JSON.stringify(stats));
     }
+
+    async function pullFirebase() {
+      const root = fbRoot(); if (!root) return;
+      setFbStatus('Đang kéo dữ liệu từ Cloud...', 'muted');
+      try {
+        const resList = await Promise.all([
+          fetch(`${root}/vocab.json`), fetch(`${root}/ai_calibration.json`),
+          fetch(`${root}/folder_tree.json`), fetch(`${root}/samples.json`)
+        ]);
+        if (resList.some(r => r.status === 401 || r.status === 403)) { setFbStatus('Lỗi quyền Firebase (401/403)', 'msg-bad'); return; }
+        const [v, c, t, s] = await Promise.all(resList.map(r => r.json()));
+        if (Array.isArray(v) && v.length) vocab = v;
+        if (Array.isArray(c)) vault = c.slice(-8);
+        if (t && typeof t === 'object' && Object.keys(t).length) {
+          folderTree = t;
+          activeFolder = Object.keys(folderTree)[0];
+          activeSet = (folderTree[activeFolder] && folderTree[activeFolder][0]) || 'Set 1';
+        }
+        if (Array.isArray(s)) savedSamples = s;
+        saveLocal(); renderAll(); setFbStatus('Đã đồng bộ 2 chiều (PC ↔ Điện thoại)', 'msg-ok');
+      } catch { setFbStatus('Không kết nối được Firebase', 'msg-warn'); }
+    }
+
     async function pushFirebase() {
       saveLocal();
       const root = fbRoot(); if (!root) return;
@@ -544,20 +595,29 @@
         const resList = await Promise.all([
           fetch(`${root}/vocab.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(vocab)}),
           fetch(`${root}/ai_calibration.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(vault)}),
-          fetch(`${root}/folders.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(folders)})
+          fetch(`${root}/folder_tree.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(folderTree)}),
+          fetch(`${root}/samples.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(savedSamples)})
         ]);
         if (resList.some(r => r.status === 401 || r.status === 403)) setFbStatus('Lỗi ghi Firebase (401/403)', 'msg-bad');
-        else setFbStatus('Đã đẩy lên Firebase', 'msg-ok');
+        else setFbStatus('Đã đẩy lên Firebase (PC ↔ Điện thoại)', 'msg-ok');
       } catch { setFbStatus('Lưu cục bộ (lỗi mạng Firebase)', 'msg-warn'); }
     }
-    document.getElementById('sync-now').onclick = () => { localStorage.setItem(KEYS.fb, fbRoot()); syncFirebase(); toast('Đang đồng bộ...'); };
+
+    async function syncDeviceBothWays() {
+      localStorage.setItem(KEYS.fb, fbRoot());
+      await pushFirebase();
+      await pullFirebase();
+      toast('Đã đồng bộ hóa PC ↔ Điện thoại.');
+    }
+    document.getElementById('btn-top-sync').onclick = syncDeviceBothWays;
+    document.getElementById('sync-now').onclick = syncDeviceBothWays;
+    document.getElementById('btn-push-device').onclick = async () => { await pushFirebase(); toast('Đã đẩy lên Cloud.'); };
+    document.getElementById('btn-pull-device').onclick = async () => { await pullFirebase(); toast('Đã kéo về máy.'); };
+    document.getElementById('btn-copy-sync-id').onclick = () => { navigator.clipboard?.writeText(fbRoot()).catch(()=>{}); toast('Đã copy URL đồng bộ.'); };
 
     // Excel / CSV 11 columns
     document.getElementById('btn-sample-excel').onclick = () => {
-      const sample = [
-        COLS.join(','),
-        'mitigate,v,/ˈmɪt.ɪ.ɡeɪt/,/ˈmɪt.ə.ɡeɪt/,C1,"giảm nhẹ, làm dịu","reduce severity or harm","alleviate, lessen",aggravate,"mitigate traffic congestion","Smart signals help mitigate congestion."'
-      ].join('\n');
+      const sample = [COLS.join(','), 'mitigate,v,/ˈmɪt.ɪ.ɡeɪt/,/ˈmɪt.ə.ɡeɪt/,C1,"giảm nhẹ, làm dịu","reduce severity or harm","alleviate, lessen",aggravate,"mitigate traffic congestion","Smart signals help mitigate congestion."'].join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sample],{type:'text/csv;charset=utf-8;'})); a.download = 'sample_11cols.csv'; a.click();
     };
     document.getElementById('btn-export-csv').onclick = () => {
@@ -573,7 +633,7 @@
         word:String(c[0]||'').trim(), pos:String(c[1]||'n').trim(), ipa_uk:String(c[2]||'').trim(), ipa_us:String(c[3]||'').trim(),
         cefr:String(c[4]||'B2').trim(), vi:String(c[5]||'').trim(), en:String(c[6]||'').trim(), syn:String(c[7]||'').trim(),
         ant:String(c[8]||'').trim(), collocation:String(c[9]||'').trim(), example:String(c[10]||'').trim(),
-        folder:activeFolder, topic:activeFolder, level:1, streak:0, dueDate:todayISO()
+        folder:activeFolder, setName:activeSet, topic:activeFolder, level:1, streak:0, dueDate:todayISO()
       })).filter(x=>x.word);
     }
     document.getElementById('file-vocab').onchange = async e => {
@@ -588,27 +648,64 @@
         const sep = lines[0].includes('\t') ? '\t' : ',';
         items = mapRows(lines.map(l=>l.split(sep).map(s=>s.replace(/^"|"$/g,''))));
       }
-      if (items.length) { vocab=[...vocab,...items]; await pushFirebase(); renderAll(); toast(`Đã nhập & đồng bộ ${items.length} từ.`); }
+      if (items.length) { vocab=[...vocab,...items]; await pushFirebase(); renderAll(); toast(`Đã nhập ${items.length} từ vào ${activeFolder} / ${activeSet}.`); }
     };
 
-    // Folders & 20-word daily queue
-    document.getElementById('btn-add-folder').onclick = async () => {
-      const name = document.getElementById('new-folder-name').value.trim();
-      if (!name || folders.includes(name)) return;
-      folders.push(name); activeFolder = name; document.getElementById('new-folder-name').value = '';
-      await pushFirebase(); renderAll();
+    // Quizlet-like Folders & Sets
+    document.getElementById('btn-create-folder').onclick = async () => {
+      const name = document.getElementById('new-folder-input').value.trim();
+      if (!name) return;
+      if (!folderTree[name]) folderTree[name] = ['Set 1'];
+      activeFolder = name; activeSet = folderTree[name][0];
+      document.getElementById('new-folder-input').value = '';
+      cardIdx = 0; await pushFirebase(); renderAll(); toast(`Đã tạo Folder "${name}".`);
     };
-    const folderSel = document.getElementById('folder-select');
-    folderSel.onchange = () => { activeFolder = folderSel.value; cardIdx = 0; renderVocab(); };
-    document.getElementById('scene-3d').onclick = () => document.getElementById('card-3d').classList.toggle('flipped');
+    document.getElementById('btn-create-set').onclick = async () => {
+      const name = document.getElementById('new-set-input').value.trim();
+      if (!name) return;
+      folderTree[activeFolder] = folderTree[activeFolder] || [];
+      if (!folderTree[activeFolder].includes(name)) folderTree[activeFolder].push(name);
+      activeSet = name; document.getElementById('new-set-input').value = '';
+      cardIdx = 0; await pushFirebase(); renderAll(); toast(`Đã thêm Set "${name}" vào ${activeFolder}.`);
+    };
+
+    function renderFolderSetHub() {
+      const fNames = Object.keys(folderTree);
+      document.getElementById('folder-cards').innerHTML = fNames.map(fn => {
+        const sets = folderTree[fn] || [];
+        const cnt = vocab.filter(x => (x.folder || 'CAM 21') === fn).length;
+        return `<div class="folder-card ${fn===activeFolder?'active':''}" onclick="selectFolder('${fn.replace(/'/g,"\\'")}')">
+          <div style="font-weight:800">📁 ${fn}</div>
+          <div class="muted">${sets.length} Set · ${cnt} từ</div>
+        </div>`;
+      }).join('');
+      document.getElementById('active-folder-label').textContent = activeFolder;
+      const sets = folderTree[activeFolder] || ['Set 1'];
+      if (!sets.includes(activeSet)) activeSet = sets[0];
+      document.getElementById('set-pills').innerHTML = sets.map(sn => {
+        const cnt = vocab.filter(x => (x.folder || 'CAM 21') === activeFolder && (x.setName || sets[0]) === sn).length;
+        return `<button class="set-pill ${sn===activeSet?'active':''}" onclick="selectSet('${sn.replace(/'/g,"\\'")}')">📖 ${sn} (${cnt})</button>`;
+      }).join('');
+      document.getElementById('practice-set-info').textContent = `Folder: ${activeFolder} · Set: ${activeSet} · Lọc 20 từ đến hạn/ngày · Khóa Spelling + Enter`;
+    }
+    window.selectFolder = fn => { activeFolder = fn; activeSet = (folderTree[fn] && folderTree[fn][0]) || 'Set 1'; cardIdx = 0; renderAll(); };
+    window.selectSet = sn => { activeSet = sn; homeMode = 'set'; cardIdx = 0; renderAll(); };
+
+    document.getElementById('btn-mode-daily').onclick = () => { homeMode = 'daily'; cardIdx = 0; renderVocab(); };
+    document.getElementById('btn-mode-set').onclick = () => { homeMode = 'set'; cardIdx = 0; renderVocab(); };
 
     function getDailyDueQueue() {
       const today = todayISO();
       const due = vocab.filter(x => (x.dueDate || today) <= today);
       return shuffle(due.length ? due : vocab).slice(0, 20);
     }
+    function getActiveSetQueue() {
+      const scoped = vocab.filter(x => (x.folder || 'CAM 21') === activeFolder && (x.setName || (folderTree[activeFolder]?.[0] || 'Set 1')) === activeSet);
+      return scoped.length ? scoped : vocab.filter(x => (x.folder || 'CAM 21') === activeFolder);
+    }
+    function getHomeQueue() { return homeMode === 'daily' ? getDailyDueQueue() : (getActiveSetQueue().length ? getActiveSetQueue() : getDailyDueQueue()); }
 
-    // Audio UK/US with dictionary audio fallback + SpeechSynthesis
+    document.getElementById('scene-3d').onclick = () => document.getElementById('card-3d').classList.toggle('flipped');
     const audioPlayer = new Audio();
     async function speak(text, lang) {
       const dict = lang === 'en-GB' ? 'uk_pron' : 'us_pron';
@@ -618,11 +715,7 @@
           const data = await r.json();
           const phonetics = (data[0]?.phonetics || []).filter(p => p.audio);
           const pick = phonetics.find(p => p.audio.includes(dict)) || phonetics[0];
-          if (pick?.audio) {
-            audioPlayer.src = pick.audio;
-            await audioPlayer.play();
-            return;
-          }
+          if (pick?.audio) { audioPlayer.src = pick.audio; await audioPlayer.play(); return; }
         }
       } catch {}
       const u = new SpeechSynthesisUtterance(text); u.lang = lang;
@@ -650,12 +743,16 @@
     }
 
     function renderVocab() {
-      folderSel.innerHTML = folders.map(f => `<option ${f===activeFolder?'selected':''}>${f}</option>`).join('');
-      const queue = getDailyDueQueue();
+      document.getElementById('btn-mode-daily').classList.toggle('chip-active', homeMode === 'daily');
+      document.getElementById('btn-mode-set').classList.toggle('chip-active', homeMode === 'set');
+      const dailyQueue = getDailyDueQueue();
+      document.getElementById('daily-review-list').textContent = dailyQueue.length ? dailyQueue.map(x => x.word).join(', ') : 'Không có từ đến hạn.';
+      const queue = getHomeQueue();
       const item = queue[cardIdx % Math.max(queue.length,1)] || seedVocab[0];
       document.getElementById('card-3d').classList.remove('flipped');
       document.getElementById('fc-cefr').textContent = `${item.cefr||'B2'} · ${item.pos||'n'} · L${item.level||1} · Streak ${item.streak||0}/2`;
       document.getElementById('fc-ipa').textContent = `UK ${item.ipa_uk||''} · US ${item.ipa_us||''}`;
+      document.getElementById('fc-scope').textContent = homeMode === 'daily' ? 'Daily 20 Review' : `${activeFolder} / ${activeSet}`;
       document.getElementById('fc-word').textContent = item.word;
       document.getElementById('fc-vi').textContent = item.vi||''; document.getElementById('fc-en').textContent = item.en||'';
       document.getElementById('fc-colloc').textContent = item.collocation||''; document.getElementById('fc-ex').textContent = item.example||'';
@@ -663,11 +760,11 @@
       document.getElementById('dict-oxford').href = `https://www.oxfordlearnersdictionaries.com/definition/english/${encodeURIComponent(item.word)}`;
       document.getElementById('spotlight-box').innerHTML = `
         <div class="meta-tile"><small>Synonym / Antonym</small>${item.syn||'—'} / ${item.ant||'—'}</div>
-        <div class="meta-tile"><small>Topic</small>${item.topic || item.folder || '—'}</div>
+        <div class="meta-tile"><small>Folder / Set</small>${item.folder||activeFolder} · ${item.setName||activeSet}</div>
         <div class="meta-tile"><small>Collocation</small>${item.collocation||'—'}</div>
         <div class="meta-tile"><small>Example</small>${item.example||'—'}</div>
       `;
-      document.getElementById('stats-summary').textContent = `Sổ tay: ${vocab.length} từ · Hôm nay: ${queue.length}/20 · Đã ôn: ${stats.reviewed||0} · Cần ôn tiếp: ${stats.needsReview||0} · Nhắc: 07:00, 12:00, 23:00`;
+      document.getElementById('stats-summary').textContent = `Sổ tay: ${vocab.length} từ · Hôm nay: ${dailyQueue.length}/20 · Đã ôn: ${stats.reviewed||0} · Cần ôn tiếp: ${stats.needsReview||0} · Nhắc: 07:00, 12:00, 23:00`;
       document.getElementById('level-bars').innerHTML = [1,2,3,4,5].map(lv => {
         const c = vocab.filter(x => Number(x.level)===lv).length;
         return `<div class="bar" style="height:${Math.min(100,c*22+12)}px"><span>L${lv}: ${c}</span></div>`;
@@ -680,10 +777,11 @@
     document.getElementById('mark-ok').onclick = () => recordAnswer(document.getElementById('fc-word').textContent, true);
     document.getElementById('mark-hard').onclick = () => recordAnswer(document.getElementById('fc-word').textContent, false);
 
-    // 5-Level Drill & Topic IELTS Prompt
+    // 5-Level Drill
     const topicSel = document.getElementById('topic-filter');
     function renderTopicFilter() {
-      const topics = [...new Set(vocab.map(x => x.topic || x.folder || 'General'))];
+      const pool = getActiveSetQueue();
+      const topics = [...new Set((pool.length ? pool : vocab).map(x => x.topic || x.folder || 'General'))];
       topicSel.innerHTML = topics.map(t => `<option>${t}</option>`).join('');
     }
     document.getElementById('btn-gen-ielts-topic').onclick = () => {
@@ -691,363 +789,313 @@
       const words = vocab.filter(x => (x.topic || x.folder) === tp).map(x => x.word);
       const box = document.getElementById('topic-prompt-box');
       box.classList.remove('hidden');
-      box.innerHTML = `<small>Đề IELTS ghép theo trường từ vựng: ${tp}</small>
+      box.innerHTML = `<small>Đề IELTS ghép theo Topic: ${tp}</small>
         <div><strong>Speaking Part 1/2/3:</strong> Describe how ${tp.toLowerCase()} policies are changing in your country.</div>
-        <div style="margin-top:4px"><strong>Writing Task 2:</strong> To what extent should governments invest in ${tp.toLowerCase()}? (Dùng các từ: ${words.join(', ') || '—'})</div>`;
+        <div style="margin-top:4px"><strong>Writing Task 2:</strong> To what extent should governments invest in ${tp.toLowerCase()}? (Từ: ${words.join(', ') || '—'})</div>`;
     };
 
     const nextDrillBtn = document.getElementById('btn-next-drill');
     nextDrillBtn.onclick = () => { if (!spellingUnlocked) return; cardIdx++; renderDrill(); };
 
-    // Strict IELTS AI Grading Engine
+    // Strict IELTS AI Grading Engine (Full Vietnamese + 4 Criteria First + Error Categories)
     function calBlock(skill) {
       if (!autoToggle.checked || !vault.length) return '';
       const rel = vault.filter(m => m.skill==='BOTH' || m.skill===skill).slice(-6);
       return rel.length ? '\n\nKHO TỰ HỌC AI:\n' + rel.map((m,i)=>`${i+1}. [${m.type}] Band:${m.band} | ${m.note}`).join('\n') : '';
     }
-
     function normalizeBand(val, fallback = 5.5) {
       const n = Number(String(val ?? '').replace(',', '.').match(/\d+(\.\d+)?/)?.[0]);
       if (!Number.isFinite(n)) return fallback;
-      const clamped = Math.max(0, Math.min(9, n));
-      return Math.round(clamped * 2) / 2;
+      return Math.round(Math.max(0, Math.min(9, n)) * 2) / 2;
     }
-
     function calcIeltsOverall(scores) {
       const nums = scores.map(s => normalizeBand(s, 0));
-      const avg = nums.reduce((a, b) => a + b, 0) / Math.max(nums.length, 1);
-      return Math.round(avg * 2) / 2;
+      return Math.round((nums.reduce((a, b) => a + b, 0) / Math.max(nums.length, 1)) * 2) / 2;
     }
-
     function splitNumberedSentences(text) {
-      const sents = String(text || '')
-        .replace(/\r\n/g, '\n')
-        .split(/(?<=[.!?])\s+|\n+/)
-        .map(s => s.trim())
-        .filter(Boolean);
+      const sents = String(text || '').replace(/\r\n/g, '\n').split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
       return sents.map((s, i) => `[${i + 1}] ${s}`).join('\n');
     }
-
     function getStrictExaminerSystem(skill) {
+      const criteriaList = skill === 'WRITING'
+        ? 'TR/TA (Task Response/Achievement), CC (Coherence & Cohesion), LR (Lexical Resource), GRA (Grammatical Range & Accuracy)'
+        : 'FC (Fluency & Coherence), LR (Lexical Resource), GRA (Grammatical Range & Accuracy), PR (Pronunciation)';
       const base = [
         `Bạn là giám khảo IELTS ${skill} cực kỳ khắt khe, chấm đúng chuẩn Band Descriptors chính thức (bước 0.5, không nương tay).`,
-        'Bắt buộc kiểm tra:',
-        '1. Off-topic / lạc đề / thiếu trả lời đủ các vế câu hỏi -> trần TR/TA hoặc FC ở mức 5.0-6.0.',
-        '2. Mâu thuẫn logic, tự bẻ ý, lặp ý rỗng hoặc thiếu liên kết mệnh đề -> hạ CC/FC và ghi rõ ở phần logic_audit.',
-        '3. Độ phức tạp từ vựng & collocation: chỉ tính từ vựng học thuật/tự nhiên đúng ngữ cảnh; lạm dụng từ khó sai nghĩa bị phạt LR.',
-        '4. Ngữ pháp & độ dài: đoạn văn cần >2 câu (lý tưởng 4-6 câu); bắt lỗi chia thì, mạo từ, giới từ, hòa hợp chủ-vị, câu cụt.',
-        '5. Sửa từng câu (sentence_fixes): PHẢI bao phủ ĐỦ MỌI CÂU từ [1] đến [N]; cột fixed là câu/cụm thay thế liền mạch, KHÔNG viết lời nhận xét thay cho câu sửa.',
-        '6. Điểm số từng tiêu chí phải là số thực bước 0.5 từ 0 đến 9.'
+        'TOÀN BỘ feedback, logic_audit, issue, explain, model_answer (ghi chú tiếng Việt nếu cần) PHẢI VIẾT 100% BẰNG TIẾNG VIỆT.',
+        `Bắt buộc đối chiếu điểm với Band Descriptors theo đúng 4 tiêu chí TRƯỚC: ${criteriaList}.`,
+        'Sau khi nhận xét 4 tiêu chí, mới chấm từng lỗi theo đủ 6 nhóm: (1) cách sử dụng từ vựng đúng ngữ cảnh, (2) lỗi ngữ pháp, (3) liên kết, (4) chính tả, (5) logic, (6) lạc đề.',
+        '1. Off-topic / lạc đề -> trần TR/TA hoặc FC 5.0-6.0.',
+        '2. Mâu thuẫn logic / lặp ý -> hạ CC/FC và ghi rõ ở logic_audit.',
+        '3. Độ phức tạp từ vựng & collocation -> phạt LR nếu sai ngữ cảnh.',
+        '4. Ngữ pháp & độ dài (>2 câu, lý tưởng 4-6 câu).',
+        '5. sentence_fixes: đủ mọi câu [1]..[N], cột fixed là câu thay thế liền mạch.',
+        '6. Điểm số từng tiêu chí là số thực bước 0.5 (0..9).'
       ];
-      if (skill === 'SPEAKING') {
-        base.push('7. Với Speaking: phân tích ipa_map cho từ khóa/từ dễ sai trọng âm, âm cuối, nối âm; chỉ ra lỗi phát âm/nhịp nói nếu có.');
-      }
+      if (skill === 'SPEAKING') base.push('7. Phân tích ipa_map cho từ khóa/từ dễ sai trọng âm, âm cuối.');
       return base.join('\n') + calBlock(skill);
     }
-
     function normalizeGradingPayload(rawObj, skill, sentencesCount) {
       const obj = rawObj && typeof rawObj === 'object' ? rawObj : {};
       const keys = skill === 'WRITING' ? ['tr', 'cc', 'lr', 'gra'] : ['fc', 'lr', 'gra', 'pr'];
       const criteria = {};
       for (const k of keys) criteria[k] = normalizeBand(obj[k], 5.5);
       const overall = calcIeltsOverall(keys.map(k => criteria[k]));
-
-      const rawFixes = Array.isArray(obj.sentence_fixes) ? obj.sentence_fixes : [];
-      const sentence_fixes = rawFixes.map((item, idx) => ({
+      const sentence_fixes = (Array.isArray(obj.sentence_fixes) ? obj.sentence_fixes : []).map((item, idx) => ({
         index: Number(item?.index) || idx + 1,
         original: String(item?.original || '').trim(),
         fixed: String(item?.fixed || '').trim(),
         issue: String(item?.issue || '').trim()
       }));
-
-      const errors = Array.isArray(obj.errors) ? obj.errors : [];
-      const normalizedErrors = errors.map(e => ({
-        tag: String(e?.tag || 'Lỗi').trim(),
-        quote: String(e?.quote || '').trim(),
-        fix: String(e?.fix || '').trim(),
-        explain: String(e?.explain || '').trim()
+      const errors = (Array.isArray(obj.errors) ? obj.errors : []).map(e => ({
+        tag: String(e?.tag || 'Lỗi').trim(), quote: String(e?.quote || '').trim(),
+        fix: String(e?.fix || '').trim(), explain: String(e?.explain || '').trim()
       }));
-
-      const ipa_map = Array.isArray(obj.ipa_map)
-        ? obj.ipa_map.map(x => ({ word: String(x?.word || '').trim(), ipa: String(x?.ipa || '').trim() })).filter(x => x.word)
-        : [];
-
-      const coverageWarning =
-        sentencesCount > 0 && sentence_fixes.length < sentencesCount
-          ? ` (Lưu ý: AI mới sửa ${sentence_fixes.length}/${sentencesCount} câu, bấm Chấm lại nếu cần đủ 100%.)`
-          : '';
-
+      const ipa_map = (Array.isArray(obj.ipa_map) ? obj.ipa_map : [])
+        .map(x => ({ word: String(x?.word || '').trim(), ipa: String(x?.ipa || '').trim() })).filter(x => x.word);
+      const coverageWarning = sentencesCount > 0 && sentence_fixes.length < sentencesCount
+        ? ` (Lưu ý: AI mới sửa ${sentence_fixes.length}/${sentencesCount} câu.)` : '';
       return {
-        overall,
-        ...criteria,
-        off_topic: Boolean(obj.off_topic),
+        overall, ...criteria, off_topic: Boolean(obj.off_topic),
+        criteria_feedback: obj.criteria_feedback && typeof obj.criteria_feedback === 'object' ? obj.criteria_feedback : {},
         logic_audit: String(obj.logic_audit || '').trim(),
         feedback: (String(obj.feedback || '').trim() + coverageWarning).trim(),
         model_answer: String(obj.model_essay || obj.model_answer || '').trim(),
-        sentence_fixes,
-        errors: normalizedErrors,
-        ipa_map
+        sentence_fixes, errors, ipa_map
       };
     }
 
     async function callGemini(sys, user, json = true) {
       const apiKey = keyInput.value.trim();
-      if (!apiKey) {
-        toast('Nhập Gemini API Key trong Cài đặt.');
-        throw new Error('NO_KEY');
-      }
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sys }] },
-          contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: json
-            ? { responseMimeType: 'application/json', temperature: 0.2 }
-            : { temperature: 0.35 }
-        })
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const m = data?.error?.message || `HTTP ${res.status}`;
-        toast(`AI lỗi: ${m}`);
-        throw new Error(m);
-      }
-
-      const raw = (data?.candidates?.[0]?.content?.parts || [])
-        .map(p => p.text || '')
-        .join('')
-        .trim();
-
-      if (!json) return raw;
-
-      const cleaned = raw
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
-
-      try {
-        return JSON.parse(cleaned);
-      } catch {
-        const match = cleaned.match(/\{[\s\S]*\}/);
-        if (match) {
-          try {
-            return JSON.parse(match[0]);
-          } catch {}
+      if (!apiKey) { toast('Nhập Gemini API Key trong Cài đặt.'); throw new Error('NO_KEY'); }
+      let lastErr = 'HTTP error';
+      for (const model of MODEL_CHAIN) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sys }] },
+            contents: [{ role: 'user', parts: [{ text: user }] }],
+            generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.2 } : { temperature: 0.35 }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const raw = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+          if (!json) return raw;
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+          try { return JSON.parse(cleaned); }
+          catch { const m = cleaned.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); toast('AI trả về JSON lỗi.'); throw new Error('BAD_JSON'); }
         }
-        toast('AI trả về JSON lỗi, thử bấm lại.');
-        throw new Error('BAD_JSON');
+        lastErr = data?.error?.message || `HTTP ${res.status}`;
+        if (![400, 404].includes(res.status)) break;
       }
+      toast(`AI lỗi: ${lastErr}`);
+      throw new Error(lastErr);
     }
 
-    async function gradeIeltsStrict({ skill, promptText, text, targetWords = [] }) {
+    async function gradeIeltsStrict({ skill, title, topic, promptText, text, dueWords = [] }) {
       const numbered = splitNumberedSentences(text);
       const sentencesCount = numbered ? numbered.split('\n').length : 0;
-      const sys = getStrictExaminerSystem(skill);
-
-      const schemaHint =
-        skill === 'WRITING'
-          ? '{"off_topic":false,"tr":0,"cc":0,"lr":0,"gra":0,"logic_audit":"","feedback":"","model_essay":"","sentence_fixes":[{"index":1,"original":"","fixed":"","issue":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}'
-          : '{"off_topic":false,"fc":0,"lr":0,"gra":0,"pr":0,"logic_audit":"","feedback":"","model_answer":"","ipa_map":[{"word":"","ipa":""}],"sentence_fixes":[{"index":1,"original":"","fixed":"","issue":""}],"errors":[{"tag":"","quote":"","fix":"","explain":""}]}';
-
+      const schemaHint = skill === 'WRITING'
+        ? '{"off_topic":false,"tr":0,"cc":0,"lr":0,"gra":0,"criteria_feedback":{"tr":"","cc":"","lr":"","gra":""},"logic_audit":"","feedback":"","model_essay":"","sentence_fixes":[{"index":1,"original":"","fixed":"","issue":""}],"errors":[{"tag":"Từ vựng/Ngữ pháp/Liên kết/Chính tả/Logic/Lạc đề","quote":"","fix":"","explain":""}]}'
+        : '{"off_topic":false,"fc":0,"lr":0,"gra":0,"pr":0,"criteria_feedback":{"fc":"","lr":"","gra":"","pr":""},"logic_audit":"","feedback":"","model_answer":"","ipa_map":[{"word":"","ipa":""}],"sentence_fixes":[{"index":1,"original":"","fixed":"","issue":""}],"errors":[{"tag":"Từ vựng/Ngữ pháp/Liên kết/Chính tả/Logic/Lạc đề","quote":"","fix":"","explain":""}]}';
       const user = [
+        title ? `Tên đề bài: ${title}` : '',
+        topic ? `Chủ đề: ${topic}` : '',
         promptText ? `Đề bài: ${promptText}` : '',
-        targetWords.length ? `Từ vựng mục tiêu kỳ vọng: ${targetWords.join(', ')}` : '',
+        dueWords.length ? `Due vocabulary (từ đến hạn hôm nay): ${dueWords.join(', ')}` : 'Due vocabulary: Không có từ đến hạn.',
         `Tổng số câu: ${sentencesCount}`,
         `Các câu đánh số:\n${numbered}`,
         `Trả về đúng JSON theo mẫu: ${schemaHint}`
-      ]
-        .filter(Boolean)
-        .join('\n\n');
+      ].filter(Boolean).join('\n\n');
+      return normalizeGradingPayload(await callGemini(getStrictExaminerSystem(skill), user, true), skill, sentencesCount);
+    }
 
-      const rawObj = await callGemini(sys, user, true);
-      return normalizeGradingPayload(rawObj, skill, sentencesCount);
+    function formatCriteriaFeedback(payload, skill) {
+      const cf = payload.criteria_feedback || {};
+      const rows = skill === 'WRITING'
+        ? [['TR/TA', cf.tr], ['CC', cf.cc], ['LR', cf.lr], ['GRA', cf.gra]]
+        : [['FC', cf.fc], ['LR', cf.lr], ['GRA', cf.gra], ['PR', cf.pr]];
+      const critHtml = rows.filter(([,v])=>v).map(([k,v])=>`<div><strong>${k}:</strong> ${v}</div>`).join('');
+      const offBadge = payload.off_topic ? '<div class="msg-bad">⚠️ Cảnh báo lạc đề (Off-topic)</div>' : '';
+      const logicBox = payload.logic_audit ? `<div class="muted" style="margin-top:6px"><strong>Kiểm tra logic:</strong> ${payload.logic_audit}</div>` : '';
+      return `${offBadge}${critHtml}<div style="margin-top:6px">${payload.feedback||''}</div>${logicBox}`;
     }
 
     function buildReviewRows(payload) {
-      const fixRows = (payload.sentence_fixes || []).map(f =>
-        `<tr><td><span class="tag">Câu ${f.index}</span><br/>${f.original || ''}</td><td class="fix-col">${f.fixed || ''}</td><td>${f.issue || 'Sửa liền mạch theo chuẩn IELTS'}</td></tr>`
-      );
-      const errRows = (payload.errors || []).map(e =>
-        `<tr><td><span class="err-badge">${e.tag || 'Lỗi'}</span><br/>${e.quote || ''}</td><td class="fix-col">${e.fix || ''}</td><td>${e.explain || ''}</td></tr>`
-      );
+      const fixRows = (payload.sentence_fixes || []).map(f => `<tr><td><span class="tag">Câu ${f.index}</span><br/>${f.original || ''}</td><td class="fix-col">${f.fixed || ''}</td><td>${f.issue || 'Sửa liền mạch theo chuẩn IELTS'}</td></tr>`);
+      const errRows = (payload.errors || []).map(e => `<tr><td><span class="err-badge">${e.tag || 'Lỗi'}</span><br/>${e.quote || ''}</td><td class="fix-col">${e.fix || ''}</td><td>${e.explain || ''}</td></tr>`);
       return [...fixRows, ...errRows].join('');
     }
 
+    function getDueWordsUsed(text) {
+      const due = getDailyDueQueue().map(x => x.word);
+      const lower = String(text || '').toLowerCase();
+      return due.filter(w => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`, 'i').test(lower));
+    }
+
+    function renderSkillDueContext() {
+      const dueWords = getDailyDueQueue().map(x => x.word);
+      const wTitle = document.getElementById('w-title')?.value || '';
+      const wTopic = document.getElementById('w-topic')?.value || '';
+      const wUsed = getDueWordsUsed(document.getElementById('w-essay')?.value || '');
+      if (document.getElementById('w-due-context')) {
+        document.getElementById('w-due-context').innerHTML = `<small>Ngữ cảnh Due Vocabulary — Writing</small>
+          <div><strong>Tên đề bài:</strong> ${wTitle} · <strong>Chủ đề:</strong> ${wTopic}</div>
+          <div><strong>Due vocab hôm nay:</strong> ${dueWords.join(', ') || '—'} · <strong>Đã dùng:</strong> ${wUsed.length ? wUsed.join(', ') : 'Chưa dùng từ nào'}</div>`;
+      }
+      const spTitle = document.getElementById('sp-title')?.value || '';
+      const spTopic = document.getElementById('sp-topic')?.value || '';
+      const spUsed = getDueWordsUsed(document.getElementById('sp-transcript')?.value || '');
+      if (document.getElementById('sp-due-context')) {
+        document.getElementById('sp-due-context').innerHTML = `<small>Ngữ cảnh Due Vocabulary — Speaking</small>
+          <div><strong>Tên đề bài:</strong> ${spTitle} · <strong>Chủ đề:</strong> ${spTopic}</div>
+          <div><strong>Due vocab hôm nay:</strong> ${dueWords.join(', ') || '—'} · <strong>Đã dùng:</strong> ${spUsed.length ? spUsed.join(', ') : 'Chưa dùng từ nào'}</div>`;
+      }
+    }
+
+    // 5-Level Drill
     function maskWord(text, word) { return (text || '').replace(new RegExp(`\\b${word}\\b`, 'gi'), '_____'); }
     function buildLetterMask(word, revealed) { return word.split('').map((ch,i)=>(ch===' '?' ':(i<revealed?ch:'_'))).join(''); }
 
     function renderDrill() {
       renderTopicFilter();
-      const queue = getDailyDueQueue();
+      const pool = getActiveSetQueue();
+      const queue = pool.length ? pool : getDailyDueQueue();
       const t = queue[cardIdx % Math.max(queue.length,1)] || seedVocab[0];
       const lv = Number(t.level || 1);
       spellingUnlocked = false; hintCount = 0; l3BlankOk = false; l3McOk = false; l4Ok = false;
       nextDrillBtn.disabled = true; nextDrillBtn.textContent = '🔒 Nhập đúng mới mở từ khác';
       document.getElementById('drill-status').textContent = `Tự động ở Cấp ${lv} · Streak ${t.streak||0}/2`;
       const area = document.getElementById('drill-area');
-
       if (lv === 1) {
         const opts = shuffle([t, ...shuffle(vocab.filter(x=>x.word!==t.word)).slice(0,3)]);
         area.innerHTML = `<p class="muted">Cấp 1 — Nối định nghĩa EN: <strong style="color:var(--ink)">${t.en}</strong></p><div class="row">${opts.map(o=>`<button onclick="ansMC('${o.word}','${t.word}')">${o.word}</button>`).join('')}</div>`;
       } else if (lv === 2) {
-        area.innerHTML = `
-          <p class="muted">Cấp 2 — Dictation UK/US (gõ đúng 100% + <strong>Enter</strong>)</p>
+        area.innerHTML = `<p class="muted">Cấp 2 — Dictation UK/US (gõ đúng 100% + <strong>Enter</strong>)</p>
           <div class="row"><button onclick="speak('${t.word}','en-US')">🔊 US</button><button onclick="speak('${t.word}','en-GB')">🔊 UK</button><span class="muted">Nghĩa: ${t.vi||'—'}</span></div>
-          <div class="row" style="margin-top:12px"><input id="d-in" placeholder="Gõ từ rồi nhấn Enter..." style="min-width:300px" autocomplete="off" /><button class="primary" onclick="ansSpell('${t.word}','d-in','d-fb')">Kiểm tra</button></div>
-          <div id="d-fb" style="margin-top:10px"></div>`;
+          <div class="row" style="margin-top:12px"><input id="d-in" placeholder="Gõ từ rồi nhấn Enter..." style="min-width:300px" autocomplete="off" /><button class="primary" onclick="ansSpell('${t.word}','d-in','d-fb')">Kiểm tra</button></div><div id="d-fb" style="margin-top:10px"></div>`;
         bindSpellEnter(t.word, 'd-in', 'd-fb');
       } else if (lv === 3) {
         const opts = shuffle([t, ...shuffle(vocab.filter(x=>x.word!==t.word)).slice(0,3)]);
         area.innerHTML = `
           <div class="meta-tile" style="margin-bottom:12px"><small>Cấp 3A — Fill-in-the-gap (Tự luận)</small><div style="margin-bottom:8px">${maskWord(t.example, t.word)}</div>
             <div class="row"><input id="fg1" placeholder="Điền từ..." autocomplete="off" /><button class="primary" onclick="ansL3Blank('${t.word}')">Check</button></div><div id="fg1-fb" style="margin-top:8px"></div></div>
-          <div class="meta-tile" style="margin-bottom:12px"><small>Cấp 3B — Trắc nghiệm (đã trộn)</small><div class="row">${opts.map(o=>`<button onclick="ansL3MC('${o.word}','${t.word}')">${o.word}</button>`).join('')}</div><div id="fg2-fb" style="margin-top:8px"></div></div>
+          <div class="meta-tile" style="margin-bottom:12px"><small>Cấp 3B — Trắc nghiệm</small><div class="row">${opts.map(o=>`<button onclick="ansL3MC('${o.word}','${t.word}')">${o.word}</button>`).join('')}</div><div id="fg2-fb" style="margin-top:8px"></div></div>
           <div class="meta-tile"><small>Cấp 3C — Đoạn văn AI 3–4 câu</small><button id="ai-p">Tạo đoạn văn</button><div id="ai-p-out" class="muted" style="margin-top:8px"></div></div>`;
         bindL3Enter(t.word);
-        document.getElementById('ai-p').onclick = async () => {
-          document.getElementById('ai-p-out').textContent = await callGemini('Viết đoạn văn IELTS 3–4 câu bỏ trống từ khóa.', vocab.slice(0,4).map(x=>x.word).join(', '), false);
-        };
+        document.getElementById('ai-p').onclick = async () => { document.getElementById('ai-p-out').textContent = await callGemini('Viết đoạn văn IELTS 3–4 câu bỏ trống từ khóa.', vocab.slice(0,4).map(x=>x.word).join(', '), false); };
       } else if (lv === 4) {
         area.innerHTML = `<p>Cấp 4 — Đặt 1–2 câu với collocation: <strong>${maskWord(t.collocation, t.word)}</strong> (${t.vi||''})</p>
-          <textarea id="s4" rows="4" style="width:100%" placeholder="Tự đặt câu có chứa từ mục tiêu..."></textarea>
+          <textarea id="s4" rows="4" style="width:100%" placeholder="Tự đặt câu..."></textarea>
           <button class="primary" style="margin-top:8px" id="s4-go">Chấm &amp; mở khóa</button><div id="s4-out" style="margin-top:8px"></div>`;
         document.getElementById('s4-go').onclick = async () => {
-          const sent = document.getElementById('s4').value.trim();
-          if (!sent) return toast('Nhập câu trước.');
-          const fb = await callGemini('Nhận xét ngắn gọn câu có tự nhiên & đúng collocation không.', `Từ: ${t.word}\nCâu: ${sent}`, false);
+          const sent = document.getElementById('s4').value.trim(); if (!sent) return toast('Nhập câu trước.');
+          const fb = await callGemini('Nhận xét ngắn gọn bằng tiếng Việt câu có tự nhiên & đúng collocation không.', `Từ: ${t.word}\nCâu: ${sent}`, false);
           const usedTarget = new RegExp(`\\b${t.word}\\b`, 'i').test(sent);
           document.getElementById('s4-out').innerHTML = `${fb} <div class="muted">Từ mục tiêu: <strong>${t.word}</strong></div>`;
-          l4Ok = usedTarget;
-          spellingUnlocked = l4Ok;
-          nextDrillBtn.disabled = !spellingUnlocked;
+          l4Ok = usedTarget; spellingUnlocked = l4Ok; nextDrillBtn.disabled = !spellingUnlocked;
           nextDrillBtn.textContent = spellingUnlocked ? '✓ Đã đạt — Từ tiếp theo' : '🔒 Câu cần chứa từ mục tiêu';
           await recordAnswer(t.word, usedTarget, false);
         };
       } else {
-        const pool = vocab.filter(x => (x.topic||x.folder) === (t.topic||t.folder)).slice(0,5);
-        area.innerHTML = `<p>Cấp 5 — Vận dụng trường từ vựng <strong>${t.topic||t.folder}</strong> (${pool.length} từ, ẩn trước khi nộp) · <span class="tag" id="lv5-timer">02:00</span></p>
+        const subPool = queue.slice(0,5);
+        area.innerHTML = `<p>Cấp 5 — Trường từ vựng <strong>${activeFolder} / ${activeSet}</strong> (${subPool.length} từ) · <span class="tag" id="lv5-timer">02:00</span></p>
           <textarea id="lv5-txt" rows="4" style="width:100%" placeholder="Viết đoạn 4–6 câu..."></textarea>
-          <div class="row" style="margin-top:8px">
-            <button id="lv5-start-timer">⏱️ Đồng hồ Speaking 2 phút</button>
-            <button class="primary" id="lv5-go">Gửi sang Writing Lab</button>
-            <button id="lv5-reveal">Hiện danh sách từ</button>
-          </div>
+          <div class="row" style="margin-top:8px"><button id="lv5-start-timer">⏱️ 2 phút</button><button class="primary" id="lv5-go">Gửi Writing Lab</button><button id="lv5-reveal">Hiện từ</button></div>
           <div id="lv5-words" class="muted" style="margin-top:8px"></div>`;
         let lv5Sec = 120, lv5Tid = null;
-        document.getElementById('lv5-start-timer').onclick = () => {
-          clearInterval(lv5Tid); lv5Sec = 120;
-          lv5Tid = setInterval(() => {
-            lv5Sec = Math.max(0, lv5Sec - 1);
-            const el = document.getElementById('lv5-timer');
-            if (el) el.textContent = `${String(Math.floor(lv5Sec/60)).padStart(2,'0')}:${String(lv5Sec%60).padStart(2,'0')}`;
-            if (lv5Sec === 0) { clearInterval(lv5Tid); playChime(); }
-          }, 1000);
-        };
-        document.getElementById('lv5-reveal').onclick = () => { document.getElementById('lv5-words').textContent = 'Từ vựng: ' + pool.map(x=>x.word).join(', '); };
+        document.getElementById('lv5-start-timer').onclick = () => { clearInterval(lv5Tid); lv5Sec = 120; lv5Tid = setInterval(()=>{ lv5Sec = Math.max(0,lv5Sec-1); const el=document.getElementById('lv5-timer'); if(el) el.textContent=`${String(Math.floor(lv5Sec/60)).padStart(2,'0')}:${String(lv5Sec%60).padStart(2,'0')}`; if(!lv5Sec){ clearInterval(lv5Tid); playChime(); } },1000); };
+        document.getElementById('lv5-reveal').onclick = () => { document.getElementById('lv5-words').textContent = 'Từ vựng: ' + subPool.map(x=>x.word).join(', '); };
         document.getElementById('lv5-go').onclick = () => { document.getElementById('w-essay').value = document.getElementById('lv5-txt').value; document.querySelector('.nav-btn[data-panel="writing"]').click(); };
       }
     }
 
-    function bindSpellEnter(ans, inputId, fbId) {
-      const inp = document.getElementById(inputId); if (!inp) return; inp.focus();
-      inp.addEventListener('keydown', async e => { if (e.key!=='Enter') return; e.preventDefault(); if (spellingUnlocked) { cardIdx++; renderDrill(); return; } if (await ansSpell(ans, inputId, fbId)) { cardIdx++; renderDrill(); } });
-    }
-    function bindL3Enter(ans) {
-      const inp = document.getElementById('fg1'); if (!inp) return; inp.focus();
-      inp.addEventListener('keydown', async e => { if (e.key!=='Enter') return; e.preventDefault(); if (spellingUnlocked) { cardIdx++; renderDrill(); return; } await ansL3Blank(ans); if (spellingUnlocked) { cardIdx++; renderDrill(); } });
-    }
+    function bindSpellEnter(ans, inputId, fbId) { const inp = document.getElementById(inputId); if (!inp) return; inp.focus(); inp.addEventListener('keydown', async e => { if (e.key!=='Enter') return; e.preventDefault(); if (spellingUnlocked) { cardIdx++; renderDrill(); return; } if (await ansSpell(ans, inputId, fbId)) { cardIdx++; renderDrill(); } }); }
+    function bindL3Enter(ans) { const inp = document.getElementById('fg1'); if (!inp) return; inp.focus(); inp.addEventListener('keydown', async e => { if (e.key!=='Enter') return; e.preventDefault(); if (spellingUnlocked) { cardIdx++; renderDrill(); return; } await ansL3Blank(ans); if (spellingUnlocked) { cardIdx++; renderDrill(); } }); }
     window.ansMC = async (pick, ans) => { toast(pick===ans?'✅ Chuẩn!':'❌ Chưa đúng.'); await recordAnswer(ans, pick===ans); renderDrill(); };
     window.revealSpellHint = (ans, fbId) => { hintCount = Math.min(ans.length, hintCount+1); const fb = document.getElementById(fbId); if (fb) fb.innerHTML = `<span class="muted">Gợi ý (${hintCount}/${ans.length}): <span class="hint-mask">${buildLetterMask(ans,hintCount)}</span></span> <button type="button" onclick="revealSpellHint('${ans}','${fbId}')">+1 chữ</button>`; };
     window.ansSpell = async (ans, inputId, fbId) => {
       const val = document.getElementById(inputId).value.trim(), fb = document.getElementById(fbId);
-      if (val === ans) { spellingUnlocked = true; nextDrillBtn.disabled = false; nextDrillBtn.textContent = '✓ Nhấn Enter — Mức tiếp theo'; fb.innerHTML = '<span class="msg-ok">✅ Đúng 100%! Nhấn Enter để tiếp tục.</span>'; await recordAnswer(ans, true, false); return true; }
+      if (val === ans) { spellingUnlocked = true; nextDrillBtn.disabled = false; nextDrillBtn.textContent = '✓ Nhấn Enter — Mức tiếp theo'; fb.innerHTML = '<span class="msg-ok">✅ Đúng 100%!</span>'; await recordAnswer(ans, true, false); return true; }
       spellingUnlocked = false; nextDrillBtn.disabled = true; nextDrillBtn.textContent = '🔒 Nhập đúng mới mở từ khác';
       fb.innerHTML = `<span class="msg-bad">❌ Chưa khớp.</span> <span class="hint-mask">${buildLetterMask(ans,hintCount)}</span> <button type="button" onclick="revealSpellHint('${ans}','${fbId}')">Gợi ý chữ</button>`;
       await recordAnswer(ans, false, false); return false;
     };
     window.ansL3Blank = async ans => { if (await ansSpell(ans,'fg1','fg1-fb')) l3BlankOk = true; syncL3Lock(ans); };
-    window.ansL3MC = async (pick, ans) => { const fb = document.getElementById('fg2-fb'); if (pick===ans) { l3McOk=true; fb.innerHTML='<span class="msg-ok">✅ Trắc nghiệm đúng!</span>'; } else { l3McOk=false; fb.innerHTML='<span class="msg-bad">❌ Sai, chọn lại.</span>'; await recordAnswer(ans,false,false); } syncL3Lock(ans); };
+    window.ansL3MC = async (pick, ans) => { const fb = document.getElementById('fg2-fb'); if (pick===ans) { l3McOk=true; fb.innerHTML='<span class="msg-ok">✅ Trắc nghiệm đúng!</span>'; } else { l3McOk=false; fb.innerHTML='<span class="msg-bad">❌ Sai.</span>'; await recordAnswer(ans,false,false); } syncL3Lock(ans); };
     async function syncL3Lock(ans) { if (l3BlankOk && l3McOk) { spellingUnlocked=true; nextDrillBtn.disabled=false; nextDrillBtn.textContent='✓ Nhấn Enter — Mức tiếp theo'; await recordAnswer(ans,true,false); } }
 
-    // Writing Lab & word tracker
+    // Writing Lab
     const essayEl = document.getElementById('w-essay');
     essayEl.addEventListener('input', () => {
-      const txt = essayEl.value;
-      const wc = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+      const txt = essayEl.value, wc = txt.trim() ? txt.trim().split(/\s+/).length : 0;
       const sc = txt.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean).length;
       const targets = vocab.map(x => x.word.toLowerCase());
       const used = [...new Set((txt.toLowerCase().match(/\b[a-z]+\b/g)||[]).filter(w=>targets.includes(w)))];
       document.getElementById('w-word-tracker').textContent = `Số từ: ${wc} · Số câu: ${sc} · Từ mục tiêu đã dùng: ${used.length}/${targets.length}`;
       document.getElementById('w-highlight').innerHTML = txt.replace(/\b([A-Za-z]+)\b/g, m => targets.includes(m.toLowerCase()) ? `<span class="used-word">${m}</span>` : m) || 'Chưa có nội dung.';
+      renderSkillDueContext();
     });
+    ['w-title','w-topic','sp-title','sp-topic','sp-transcript'].forEach(id => document.getElementById(id).addEventListener('input', renderSkillDueContext));
 
     document.getElementById('btn-grade-writing').onclick = async () => {
       const essay = essayEl.value.trim(), prompt = document.getElementById('w-prompt').value.trim();
+      const title = document.getElementById('w-title').value.trim(), topic = document.getElementById('w-topic').value.trim();
       const sents = essay.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean);
       if (sents.length < 2) return toast('Đoạn văn cần >2 câu (lý tưởng 4–6 câu).');
-      const p = await gradeIeltsStrict({ skill: 'WRITING', promptText: prompt, text: essay, targetWords: vocab.map(x => x.word) });
-      lastWriting = { prompt, essay, p };
+      const dueUsed = getDueWordsUsed(essay);
+      const p = await gradeIeltsStrict({ skill: 'WRITING', title, topic, promptText: prompt, text: essay, dueWords: getDailyDueQueue().map(x=>x.word) });
+      lastWriting = { title, topic, prompt, essay, p };
       document.getElementById('w-result').classList.remove('hidden');
       ['overall','tr','cc','lr','gra'].forEach(k => document.getElementById('w-'+k).textContent = p[k] ?? '-');
-      const offBadge = p.off_topic ? '<div class="msg-bad" style="margin-bottom:4px">⚠️ Cảnh báo lạc đề (Off-topic)</div>' : '';
-      const logicBox = p.logic_audit ? `<div class="muted" style="margin-top:6px"><strong>Logic:</strong> ${p.logic_audit}</div>` : '';
-      document.getElementById('w-feedback').innerHTML = `${offBadge}${p.feedback || ''}${logicBox}`;
+      document.getElementById('w-feedback').innerHTML = `<div class="muted" style="margin-bottom:6px"><strong>Đề bài:</strong> ${title} · <strong>Chủ đề:</strong> ${topic} · <strong>Due vocab đã dùng:</strong> ${dueUsed.length ? dueUsed.join(', ') : 'Không có'}</div>` + formatCriteriaFeedback(p, 'WRITING');
       document.getElementById('w-model').textContent = p.model_answer || '';
       document.getElementById('w-errors-body').innerHTML = buildReviewRows(p);
     };
     document.getElementById('btn-w-save-good').onclick = async () => { if(!lastWriting) return; savedSamples.unshift({skill:'WRITING',type:'mẫu sửa',band:String(lastWriting.p.overall),note:lastWriting.p.model_answer||'Mẫu chuẩn',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài sửa mẫu.'); };
     document.getElementById('btn-w-save-fix').onclick = async () => { if(!lastWriting) return; const b=prompt('Band đúng:'); const n=prompt('Luật sửa lệch:'); vault.push({skill:'WRITING',type:'sửa lệch',band:b||String(lastWriting.p.overall),note:n||'Hạ band khi mâu thuẫn logic.',excerpt:lastWriting.essay.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu luật.'); };
 
-    // Speaking Studio (MediaRecorder + SpeechRecognition + IPA)
+    // Speaking Studio
     let rec=null, mr=null, chunks=[];
     document.getElementById('sp-start').onclick = async () => {
       spTimerSec=0; clearInterval(spTimerId); spTimerId=setInterval(()=>{ spTimerSec++; document.getElementById('sp-timer').textContent=`${String(Math.floor(spTimerSec/60)).padStart(2,'0')}:${String(spTimerSec%60).padStart(2,'0')}`; },1000);
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR) { rec=new SR(); rec.lang='en-US'; rec.continuous=true; rec.onresult=e=>document.getElementById('sp-transcript').value=Array.from(e.results).map(r=>r[0].transcript).join(' '); rec.start(); }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-        chunks=[]; mr=new MediaRecorder(stream); mr.ondataavailable=e=>chunks.push(e.data);
-        mr.onstop=()=>{ const el=document.getElementById('sp-audio-player'); el.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'})); el.classList.remove('hidden'); };
-        mr.start();
-      } catch {}
+      if (SR) { rec=new SR(); rec.lang='en-US'; rec.continuous=true; rec.onresult=e=>{ document.getElementById('sp-transcript').value=Array.from(e.results).map(r=>r[0].transcript).join(' '); renderSkillDueContext(); }; rec.start(); }
+      try { const stream = await navigator.mediaDevices.getUserMedia({ audio:true }); chunks=[]; mr=new MediaRecorder(stream); mr.ondataavailable=e=>chunks.push(e.data); mr.onstop=()=>{ const el=document.getElementById('sp-audio-player'); el.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'})); el.classList.remove('hidden'); }; mr.start(); } catch {}
     };
     document.getElementById('sp-stop').onclick = () => { clearInterval(spTimerId); if(rec) rec.stop(); if(mr&&mr.state!=='inactive') mr.stop(); };
     document.getElementById('sp-grade').onclick = async () => {
       const txt = document.getElementById('sp-transcript').value.trim(); if(!txt) return toast('Chưa có transcript.');
-      const p = await gradeIeltsStrict({ skill: 'SPEAKING', promptText: '', text: txt, targetWords: vocab.map(x => x.word) });
-      lastSpeaking = { txt, p };
+      const title = document.getElementById('sp-title').value.trim(), topic = document.getElementById('sp-topic').value.trim();
+      const dueUsed = getDueWordsUsed(txt);
+      const p = await gradeIeltsStrict({ skill: 'SPEAKING', title, topic, promptText: '', text: txt, dueWords: getDailyDueQueue().map(x=>x.word) });
+      lastSpeaking = { title, topic, txt, p };
       document.getElementById('sp-ipa-map').innerHTML = (p.ipa_map||[]).map(x=>`<span class="ipa-chip"><strong>${x.word}</strong> ${x.ipa}</span>`).join('');
       document.getElementById('sp-result').classList.remove('hidden');
       ['overall','fc','lr','gra','pr'].forEach(k => document.getElementById('sp-'+k).textContent = p[k] ?? '-');
-      const offBadge = p.off_topic ? '<div class="msg-bad" style="margin-bottom:4px">⚠️ Cảnh báo lạc đề (Off-topic)</div>' : '';
-      const logicBox = p.logic_audit ? `<div class="muted" style="margin-top:6px"><strong>Logic:</strong> ${p.logic_audit}</div>` : '';
-      document.getElementById('sp-feedback').innerHTML = `${offBadge}${p.feedback || ''}${logicBox}`;
+      document.getElementById('sp-feedback').innerHTML = `<div class="muted" style="margin-bottom:6px"><strong>Đề bài:</strong> ${title} · <strong>Chủ đề:</strong> ${topic} · <strong>Due vocab đã dùng:</strong> ${dueUsed.length ? dueUsed.join(', ') : 'Không có'}</div>` + formatCriteriaFeedback(p, 'SPEAKING');
       document.getElementById('sp-model').textContent = p.model_answer || '';
       document.getElementById('sp-errors-body').innerHTML = buildReviewRows(p);
     };
     document.getElementById('sp-save-good').onclick = async () => { if(!lastSpeaking) return; savedSamples.unshift({skill:'SPEAKING',type:'mẫu sửa',band:String(lastSpeaking.p.overall),note:lastSpeaking.p.model_answer||'Mẫu chuẩn',excerpt:lastSpeaking.txt.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu bài sửa mẫu.'); };
     document.getElementById('sp-save-fix').onclick = async () => { if(!lastSpeaking) return; const b=prompt('Band đúng:'); const n=prompt('Luật sửa lệch:'); vault.push({skill:'SPEAKING',type:'sửa lệch',band:b||String(lastSpeaking.p.overall),note:n||'Hạ band khi mâu thuẫn logic.',excerpt:lastSpeaking.txt.slice(0,110)}); await pushFirebase(); renderVault(); toast('Đã lưu luật.'); };
 
-    // Sample Vocab Analyzer
+    // Sample Analyzer
     document.getElementById('btn-analyze-sample').onclick = async () => {
       const txt = document.getElementById('sample-text').value.trim(); if(!txt) return;
-      const d = await callGemini('Bóc tách từ vựng IELTS từ bài mẫu. JSON: {"summary":"","collocations":[""],"vocab":[{"word":"","pos":"","ipa_uk":"","ipa_us":"","cefr":"","vi":"","en":"","syn":"","ant":"","collocation":"","example":""}]}', txt);
+      const d = await callGemini('Bóc tách từ vựng IELTS từ bài mẫu (giải thích VI). JSON: {"summary":"","collocations":[""],"vocab":[{"word":"","pos":"","ipa_uk":"","ipa_us":"","cefr":"","vi":"","en":"","syn":"","ant":"","collocation":"","example":""}]}', txt);
       extractedSampleVocab = d.vocab || [];
       document.getElementById('sample-output').innerHTML = `<div class="meta-tile" style="margin-bottom:10px"><small>Tóm tắt</small>${d.summary||''}</div><div class="meta-tile" style="margin-bottom:10px"><small>Collocations</small>${(d.collocations||[]).join(', ')}</div><div class="row">${extractedSampleVocab.map(v=>`<span class="tag">${v.word} · ${v.vi}</span>`).join('')}</div>`;
     };
     document.getElementById('btn-import-sample-vocab').onclick = async () => {
       if(!extractedSampleVocab.length) return;
       const existing = new Set(vocab.map(x=>x.word.toLowerCase()));
-      const fresh = extractedSampleVocab.filter(v=>!existing.has((v.word||'').toLowerCase())).map(v=>({...v,folder:activeFolder,topic:activeFolder,level:1,streak:0,dueDate:todayISO()}));
-      vocab = [...vocab, ...fresh]; await pushFirebase(); renderAll(); toast(`Đã nạp ${fresh.length} từ mới.`);
+      const fresh = extractedSampleVocab.filter(v=>!existing.has((v.word||'').toLowerCase())).map(v=>({...v,folder:activeFolder,setName:activeSet,topic:activeFolder,level:1,streak:0,dueDate:todayISO()}));
+      vocab = [...vocab, ...fresh]; await pushFirebase(); renderAll(); toast(`Đã nạp ${fresh.length} từ vào ${activeFolder} / ${activeSet}.`);
     };
 
-    // Vault & Samples
+    // Vault
     function renderVault() {
       const all = [...savedSamples.map((m,i)=>({...m,_kind:'sample',_i:i})), ...vault.map((m,i)=>({...m,_kind:'rule',_i:i}))];
       document.getElementById('vault-count').textContent = all.length;
@@ -1062,8 +1110,23 @@
     };
     document.getElementById('btn-clear-vault').onclick = async () => { if(!confirm('Xóa hết luật tự học?')) return; vault=[]; await pushFirebase(); renderVault(); };
 
-    function renderAll() { renderVocab(); renderVault(); renderDrill(); }
-    renderAll(); syncFirebase();
+    // Self-Test
+    function runSelfTests() {
+      const results = [];
+      const assert = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'} - ${name}`);
+      assert('normalizeBand 6.6 -> 6.5', normalizeBand('6.6') === 6.5);
+      assert('calcIeltsOverall [6,6.5,7,6.5] -> 6.5', calcIeltsOverall([6, 6.5, 7, 6.5]) === 6.5);
+      assert('splitNumberedSentences 3 lines', splitNumberedSentences('A. B! C?').split('\n').length === 3);
+      assert('folderTree has CAM 21 sets', Array.isArray(folderTree['CAM 21']) && folderTree['CAM 21'].includes('Reading Test 1'));
+      assert('daily queue <= 20', getDailyDueQueue().length <= 20);
+      const logEl = document.getElementById('test-log');
+      logEl.classList.remove('hidden'); logEl.textContent = results.join('\n');
+      toast(results.every(r => r.startsWith('PASS')) ? 'Self-Test PASS 100%.' : 'Có test FAIL.');
+    }
+    document.getElementById('btn-run-tests').onclick = runSelfTests;
+
+    function renderAll() { renderFolderSetHub(); renderVocab(); renderVault(); renderDrill(); renderSkillDueContext(); }
+    renderAll(); pullFirebase();
   </script>
 </body>
 </html>
