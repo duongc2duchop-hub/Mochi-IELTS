@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#ff6b35" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MochiIELTS Pro" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>MochiIELTS Pro — Học Từ Vựng & Chấm IELTS Thông Minh</title>
+
+  <!-- Inline PWA Manifest để cài thành App toàn màn hình -->
+  <link id="pwaManifest" rel="manifest" href="" />
 
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -81,7 +86,7 @@
     }
     .card h2 { font-size: 1.15rem; color: var(--secondary); margin-bottom: 10px; }
 
-    /* AI GRADING DASHBOARD (PRO UI) */
+    /* AI GRADING DASHBOARD */
     .ai-report { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
     .score-banner {
       background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
@@ -94,10 +99,7 @@
     .overall-num { font-size: 2.6rem; font-weight: 900; line-height: 1.05; color: #fde047; }
     .criteria-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; min-width: 260px; }
     @media (max-width: 600px) { .criteria-grid { grid-template-columns: repeat(2, 1fr); } }
-    .crit-card {
-      background: rgba(255,255,255,0.14); backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 10px; text-align: center;
-    }
+    .crit-card { background: rgba(255,255,255,0.14); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 10px; text-align: center; }
     .crit-name { font-size: 0.78rem; opacity: 0.9; font-weight: 600; }
     .crit-score { font-size: 1.4rem; font-weight: 800; color: #fff; margin-top: 2px; }
 
@@ -110,46 +112,28 @@
     .err-good { color: #15803d; font-weight: 700; background: #f0fdf4; padding: 2px 6px; border-radius: 5px; display: inline-block; }
     .err-type { font-size: 0.75rem; font-weight: 700; color: #4338ca; background: #e0e7ff; padding: 2px 7px; border-radius: 999px; display: inline-block; margin-bottom: 4px; }
 
-    .rewrite-box {
-      background: linear-gradient(135deg, #f0fdf4, #ecfeff);
-      border: 1px solid #86efac; border-left: 5px solid #16a34a;
-      border-radius: 10px; padding: 16px; font-size: 0.98rem; line-height: 1.7; color: #0f172a;
-    }
+    .rewrite-box { background: linear-gradient(135deg, #f0fdf4, #ecfeff); border: 1px solid #86efac; border-left: 5px solid #16a34a; border-radius: 10px; padding: 16px; font-size: 0.98rem; line-height: 1.7; color: #0f172a; }
     .strength-list { padding-left: 18px; line-height: 1.65; color: #334155; font-size: 0.92rem; }
     .strength-list li { margin-bottom: 6px; }
     .ipa-chip { display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin: 4px; font-size: 0.86rem; }
 
-    /* FOLDERS & SETS (QUIZLET STYLE) */
+    /* FOLDERS & SETS */
     .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
-    .folder-box { border: 2px solid var(--border); border-radius: 12px; padding: 14px; background: #f8fafc; cursor: pointer; transition: 0.2s; position: relative; }
+    .folder-box { border: 2px solid var(--border); border-radius: 12px; padding: 14px; background: #f8fafc; cursor: pointer; transition: 0.2s; }
     .folder-box:hover { border-color: var(--primary); transform: translateY(-2px); background: #fff7ed; }
     .folder-title { font-size: 1.05rem; font-weight: 800; color: var(--secondary); margin-bottom: 4px; }
     .folder-meta { font-size: 0.82rem; color: var(--muted); }
 
-    .set-box {
-      border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 12px;
-      padding: 14px; background: #fff; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-    }
+    .set-box { border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 12px; padding: 14px; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .set-info { flex: 1; min-width: 200px; }
     .set-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
     .set-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* FLASHCARD 3D */
     .fc-wrap { perspective: 1000px; max-width: 560px; margin: 18px auto; }
-    .fc-card {
-      width: 100%; min-height: 280px; position: relative;
-      transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.4,.2,.2,1); cursor: pointer;
-    }
+    .fc-card { width: 100%; min-height: 280px; position: relative; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.4,.2,.2,1); cursor: pointer; }
     .fc-card.is-flipped { transform: rotateY(180deg); }
-    .fc-face {
-      position: absolute; inset: 0; backface-visibility: hidden;
-      border-radius: 18px; padding: 26px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; box-shadow: 0 10px 26px rgba(15,23,42,0.08);
-      border: 2px solid var(--border); background: #fff;
-    }
+    .fc-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 10px 26px rgba(15,23,42,0.08); border: 2px solid var(--border); background: #fff; }
     .fc-back { transform: rotateY(180deg); background: linear-gradient(135deg, #fff7ed, #ffedd5); border-color: #fdba74; }
     .fc-word { font-size: 2.2rem; font-weight: 800; color: var(--secondary); margin-bottom: 6px; }
     .fc-ipa { color: var(--muted); font-size: 1.05rem; margin-bottom: 10px; }
@@ -157,9 +141,9 @@
     .fc-en-def { font-size: 0.94rem; color: #334155; margin-bottom: 8px; }
     .fc-example { font-size: 0.92rem; color: #475569; font-style: italic; background: rgba(255,255,255,0.7); padding: 8px 12px; border-radius: 8px; margin-top: 6px; }
     .fc-hint { position: absolute; bottom: 10px; font-size: 0.78rem; color: #94a3b8; }
-    .fc-controls { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .fc-controls { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 
-    /* SPOTLIGHT WORD */
+    /* SPOTLIGHT */
     .spotlight { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #fdba74; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
     .spotlight-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .spotlight-word { font-size: 1.7rem; font-weight: 800; color: #9a3412; }
@@ -175,16 +159,14 @@
     .bar-labels { display: flex; justify-content: space-around; padding-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--muted); text-align: center; }
 
     /* BUTTONS & INPUTS */
-    .btn { padding: 9px 16px; border: none; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+    .btn { padding: 9px 15px; border: none; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: var(--secondary); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-    input[type="text"], input[type="password"], input[type="time"], select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.94rem; outline: none; background: #fff;
-    }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    input[type="text"], input[type="password"], input[type="time"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.94rem; outline: none; background: #fff; }
     textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
     label { display: block; font-weight: 600; font-size: 0.88rem; margin: 10px 0 4px; }
 
@@ -195,7 +177,6 @@
     .tag-blue { background: #dbeafe; color: #1e40af; }
     .tag-green { background: #dcfce7; color: #166534; }
     .tag-purple { background: #ede9fe; color: #6d28d9; }
-    .tag-amber { background: #fef3c7; color: #92400e; }
 
     .choice-btn { width: 100%; text-align: left; padding: 11px 14px; margin-bottom: 8px; border: 2px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 0.94rem; }
     .choice-btn:hover { border-color: var(--primary); }
@@ -221,11 +202,10 @@
 </head>
 <body>
 
-<!-- MÀN HÌNH CHỜ SINH ĐỘNG -->
 <div id="splashScreen">
   <div class="splash-logo">🧠✨</div>
   <div class="splash-title">MochiIELTS Pro</div>
-  <div class="splash-sub">Folder & Bài học kiểu Quizlet • Flashcard 3D từng bài • Thời điểm vàng 5 cấp • AI Writing, Speaking & Soi IPA</div>
+  <div class="splash-sub">PWA Cài về điện thoại • Folder & Flashcard 3D • 5 Cấp & Fill-in-the-gap Đoạn văn • AI Writing, Speaking & Soi IPA</div>
   <div class="splash-sync" id="splashSyncStatus">🔄 Đang khởi tạo đồng bộ Firebase...</div>
   <button class="splash-btn" onclick="enterApp()">Bắt đầu học ngay 🚀</button>
 </div>
@@ -233,6 +213,7 @@
 <header>
   <h1>🎓 MochiIELTS Pro</h1>
   <div class="header-right">
+    <button class="btn btn-sm btn-primary hidden" id="btnInstallApp" onclick="installPWA()">📲 Cài App về máy</button>
     <span class="sync-badge" id="headerSyncBadge">Offline / Local</span>
     <button class="btn btn-sm btn-outline" style="background:#fff; color:#1e3a8a;" id="btnGoogleAuth" onclick="handleGoogleAuth()">Đăng nhập Google</button>
   </div>
@@ -275,7 +256,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: FOLDERS, SETS & FLASHCARD (QUIZLET STYLE) -->
+  <!-- TAB 2: FOLDERS & FLASHCARD -->
   <div id="tabFolders" class="hidden">
     <div id="folderListView" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -318,8 +299,8 @@
           <div><label>IPA:</label><input type="text" id="nwIpa" placeholder="/juːˈbɪk.wɪ.təs/" /></div>
           <div><label>Từ loại (POS):</label><input type="text" id="nwPos" placeholder="adj / n / v" /></div>
         </div>
-        <label>Định nghĩa tiếng Anh (tùy chọn):</label><input type="text" id="nwEn" placeholder="present, appearing, or found everywhere" />
-        <label>Ví dụ (tùy chọn):</label><input type="text" id="nwEx" placeholder="Smartphones have become ubiquitous." />
+        <label>Định nghĩa tiếng Anh:</label><input type="text" id="nwEn" />
+        <label>Ví dụ:</label><input type="text" id="nwEx" />
         <div style="margin-top:10px; display:flex; gap:8px;">
           <button class="btn btn-success btn-sm" onclick="saveNewWordToSet()">💾 Lưu từ vào bài</button>
           <button class="btn btn-outline btn-sm" onclick="toggleAddWordForm()">Hủy</button>
@@ -346,12 +327,14 @@
       </div>
 
       <div class="fc-controls">
-        <button class="btn btn-outline" onclick="prevFC()">⬅ Trước</button>
-        <button class="btn btn-outline" onclick="speakCurrentFC('en-GB')">🇬🇧 UK</button>
-        <button class="btn btn-outline" onclick="speakCurrentFC('en-US')">🇺🇸 US</button>
+        <button class="btn btn-outline btn-sm" onclick="prevFC()">⬅ Trước</button>
+        <button class="btn btn-outline btn-sm" onclick="speakCurrentFC('en-GB')">🇬🇧 UK</button>
+        <button class="btn btn-outline btn-sm" onclick="speakCurrentFC('en-US')">🇺🇸 US</button>
+        <a class="btn btn-outline btn-sm" id="fcCamLink" target="_blank" rel="noopener">📖 Cambridge</a>
+        <a class="btn btn-outline btn-sm" id="fcOxLink" target="_blank" rel="noopener">📘 Oxford</a>
         <button class="btn btn-danger btn-sm" onclick="markFC(false)">😅 Chưa thuộc</button>
-        <button class="btn btn-success btn-sm" onclick="markFC(true)">✅ Đã thuộc (+1 cấp)</button>
-        <button class="btn btn-outline" onclick="nextFC()">Sau ➡</button>
+        <button class="btn btn-success btn-sm" onclick="markFC(true)">✅ Đã thuộc</button>
+        <button class="btn btn-outline btn-sm" onclick="nextFC()">Sau ➡</button>
       </div>
 
       <div style="margin-top:18px;">
@@ -366,8 +349,9 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h2 id="reviewHeaderTitle">🔥 Phiên ôn tập hôm nay (Tự trộn mọi chủ đề)</h2>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="renderMatchRound()">🧩 Nối nghĩa EN</button>
+          <button class="btn btn-secondary btn-sm" onclick="renderParagraphGapRound()">📝 Điền đoạn văn (AI)</button>
           <span class="tag tag-blue" id="reviewProgress">0 / 0</span>
         </div>
       </div>
@@ -408,7 +392,7 @@
         <span id="recStatus" style="font-size:0.86rem; color:var(--muted);">Sẵn sàng</span>
       </div>
       <audio id="audioPlayback" controls class="hidden" style="width:100%; margin-bottom:10px;"></audio>
-      <label>Transcript (Tự hiện khi nói hoặc bạn có thể dán/sửa):</label>
+      <label>Transcript:</label>
       <textarea id="sTranscript" placeholder="Lời nói của bạn sẽ hiện ở đây..."></textarea>
       <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-secondary" onclick="gradeSpeaking()">🔍 Chấm chi tiết, Sửa lỗi & Soi IPA</button>
@@ -439,28 +423,17 @@
         11 cột chuẩn: <code>Word, IPA, POS, Meaning_VI, Definition_EN, CEFR, Topic, Synonym, Antonym, Collocation_Idiom, Example</code>
       </p>
       <div class="grid-2" style="margin-bottom:10px;">
-        <div>
-          <label style="margin-top:0;">Lưu vào Folder khi nhập Excel:</label>
-          <select id="importFolderSelect"></select>
-        </div>
-        <div>
-          <label style="margin-top:0;">Tên bài học (để trống sẽ tự chia theo cột Topic):</label>
-          <input type="text" id="importSetInput" placeholder="VD: Cambridge 21 - Test 1" />
-        </div>
+        <div><label style="margin-top:0;">Lưu vào Folder:</label><select id="importFolderSelect"></select></div>
+        <div><label style="margin-top:0;">Tên bài học (để trống tự chia theo Topic):</label><input type="text" id="importSetInput" placeholder="VD: Cambridge 21 - Test 1" /></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
         <button class="btn btn-secondary" onclick="downloadExcelSample()">⬇️ Tải file mẫu Excel (.xlsx)</button>
-        <label class="btn btn-primary" style="margin:0; cursor:pointer;">
-          ⬆️ Nhập file Excel (.xlsx / .xls / .csv)
-          <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importExcelOrCSV(event)" class="hidden" />
-        </label>
+        <label class="btn btn-primary" style="margin:0; cursor:pointer;">⬆️ Nhập Excel (.xlsx/.csv)<input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importExcelOrCSV(event)" class="hidden" /></label>
         <button class="btn btn-outline" onclick="exportBackupJSON()">💾 Xuất JSON</button>
       </div>
       <div style="overflow-x:auto;">
         <table id="vocabTable">
-          <thead>
-            <tr><th>Từ (CEFR)</th><th>IPA / POS</th><th>Nghĩa VI / EN</th><th>Folder / Bài học</th><th>Cấp</th><th>Nghe</th></tr>
-          </thead>
+          <thead><tr><th>Từ (CEFR)</th><th>IPA / POS</th><th>Nghĩa VI / EN</th><th>Folder / Bài học</th><th>Cấp</th><th>Nghe</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -470,8 +443,8 @@
   <!-- TAB 8: SETTINGS & .ICS -->
   <div id="tabSettings" class="hidden">
     <div class="card">
-      <h2>⚙️ Cài đặt AI & Nhắc lịch 3 lần/ngày (Có nhạc chuông riêng & Xuất .ics)</h2>
-      <label>Gemini API Key (để AI chấm Writing, Speaking, soi IPA & bóc tách bài mẫu):</label>
+      <h2>⚙️ Cài đặt AI & Nhắc lịch 3 lần/ngày (Nhạc chuông riêng & Xuất .ics)</h2>
+      <label>Gemini API Key:</label>
       <input type="password" id="cfgGeminiKey" placeholder="AIza..." />
       <h3 style="margin-top:16px; font-size:1rem;">🔔 Nhắc ôn tập 3 lần/ngày</h3>
       <div class="grid-2">
@@ -481,7 +454,7 @@
       </div>
       <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu cài đặt</button>
-        <button class="btn btn-secondary" onclick="exportICS()">📅 Tải file lịch .ics (thêm vào Google Calendar)</button>
+        <button class="btn btn-secondary" onclick="exportICS()">📅 Tải file lịch .ics (Google Calendar)</button>
         <button class="btn btn-success" onclick="requestNotifPermission()">🔔 Bật thông báo & Nghe thử chuông</button>
       </div>
     </div>
@@ -489,6 +462,35 @@
 </div>
 
 <script>
+  // --- PWA MANIFEST (Cài App toàn màn hình) ---
+  (function initPWA() {
+    const manifest = {
+      name: "MochiIELTS Pro",
+      short_name: "MochiIELTS",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#1e3a8a",
+      theme_color: "#ff6b35",
+      icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>", sizes: "192x192", type: "image/svg+xml" }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('pwaManifest').href = URL.createObjectURL(blob);
+  })();
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('btnInstallApp').classList.remove('hidden');
+  });
+  async function installPWA() {
+    if (!deferredPrompt) return alert('Trên iPhone/iPad (Safari), bạn bấm nút Chia sẻ → "Thêm vào màn hình chính" để cài App nhé!');
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('btnInstallApp').classList.add('hidden');
+  }
+
   const firebaseConfig = {
     apiKey: "AIzaSyBLowMtfiUoUPxXPCoe4cSUbyTfgTXz1yY",
     authDomain: "learning-vocabulary-bf935.firebaseapp.com",
@@ -519,42 +521,51 @@
   let activeFolder = null, activeSet = null, fcList = [], fcIndex = 0;
   let reviewedToday = 0, reviewQueue = [], currentIdx = 0;
 
-  // --- NHẠC CHUÔNG THÔNG BÁO RIÊNG (Web Audio API) ---
   function playReminderChime() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.14);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.14);
-        osc.stop(ctx.currentTime + i * 0.14 + 0.45);
+        osc.start(ctx.currentTime + i * 0.14); osc.stop(ctx.currentTime + i * 0.14 + 0.45);
       });
     } catch (e) {}
   }
 
+  // --- SMART NATURAL VOICE SELECTION (UK/US) ---
+  function speakWord(text, accent = 'en-GB') {
+    if (!('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = accent;
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().replace('_','-').startsWith(accent.toLowerCase()));
+    const preferred = voices.find(v => /natural|neural|google|enhanced|premium/i.test(v.name)) || voices[0];
+    if (preferred) u.voice = preferred;
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+
+  function dictUrl(type, word) {
+    const slug = encodeURIComponent(String(word || '').trim().toLowerCase().replace(/\s+/g, '-'));
+    return type === 'cam'
+      ? `https://dictionary.cambridge.org/dictionary/english/${slug}`
+      : `https://www.oxfordlearnersdictionaries.com/definition/english/${slug}`;
+  }
+
   function ensureFoldersSynced() {
     const fSet = new Set(folders);
-    vocabList.forEach(v => {
-      if (!v.folder) v.folder = 'IELTS Vocabulary';
-      if (!v.topic) v.topic = 'Chung';
-      fSet.add(v.folder);
-    });
+    vocabList.forEach(v => { if (!v.folder) v.folder = 'IELTS Vocabulary'; if (!v.topic) v.topic = 'Chung'; fSet.add(v.folder); });
     folders = Array.from(fSet);
     const sel = document.getElementById('importFolderSelect');
     if (sel) sel.innerHTML = folders.map(f => `<option value="${f}">${f}</option>`).join('');
   }
 
-  // --- GEMINI AI HELPER (gemini-3.5-flash-lite) ---
   async function callGeminiAI(promptText) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${settings.geminiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
     });
     const d = await res.json();
@@ -564,484 +575,294 @@
     return text;
   }
 
-  function escapeHtml(str) {
-    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function copyText(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    navigator.clipboard.writeText(el.innerText).then(() => alert('Đã copy bài viết nâng cấp!'));
-  }
+  function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function copyText(id) { const el = document.getElementById(id); if (el) navigator.clipboard.writeText(el.innerText).then(() => alert('Đã copy bài viết nâng cấp!')); }
 
   function renderAIReport(containerEl, rawText, mode) {
     let data = null;
-    try {
-      const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
-      data = JSON.parse(cleaned);
-    } catch (e) {
-      containerEl.innerHTML = `<div class="report-section" style="white-space:pre-wrap; line-height:1.6;">${escapeHtml(rawText)}</div>`;
-      return;
-    }
+    try { data = JSON.parse(rawText.replace(/```json\s*/gi, '').replace(/```/g, '').trim()); }
+    catch (e) { containerEl.innerHTML = `<div class="report-section" style="white-space:pre-wrap;">${escapeHtml(rawText)}</div>`; return; }
 
     const c = data.criteria || {};
     const keys = mode === 'writing'
       ? [['TR', 'Task Response'], ['CC', 'Coherence'], ['LR', 'Lexical'], ['GRA', 'Grammar']]
       : [['FC', 'Fluency'], ['LR', 'Lexical'], ['GRA', 'Grammar'], ['P', 'Pronunciation']];
-
     const rewriteId = `rewrite_${Date.now()}`;
     const errorsHtml = (data.errors && data.errors.length)
-      ? `<table class="err-table">
-          <thead><tr><th style="width:26%;">Lỗi trong bài</th><th style="width:24%;">Sửa thành</th><th>Giải thích chi tiết</th></tr></thead>
-          <tbody>
-            ${data.errors.map(err => `
-              <tr>
-                <td><span class="err-type">${escapeHtml(err.type || 'Lỗi')}</span><br><span class="err-bad">${escapeHtml(err.original)}</span></td>
-                <td><span class="err-good">${escapeHtml(err.correction)}</span></td>
-                <td>${escapeHtml(err.explanation)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>`
-      : `<div class="feedback-box fb-ok">Không phát hiện lỗi ngữ pháp hoặc từ vựng nghiêm trọng.</div>`;
+      ? `<table class="err-table"><thead><tr><th style="width:26%;">Lỗi trong bài</th><th style="width:24%;">Sửa thành</th><th>Giải thích chi tiết</th></tr></thead><tbody>
+          ${data.errors.map(err => `<tr><td><span class="err-type">${escapeHtml(err.type||'Lỗi')}</span><br><span class="err-bad">${escapeHtml(err.original)}</span></td><td><span class="err-good">${escapeHtml(err.correction)}</span></td><td>${escapeHtml(err.explanation)}</td></tr>`).join('')}
+        </tbody></table>`
+      : `<div class="feedback-box fb-ok">Không phát hiện lỗi nghiêm trọng.</div>`;
 
     const ipaHtml = (mode === 'speaking' && data.ipa_analysis && data.ipa_analysis.length)
-      ? `<div class="report-section">
-          <h3>🗣️ Phân tích phiên âm IPA & Lưu ý phát âm từng từ</h3>
-          <div>${data.ipa_analysis.map(p => `
-            <div class="ipa-chip">
-              <strong>${escapeHtml(p.word)}</strong>
-              <span style="color:#4338ca;">${escapeHtml(p.ipa)}</span>
-              <small style="color:var(--muted);">(${escapeHtml(p.note || '')})</small>
-              <button class="btn btn-outline btn-sm" style="padding:2px 6px;" onclick="speakWord('${escapeHtml(p.word)}','en-GB')">UK</button>
-              <button class="btn btn-outline btn-sm" style="padding:2px 6px;" onclick="speakWord('${escapeHtml(p.word)}','en-US')">US</button>
-            </div>
-          `).join('')}</div>
-        </div>`
+      ? `<div class="report-section"><h3>🗣️ Phân tích phiên âm IPA & Lưu ý phát âm từng từ</h3><div>${data.ipa_analysis.map(p => `<div class="ipa-chip"><strong>${escapeHtml(p.word)}</strong> <span style="color:#4338ca;">${escapeHtml(p.ipa)}</span> <small style="color:var(--muted);">(${escapeHtml(p.note||'')})</small> <button class="btn btn-outline btn-sm" style="padding:2px 6px;" onclick="speakWord('${escapeHtml(p.word)}','en-GB')">UK</button> <button class="btn btn-outline btn-sm" style="padding:2px 6px;" onclick="speakWord('${escapeHtml(p.word)}','en-US')">US</button></div>`).join('')}</div></div>`
       : '';
 
-    const strengthsHtml = (data.strengths && data.strengths.length)
-      ? `<ul class="strength-list">${data.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>`
-      : `<p style="color:var(--muted);">Chưa có ghi chú.</p>`;
+    const strengthsHtml = (data.strengths && data.strengths.length) ? `<ul class="strength-list">${data.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : `<p style="color:var(--muted);">Chưa có ghi chú.</p>`;
 
-    containerEl.innerHTML = `
-      <div class="ai-report">
-        <div class="score-banner">
-          <div class="overall-box">
-            <div class="overall-label">Overall Band</div>
-            <div class="overall-num">${escapeHtml(data.overall ?? '—')}</div>
-          </div>
-          <div class="criteria-grid">
-            ${keys.map(([k, label]) => `
-              <div class="crit-card">
-                <div class="crit-name">${k} (${label})</div>
-                <div class="crit-score">${escapeHtml(c[k] ?? '—')}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="report-section">
-          <h3>🛠️ Bắt lỗi & Sửa chi tiết từng chỗ</h3>
-          ${errorsHtml}
-        </div>
-        ${ipaHtml}
-        <div class="report-section">
-          <h3>
-            <span>🚀 Bài viết/nói nâng cấp (Dựa trên ý tưởng cũ, logic hơn)</span>
-            <button class="btn btn-outline btn-sm" onclick="copyText('${rewriteId}')">📋 Copy</button>
-          </h3>
-          <div class="rewrite-box" id="${rewriteId}">${escapeHtml(data.improved_version || '')}</div>
-          ${data.logic_notes ? `<p style="margin-top:8px; font-size:0.88rem; color:#475569;"><strong>💡 Điểm đã nâng cấp về logic & từ vựng:</strong> ${escapeHtml(data.logic_notes)}</p>` : ''}
-        </div>
-        <div class="report-section">
-          <h3>✅ Điểm mạnh giữ phát huy</h3>
-          ${strengthsHtml}
-        </div>
-      </div>
-    `;
+    containerEl.innerHTML = `<div class="ai-report">
+      <div class="score-banner"><div class="overall-box"><div class="overall-label">Overall Band</div><div class="overall-num">${escapeHtml(data.overall??'—')}</div></div>
+      <div class="criteria-grid">${keys.map(([k,l])=>`<div class="crit-card"><div class="crit-name">${k} (${l})</div><div class="crit-score">${escapeHtml(c[k]??'—')}</div></div>`).join('')}</div></div>
+      <div class="report-section"><h3>🛠️ Bắt lỗi & Sửa chi tiết từng chỗ</h3>${errorsHtml}</div>
+      ${ipaHtml}
+      <div class="report-section"><h3><span>🚀 Bài viết/nói nâng cấp (Dựa trên ý tưởng cũ, logic hơn)</span><button class="btn btn-outline btn-sm" onclick="copyText('${rewriteId}')">📋 Copy</button></h3>
+      <div class="rewrite-box" id="${rewriteId}">${escapeHtml(data.improved_version||'')}</div>
+      ${data.logic_notes?`<p style="margin-top:8px;font-size:0.88rem;color:#475569;"><strong>💡 Điểm đã nâng cấp:</strong> ${escapeHtml(data.logic_notes)}</p>`:''}</div>
+      <div class="report-section"><h3>✅ Điểm mạnh giữ phát huy</h3>${strengthsHtml}</div></div>`;
   }
 
-  // --- FIREBASE AUTH & SYNC ---
   function initAuthListener() {
     auth.onAuthStateChanged(user => {
       currentUser = user;
-      const btn = document.getElementById('btnGoogleAuth');
-      const badge = document.getElementById('headerSyncBadge');
-      const splash = document.getElementById('splashSyncStatus');
+      const btn = document.getElementById('btnGoogleAuth'), badge = document.getElementById('headerSyncBadge'), splash = document.getElementById('splashSyncStatus');
       if (user) {
-        btn.textContent = `Đăng xuất (${user.displayName?.split(' ')[0] || 'User'})`;
-        badge.textContent = '☁️ Realtime Sync';
-        splash.textContent = `✅ Đã kết nối: ${user.email}`;
+        btn.textContent = `Đăng xuất (${user.displayName?.split(' ')[0]||'User'})`;
+        badge.textContent = '☁️ Realtime Sync'; splash.textContent = `✅ Đã kết nối: ${user.email}`;
         startRealtimeSync(user.uid);
       } else {
-        btn.textContent = 'Đăng nhập Google';
-        badge.textContent = 'Chưa đăng nhập';
+        btn.textContent = 'Đăng nhập Google'; badge.textContent = 'Chưa đăng nhập';
         splash.textContent = '👋 Bấm "Đăng nhập Google" bên trong để tự động đồng bộ!';
         if (unsubscribeVocab) { unsubscribeVocab(); unsubscribeVocab = null; }
       }
     });
   }
-
   async function handleGoogleAuth() {
     if (currentUser) await auth.signOut();
-    else {
-      try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
-      catch (e) { alert('Lỗi đăng nhập Google: ' + e.message); }
-    }
+    else { try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (e) { alert('Lỗi đăng nhập: ' + e.message); } }
   }
-
   function startRealtimeSync(uid) {
     if (unsubscribeVocab) unsubscribeVocab();
     const docRef = db.collection('users').doc(uid).collection('data').doc('vocabList');
     unsubscribeVocab = docRef.onSnapshot(snap => {
       if (snap.exists && Array.isArray(snap.data().items)) {
-        vocabList = snap.data().items;
-        if (Array.isArray(snap.data().folders)) folders = snap.data().folders;
-        ensureFoldersSynced();
-        localStorage.setItem('mochi_vocab', JSON.stringify(vocabList));
-        localStorage.setItem('mochi_folders', JSON.stringify(folders));
+        vocabList = snap.data().items; if (Array.isArray(snap.data().folders)) folders = snap.data().folders;
+        ensureFoldersSynced(); localStorage.setItem('mochi_vocab', JSON.stringify(vocabList)); localStorage.setItem('mochi_folders', JSON.stringify(folders));
         renderVocabTable(); renderHome(); renderFolders(); renderWritingTargets();
         document.getElementById('headerSyncBadge').textContent = '☁️ Đã đồng bộ';
-      } else {
-        ensureFoldersSynced();
-        docRef.set({ items: vocabList, folders, updatedAt: Date.now() });
-      }
+      } else { ensureFoldersSynced(); docRef.set({ items: vocabList, folders, updatedAt: Date.now() }); }
     });
   }
-
   function saveData() {
-    ensureFoldersSynced();
-    localStorage.setItem('mochi_vocab', JSON.stringify(vocabList));
-    localStorage.setItem('mochi_folders', JSON.stringify(folders));
+    ensureFoldersSynced(); localStorage.setItem('mochi_vocab', JSON.stringify(vocabList)); localStorage.setItem('mochi_folders', JSON.stringify(folders));
     if (currentUser && db) {
       db.collection('users').doc(currentUser.uid).collection('data').doc('vocabList')
         .set({ items: vocabList, folders, updatedAt: Date.now() })
-        .then(() => { document.getElementById('headerSyncBadge').textContent = '☁️ Đã đồng bộ'; })
-        .catch(() => { document.getElementById('headerSyncBadge').textContent = '⚠️ Chờ mạng'; });
+        .then(() => document.getElementById('headerSyncBadge').textContent = '☁️ Đã đồng bộ')
+        .catch(() => document.getElementById('headerSyncBadge').textContent = '⚠️ Chờ mạng');
     }
   }
 
-  function speakWord(text, accent = 'en-GB') {
-    if (!('speechSynthesis' in window) || !text) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = accent;
-    const match = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().includes(accent.toLowerCase()));
-    if (match) u.voice = match;
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
-  }
-
   window.addEventListener('DOMContentLoaded', () => {
-    ensureFoldersSynced(); loadSettingsUI(); renderHome(); renderFolders();
-    renderVocabTable(); renderWritingTargets(); initAuthListener();
+    ensureFoldersSynced(); loadSettingsUI(); renderHome(); renderFolders(); renderVocabTable(); renderWritingTargets(); initAuthListener();
     setInterval(checkReminders, 30000);
   });
-
-  function enterApp() {
-    const sp = document.getElementById('splashScreen');
-    sp.style.opacity = '0';
-    setTimeout(() => sp.classList.add('hidden'), 550);
-  }
-
+  function enterApp() { const sp = document.getElementById('splashScreen'); sp.style.opacity = '0'; setTimeout(() => sp.classList.add('hidden'), 550); }
   function openTab(id, btn) {
-    ['tabHome','tabFolders','tabReview','tabWriting','tabSpeaking','tabSample','tabVocab','tabSettings'].forEach(t => {
-      document.getElementById(t).classList.add('hidden');
-    });
+    ['tabHome','tabFolders','tabReview','tabWriting','tabSpeaking','tabSample','tabVocab','tabSettings'].forEach(t => document.getElementById(t).classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    if (id === 'tabReview') startReviewSession();
-    if (id === 'tabHome') renderHome();
-    if (id === 'tabFolders') renderFolders();
+    if (id === 'tabReview') startReviewSession(); if (id === 'tabHome') renderHome(); if (id === 'tabFolders') renderFolders();
   }
-  function openTabById(id) {
-    const map = { tabHome: 0, tabFolders: 1, tabReview: 2, tabWriting: 3, tabSpeaking: 4 };
-    openTab(id, document.querySelectorAll('.nav-btn')[map[id]]);
-  }
+  function openTabById(id) { const map = { tabHome:0, tabFolders:1, tabReview:2, tabWriting:3, tabSpeaking:4 }; openTab(id, document.querySelectorAll('.nav-btn')[map[id]]); }
 
   // --- FOLDERS & FLASHCARD ---
   function renderFolders() {
     ensureFoldersSynced();
-    const grid = document.getElementById('folderGrid');
-    grid.innerHTML = folders.map(f => {
-      const items = vocabList.filter(v => (v.folder || 'IELTS Vocabulary') === f);
-      const sets = new Set(items.map(v => v.topic || 'Chung'));
-      return `<div class="folder-box" onclick="openFolder('${f.replace(/'/g,"\\'")}')">
-        <div class="folder-title">📁 ${f}</div>
-        <div class="folder-meta">${sets.size} bài học • ${items.length} thuật ngữ</div>
-      </div>`;
+    document.getElementById('folderGrid').innerHTML = folders.map(f => {
+      const items = vocabList.filter(v => (v.folder||'IELTS Vocabulary') === f);
+      return `<div class="folder-box" onclick="openFolder('${f.replace(/'/g,"\\'")}')"><div class="folder-title">📁 ${f}</div><div class="folder-meta">${new Set(items.map(v=>v.topic||'Chung')).size} bài học • ${items.length} thuật ngữ</div></div>`;
     }).join('') || `<p style="color:var(--muted);">Chưa có thư mục nào.</p>`;
   }
-  function createFolder() {
-    const name = prompt('Nhập tên Folder mới:'); if (!name || !name.trim()) return;
-    const clean = name.trim(); if (!folders.includes(clean)) folders.push(clean);
-    saveData(); renderFolders(); openFolder(clean);
-  }
-  function openFolder(name) {
-    activeFolder = name;
-    document.getElementById('folderListView').classList.add('hidden');
-    document.getElementById('flashcardView').classList.add('hidden');
-    document.getElementById('setListView').classList.remove('hidden');
-    document.getElementById('currentFolderTitle').textContent = `📁 ${name}`;
-    renderSets();
-  }
-  function backToFolders() {
-    activeFolder = null;
-    document.getElementById('setListView').classList.add('hidden');
-    document.getElementById('flashcardView').classList.add('hidden');
-    document.getElementById('folderListView').classList.remove('hidden');
-    renderFolders();
-  }
-  function deleteCurrentFolder() {
-    if (!confirm(`Xóa thư mục "${activeFolder}"?`)) return;
-    vocabList.forEach(v => { if (v.folder === activeFolder) v.folder = 'IELTS Vocabulary'; });
-    folders = folders.filter(f => f !== activeFolder); if (!folders.length) folders.push('IELTS Vocabulary');
-    saveData(); backToFolders();
-  }
+  function createFolder() { const name = prompt('Nhập tên Folder mới:'); if (!name || !name.trim()) return; const clean = name.trim(); if (!folders.includes(clean)) folders.push(clean); saveData(); renderFolders(); openFolder(clean); }
+  function openFolder(name) { activeFolder = name; document.getElementById('folderListView').classList.add('hidden'); document.getElementById('flashcardView').classList.add('hidden'); document.getElementById('setListView').classList.remove('hidden'); document.getElementById('currentFolderTitle').textContent = `📁 ${name}`; renderSets(); }
+  function backToFolders() { activeFolder = null; document.getElementById('setListView').classList.add('hidden'); document.getElementById('flashcardView').classList.add('hidden'); document.getElementById('folderListView').classList.remove('hidden'); renderFolders(); }
+  function deleteCurrentFolder() { if (!confirm(`Xóa thư mục "${activeFolder}"?`)) return; vocabList.forEach(v => { if (v.folder === activeFolder) v.folder = 'IELTS Vocabulary'; }); folders = folders.filter(f => f !== activeFolder); if (!folders.length) folders.push('IELTS Vocabulary'); saveData(); backToFolders(); }
   function renderSets() {
-    const container = document.getElementById('setListContainer');
-    const items = vocabList.filter(v => (v.folder || 'IELTS Vocabulary') === activeFolder);
-    const setNames = [...new Set(items.map(v => v.topic || 'Chung'))];
-    if (!setNames.length) {
-      container.innerHTML = `<div class="feedback-box fb-warn">Thư mục này chưa có bài học nào.</div>`; return;
-    }
-    container.innerHTML = setNames.map(s => {
-      const words = items.filter(v => (v.topic || 'Chung') === s);
-      return `<div class="set-box">
-        <div class="set-info"><div class="set-title">📘 ${s}</div><div class="folder-meta">${words.length} thuật ngữ</div></div>
-        <div class="set-actions">
-          <button class="btn btn-primary btn-sm" onclick="openSet('${s.replace(/'/g,"\\'")}')">🃏 Học Flashcard</button>
-          <button class="btn btn-secondary btn-sm" onclick="reviewSpecificSet('${s.replace(/'/g,"\\'")}')">🔥 Ôn 5 cấp</button>
-        </div></div>`;
-    }).join('');
+    const items = vocabList.filter(v => (v.folder||'IELTS Vocabulary') === activeFolder);
+    const setNames = [...new Set(items.map(v => v.topic||'Chung'))];
+    document.getElementById('setListContainer').innerHTML = setNames.length
+      ? setNames.map(s => `<div class="set-box"><div class="set-info"><div class="set-title">📘 ${s}</div><div class="folder-meta">${items.filter(v=>(v.topic||'Chung')===s).length} thuật ngữ</div></div>
+        <div class="set-actions"><button class="btn btn-primary btn-sm" onclick="openSet('${s.replace(/'/g,"\\'")}')">🃏 Học Flashcard</button><button class="btn btn-secondary btn-sm" onclick="reviewSpecificSet('${s.replace(/'/g,"\\'")}')">🔥 Ôn 5 cấp</button></div></div>`).join('')
+      : `<div class="feedback-box fb-warn">Thư mục này chưa có bài học nào.</div>`;
   }
-  function createSet() {
-    const setName = prompt('Nhập tên bài học mới:'); if (!setName || !setName.trim()) return;
-    openSet(setName.trim()); toggleAddWordForm(true);
-  }
-  function openSet(setName) {
-    activeSet = setName;
-    document.getElementById('setListView').classList.add('hidden');
-    document.getElementById('flashcardView').classList.remove('hidden');
-    document.getElementById('currentSetTitle').textContent = `📘 ${setName}`;
-    document.getElementById('addWordForm').classList.add('hidden');
-    fcIndex = 0; loadFCList();
-  }
-  function backToSets() {
-    document.getElementById('flashcardView').classList.add('hidden');
-    document.getElementById('setListView').classList.remove('hidden');
-    renderSets();
-  }
-  function loadFCList() {
-    fcList = vocabList.filter(v => (v.folder || 'IELTS Vocabulary') === activeFolder && (v.topic || 'Chung') === activeSet);
-    renderFC(); renderSetTermsTable();
-  }
+  function createSet() { const s = prompt('Nhập tên bài học mới:'); if (s && s.trim()) { openSet(s.trim()); toggleAddWordForm(true); } }
+  function openSet(setName) { activeSet = setName; document.getElementById('setListView').classList.add('hidden'); document.getElementById('flashcardView').classList.remove('hidden'); document.getElementById('currentSetTitle').textContent = `📘 ${setName}`; document.getElementById('addWordForm').classList.add('hidden'); fcIndex = 0; loadFCList(); }
+  function backToSets() { document.getElementById('flashcardView').classList.add('hidden'); document.getElementById('setListView').classList.remove('hidden'); renderSets(); }
+  function loadFCList() { fcList = vocabList.filter(v => (v.folder||'IELTS Vocabulary')===activeFolder && (v.topic||'Chung')===activeSet); renderFC(); renderSetTermsTable(); }
   function renderFC() {
     document.getElementById('fcCard').classList.remove('is-flipped');
-    if (!fcList.length) {
-      document.getElementById('fcCounter').textContent = '0 / 0';
-      document.getElementById('fcWord').textContent = 'Bài học trống';
-      document.getElementById('fcIpa').textContent = '';
-      document.getElementById('fcPosTag').innerHTML = '';
-      document.getElementById('fcMeaning').textContent = '---';
-      document.getElementById('fcEnDef').textContent = '';
-      document.getElementById('fcExample').textContent = '';
-      return;
-    }
-    if (fcIndex >= fcList.length) fcIndex = 0;
-    if (fcIndex < 0) fcIndex = fcList.length - 1;
+    if (!fcList.length) { document.getElementById('fcCounter').textContent='0 / 0'; document.getElementById('fcWord').textContent='Bài học trống'; return; }
+    fcIndex = (fcIndex + fcList.length) % fcList.length;
     const item = fcList[fcIndex];
-    document.getElementById('fcCounter').textContent = `Thẻ ${fcIndex + 1} / ${fcList.length} • Cấp ${item.level || 1}`;
+    document.getElementById('fcCounter').textContent = `Thẻ ${fcIndex+1} / ${fcList.length} • Cấp ${item.level||1}`;
     document.getElementById('fcWord').textContent = item.word || '';
     document.getElementById('fcIpa').textContent = item.ipa || '';
-    document.getElementById('fcPosTag').innerHTML = item.pos ? `<span class="tag tag-blue">${item.pos}</span> <span class="tag tag-purple">${item.cefr || 'B2'}</span>` : '';
+    document.getElementById('fcPosTag').innerHTML = item.pos ? `<span class="tag tag-blue">${item.pos}</span> <span class="tag tag-purple">${item.cefr||'B2'}</span>` : '';
     document.getElementById('fcMeaning').textContent = item.vi || '(Chưa có nghĩa)';
     document.getElementById('fcEnDef').textContent = item.en || '';
     document.getElementById('fcExample').textContent = item.example ? `"${item.example}"` : '';
+    document.getElementById('fcCamLink').href = dictUrl('cam', item.word);
+    document.getElementById('fcOxLink').href = dictUrl('ox', item.word);
   }
   function nextFC() { fcIndex++; renderFC(); }
   function prevFC() { fcIndex--; renderFC(); }
   function speakCurrentFC(accent) { if (fcList[fcIndex]) speakWord(fcList[fcIndex].word, accent); }
-  function markFC(known) {
-    if (!fcList.length) return;
-    const w = fcList[fcIndex], intervals = [0,1,3,7,14,30];
-    if (known) { w.level = Math.min(5, (w.level || 1) + 1); w.nextReview = Date.now() + intervals[w.level] * 86400000; }
-    else { w.level = 1; w.nextReview = 0; }
-    saveData(); nextFC(); renderSetTermsTable();
-  }
-  function toggleAddWordForm(forceOpen = false) {
-    const f = document.getElementById('addWordForm');
-    if (forceOpen) f.classList.remove('hidden'); else f.classList.toggle('hidden');
-  }
+  function markFC(known) { if (!fcList.length) return; const w = fcList[fcIndex], iv = [0,1,3,7,14,30]; if (known) { w.level = Math.min(5, (w.level||1)+1); w.nextReview = Date.now()+iv[w.level]*86400000; } else { w.level=1; w.nextReview=0; } saveData(); nextFC(); renderSetTermsTable(); }
+  function toggleAddWordForm(forceOpen=false) { const f = document.getElementById('addWordForm'); if (forceOpen) f.classList.remove('hidden'); else f.classList.toggle('hidden'); }
   function saveNewWordToSet() {
     const word = document.getElementById('nwWord').value.trim(), vi = document.getElementById('nwVi').value.trim();
     if (!word || !vi) return alert('Nhập tối thiểu Từ tiếng Anh và Nghĩa tiếng Việt!');
-    vocabList.push({
-      id: Date.now(), word, vi, ipa: document.getElementById('nwIpa').value.trim(),
-      pos: document.getElementById('nwPos').value.trim(), en: document.getElementById('nwEn').value.trim(),
-      example: document.getElementById('nwEx').value.trim(), cefr: 'B2',
-      folder: activeFolder || 'IELTS Vocabulary', topic: activeSet || 'Chung', syn:'', ant:'', collo:'', level: 1, nextReview: 0
-    });
-    ['nwWord','nwVi','nwIpa','nwPos','nwEn','nwEx'].forEach(id => document.getElementById(id).value = '');
-    saveData(); loadFCList(); renderVocabTable(); renderHome();
+    vocabList.push({ id:Date.now(), word, vi, ipa:document.getElementById('nwIpa').value.trim(), pos:document.getElementById('nwPos').value.trim(), en:document.getElementById('nwEn').value.trim(), example:document.getElementById('nwEx').value.trim(), cefr:'B2', folder:activeFolder||'IELTS Vocabulary', topic:activeSet||'Chung', syn:'', ant:'', collo:'', level:1, nextReview:0 });
+    ['nwWord','nwVi','nwIpa','nwPos','nwEn','nwEx'].forEach(id=>document.getElementById(id).value=''); saveData(); loadFCList(); renderVocabTable(); renderHome();
   }
   function renderSetTermsTable() {
     const el = document.getElementById('setTermsTable');
-    if (!fcList.length) { el.innerHTML = ''; return; }
-    el.innerHTML = `<table><thead><tr><th>Từ</th><th>Nghĩa</th><th>Cấp</th><th>Nghe</th></tr></thead><tbody>` +
-      fcList.map(v => `<tr><td><strong>${v.word}</strong><br><small>${v.ipa||''}</small></td><td>${v.vi}</td><td>Cấp ${v.level||1}</td><td><button class="btn btn-outline btn-sm" onclick="speakWord('${v.word}','en-GB')">UK</button></td></tr>`).join('') + `</tbody></table>`;
+    el.innerHTML = fcList.length ? `<table><thead><tr><th>Từ</th><th>Nghĩa</th><th>Cấp</th><th>Nghe</th></tr></thead><tbody>` + fcList.map(v=>`<tr><td><strong>${v.word}</strong><br><small>${v.ipa||''}</small></td><td>${v.vi}</td><td>Cấp ${v.level||1}</td><td><button class="btn btn-outline btn-sm" onclick="speakWord('${v.word}','en-GB')">UK</button></td></tr>`).join('') + `</tbody></table>` : '';
   }
   function reviewSpecificSet(setName) {
     activeSet = setName;
-    const subset = vocabList.filter(v => (v.folder || 'IELTS Vocabulary') === activeFolder && (v.topic || 'Chung') === setName);
-    if (!subset.length) return alert('Bài học này chưa có từ nào!');
-    openTabById('tabReview');
-    document.getElementById('reviewHeaderTitle').textContent = `🔥 Ôn tập bài: ${setName}`;
-    reviewQueue = [...subset].sort(() => Math.random() - 0.5).slice(0, 20);
-    currentIdx = 0; renderCurrentCard();
+    const subset = vocabList.filter(v => (v.folder||'IELTS Vocabulary')===activeFolder && (v.topic||'Chung')===setName);
+    if (!subset.length) return alert('Bài học trống!');
+    openTabById('tabReview'); document.getElementById('reviewHeaderTitle').textContent = `🔥 Ôn tập bài: ${setName}`;
+    reviewQueue = [...subset].sort(()=>Math.random()-0.5).slice(0,20); currentIdx = 0; renderCurrentCard();
   }
   function reviewCurrentSet() { if (activeSet) reviewSpecificSet(activeSet); }
 
-  // --- HOME: FULL SPOTLIGHT & CHART ---
+  // --- HOME ---
   function renderHome() {
-    const spot = vocabList[Math.floor(Math.random() * vocabList.length)] || DEFAULT_VOCAB[0];
+    const spot = vocabList[Math.floor(Math.random()*vocabList.length)] || DEFAULT_VOCAB[0];
     document.getElementById('spotlightCard').innerHTML = `
       <div class="spotlight-head">
-        <div>
-          <small style="color:#9a3412; font-weight:700;">🌟 TỪ VỰNG NỔI BẬT HÔM NAY</small><br>
-          <span class="spotlight-word">${spot.word}</span> <span class="cefr-pill">${spot.cefr || 'B2'}</span>
-          <span style="color:var(--muted); margin-left:6px;">(${spot.pos || ''}) ${spot.ipa || ''}</span>
-        </div>
-        <div style="display:flex; gap:6px;">
+        <div><small style="color:#9a3412;font-weight:700;">🌟 TỪ VỰNG NỔI BẬT HÔM NAY</small><br>
+          <span class="spotlight-word">${spot.word}</span> <span class="cefr-pill">${spot.cefr||'B2'}</span>
+          <span style="color:var(--muted);margin-left:6px;">(${spot.pos||''}) ${spot.ipa||''}</span></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="speakWord('${spot.word}','en-GB')">🇬🇧 UK</button>
           <button class="btn btn-outline btn-sm" onclick="speakWord('${spot.word}','en-US')">🇺🇸 US</button>
+          <a class="btn btn-outline btn-sm" href="${dictUrl('cam',spot.word)}" target="_blank" rel="noopener">📖 Cam</a>
+          <a class="btn btn-outline btn-sm" href="${dictUrl('ox',spot.word)}" target="_blank" rel="noopener">📘 Ox</a>
         </div>
       </div>
-      <div class="spot-grid">
-        <div><strong>Nghĩa VI:</strong> ${spot.vi || '—'}</div>
-        <div><strong>Collocation / Idiom:</strong> ${spot.collo || '—'}</div>
-        <div><strong>Synonym:</strong> ${spot.syn || '—'}</div>
-        <div><strong>Antonym:</strong> ${spot.ant || '—'}</div>
-      </div>
-      <div style="margin-top:8px; font-size:0.92rem;">
-        <strong>Định nghĩa EN:</strong> ${spot.en || '—'}<br>
-        <strong>Ví dụ:</strong> <em>"${spot.example || '—'}"</em><br>
-        <strong>Folder / Bài:</strong> <span class="tag tag-purple">${spot.folder || 'IELTS Vocabulary'} / ${spot.topic || 'Chung'}</span>
-      </div>`;
-    const counts = [0,0,0,0,0];
-    vocabList.forEach(v => counts[Math.min(5, Math.max(1, v.level || 1)) - 1]++);
-    const maxC = Math.max(1, ...counts), colors = ['var(--lv1)','var(--lv2)','var(--lv3)','var(--lv4)','var(--lv5)'];
-    document.getElementById('levelChart').innerHTML = counts.map((c,i) => `<div class="bar-col"><div class="bar-num">${c}</div><div class="bar" style="height:${Math.max(8,(c/maxC)*120)}px; background:${colors[i]};"></div></div>`).join('');
+      <div class="spot-grid"><div><strong>Nghĩa VI:</strong> ${spot.vi||'—'}</div><div><strong>Collocation / Idiom:</strong> ${spot.collo||'—'}</div><div><strong>Synonym:</strong> ${spot.syn||'—'}</div><div><strong>Antonym:</strong> ${spot.ant||'—'}</div></div>
+      <div style="margin-top:8px;font-size:0.92rem;"><strong>Định nghĩa EN:</strong> ${spot.en||'—'}<br><strong>Ví dụ:</strong> <em>"${spot.example||'—'}"</em></div>`;
+    const counts=[0,0,0,0,0]; vocabList.forEach(v=>counts[Math.min(5,Math.max(1,v.level||1))-1]++);
+    const maxC=Math.max(1,...counts), colors=['var(--lv1)','var(--lv2)','var(--lv3)','var(--lv4)','var(--lv5)'];
+    document.getElementById('levelChart').innerHTML = counts.map((c,i)=>`<div class="bar-col"><div class="bar-num">${c}</div><div class="bar" style="height:${Math.max(8,(c/maxC)*120)}px;background:${colors[i]};"></div></div>`).join('');
     document.getElementById('statTotal').textContent = vocabList.length;
-    document.getElementById('statDue').textContent = Math.min(20, vocabList.filter(v => (v.nextReview || 0) <= Date.now()).length);
+    document.getElementById('statDue').textContent = Math.min(20, vocabList.filter(v=>(v.nextReview||0)<=Date.now()).length);
     document.getElementById('statReviewed').textContent = reviewedToday;
   }
 
-  // --- REVIEW (5 DISTINCT LEVELS) ---
+  // --- REVIEW (5 LEVELS + FILL-IN-THE-GAP MC & PARAGRAPH AI) ---
   function startReviewSession() {
     document.getElementById('reviewHeaderTitle').textContent = '🔥 Phiên ôn tập hôm nay (Tự trộn mọi chủ đề)';
-    const due = vocabList.filter(v => (v.nextReview || 0) <= Date.now());
-    reviewQueue = (due.length ? due : [...vocabList]).sort(() => Math.random() - 0.5).slice(0, 20);
+    const due = vocabList.filter(v => (v.nextReview||0) <= Date.now());
+    reviewQueue = (due.length ? due : [...vocabList]).sort(()=>Math.random()-0.5).slice(0,20);
     currentIdx = 0; renderCurrentCard();
   }
   function renderCurrentCard() {
     const box = document.getElementById('reviewBody');
     document.getElementById('reviewProgress').textContent = `${Math.min(currentIdx+1, reviewQueue.length)} / ${reviewQueue.length}`;
-    if (currentIdx >= reviewQueue.length) {
-      box.innerHTML = `<div class="feedback-box fb-ok">🎉 <strong>Hoàn thành phiên ôn tập!</strong> Đã ôn ${reviewedToday} từ.</div>`;
-      saveData(); return;
-    }
+    if (currentIdx >= reviewQueue.length) { box.innerHTML = `<div class="feedback-box fb-ok">🎉 <strong>Hoàn thành phiên ôn tập!</strong> Đã ôn ${reviewedToday} từ.</div>`; saveData(); return; }
     const w = reviewQueue[currentIdx], lv = w.level || 1;
-    let html = `<div style="margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-      <span class="tag tag-blue">Cấp độ ${lv} • ${w.topic || 'Chung'}</span>
+    let html = `<div style="margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span class="tag tag-blue">Cấp độ ${lv} • ${w.topic||'Chung'}</span>
       <div><button class="btn btn-outline btn-sm" onclick="speakWord('${w.word}','en-GB')">🇬🇧 UK</button>
       <button class="btn btn-outline btn-sm" onclick="speakWord('${w.word}','en-US')">🇺🇸 US</button></div></div>`;
     if (lv === 1) {
-      const opts = [...vocabList].sort(() => Math.random()-0.5).slice(0, 3);
-      if (!opts.some(o => o.word === w.word)) opts[0] = w; opts.sort(() => Math.random()-0.5);
-      html += `<h3>Cấp 1 — Chọn nghĩa đúng cho: <strong style="color:var(--primary);">${w.word}</strong> ${w.ipa||''}</h3>
-        ${opts.map(o => `<button class="choice-btn" onclick="checkMC(this, ${o.word === w.word})">${o.vi}</button>`).join('')}<div id="revFeedback"></div>`;
+      const opts = [...vocabList].sort(()=>Math.random()-0.5).slice(0,3); if (!opts.some(o=>o.word===w.word)) opts[0]=w; opts.sort(()=>Math.random()-0.5);
+      html += `<h3>Cấp 1 — Chọn nghĩa đúng cho: <strong style="color:var(--primary);">${w.word}</strong> ${w.ipa||''}</h3>${opts.map(o=>`<button class="choice-btn" onclick="checkMC(this,${o.word===w.word})">${o.vi}</button>`).join('')}<div id="revFeedback"></div>`;
     } else if (lv === 2) {
-      html += `<h3>Cấp 2 — ✍️ Viết chính tả (Dictation — phải gõ đúng 100%)</h3><p>Nghĩa: <strong>${w.vi}</strong></p>
-        <input type="text" id="spellInput" onkeydown="if(event.key==='Enter') checkStrictSpell('${w.word}')" placeholder="Nghe loa UK/US rồi gõ lại từ..." />
+      html += `<h3>Cấp 2 — ✍️ Viết chính tả (Dictation — gõ đúng 100%)</h3><p>Nghĩa: <strong>${w.vi}</strong></p>
+        <input type="text" id="spellInput" onkeydown="if(event.key==='Enter') checkStrictSpell('${w.word}')" placeholder="Nghe loa UK/US rồi gõ lại..." />
         <button class="btn btn-primary" style="margin-top:8px;" onclick="checkStrictSpell('${w.word}')">Kiểm tra</button><div id="revFeedback"></div>`;
     } else if (lv === 3) {
       const masked = (w.example || w.word).replace(new RegExp(w.word, 'gi'), '________');
-      html += `<h3>Cấp 3 — 🧩 Fill-in-the-gap (Phải điền đúng từ khóa)</h3><p style="font-size:1.05rem;">"${masked}"</p><p>Nghĩa: <strong>${w.vi}</strong></p>
-        <input type="text" id="spellInput" onkeydown="if(event.key==='Enter') checkStrictSpell('${w.word}')" />
-        <button class="btn btn-primary" style="margin-top:8px;" onclick="checkStrictSpell('${w.word}')">Kiểm tra</button><div id="revFeedback"></div>`;
+      const opts = [...vocabList].sort(()=>Math.random()-0.5).slice(0,4); if (!opts.some(o=>o.word===w.word)) opts[0]=w; opts.sort(()=>Math.random()-0.5);
+      html += `<h3>Cấp 3 — 🧩 Fill-in-the-gap (Tự luận hoặc Trắc nghiệm)</h3>
+        <p style="font-size:1.05rem;">"${masked}"</p><p>Nghĩa: <strong>${w.vi}</strong></p>
+        <div style="margin:10px 0;"><button class="btn btn-outline btn-sm" onclick="document.getElementById('gapWriteBox').classList.remove('hidden');document.getElementById('gapMcBox').classList.add('hidden');">✍️ Tự luận</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('gapMcBox').classList.remove('hidden');document.getElementById('gapWriteBox').classList.add('hidden');">☑️ Trắc nghiệm</button></div>
+        <div id="gapWriteBox"><input type="text" id="spellInput" onkeydown="if(event.key==='Enter') checkStrictSpell('${w.word}')" placeholder="Gõ chính xác từ còn thiếu..." /><button class="btn btn-primary" style="margin-top:8px;" onclick="checkStrictSpell('${w.word}')">Kiểm tra</button></div>
+        <div id="gapMcBox" class="hidden">${opts.map(o=>`<button class="choice-btn" onclick="checkMC(this,${o.word===w.word})">${o.word}</button>`).join('')}</div>
+        <div id="revFeedback"></div>`;
     } else if (lv === 4) {
       html += `<h3>Cấp 4 — 🚀 Đặt câu hoàn chỉnh với: <strong style="color:var(--primary);">${w.word}</strong></h3>
         <textarea id="outSentence" placeholder="Viết 1–2 câu hoàn chỉnh có chứa từ ${w.word}..."></textarea>
         <button class="btn btn-success" style="margin-top:8px;" onclick="checkSentenceOutput('${w.word}')">Lưu & Lên Cấp 5</button><div id="revFeedback"></div>`;
     } else {
-      const sameTopic = vocabList.filter(x => (x.topic || 'Chung') === (w.topic || 'Chung')).map(x => x.word);
-      const topicPrompt = `Discuss the impact of ${w.topic || 'modern life'} on society today.`;
-      html += `<h3>Cấp 5 — 🏆 Vận dụng trường từ vựng: <span class="tag tag-purple">${w.topic || 'Chung'}</span></h3>
-        <p>Các từ cùng trường từ vựng: ${sameTopic.map(t => `<span class="tag tag-blue">${t}</span>`).join(' ')}</p>
-        <div class="feedback-box fb-warn"><strong>Đề gợi ý (Writing Task 2 / Speaking Part 3):</strong><br>"${topicPrompt}"</div>
-        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="sendToLab('writing', '${topicPrompt.replace(/'/g,"\\'")}')">✍️ Luyện Writing Lab</button>
-          <button class="btn btn-secondary" onclick="sendToLab('speaking', '${topicPrompt.replace(/'/g,"\\'")}')">🎤 Luyện Speaking Studio</button>
-          <button class="btn btn-success" onclick="advanceWord(true)">✅ Hoàn thành & Sang từ tiếp</button>
-        </div><div id="revFeedback"></div>`;
+      const sameTopic = vocabList.filter(x=>(x.topic||'Chung')===(w.topic||'Chung')).map(x=>x.word);
+      const topicPrompt = `Discuss the impact of ${w.topic||'modern life'} on society today.`;
+      html += `<h3>Cấp 5 — 🏆 Vận dụng trường từ vựng: <span class="tag tag-purple">${w.topic||'Chung'}</span></h3>
+        <p>Từ cùng chủ đề: ${sameTopic.map(t=>`<span class="tag tag-blue">${t}</span>`).join(' ')}</p>
+        <div class="feedback-box fb-warn"><strong>Đề gợi ý:</strong> "${topicPrompt}"</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="sendToLab('writing','${topicPrompt.replace(/'/g,"\\'")}')">✍️ Luyện Writing Lab</button>
+          <button class="btn btn-secondary" onclick="sendToLab('speaking','${topicPrompt.replace(/'/g,"\\'")}')">🎤 Luyện Speaking Studio</button>
+          <button class="btn btn-success" onclick="advanceWord(true)">✅ Hoàn thành</button>
+        </div>`;
     }
     box.innerHTML = html;
   }
 
-  function sendToLab(type, promptText) {
-    if (type === 'writing') {
-      document.getElementById('wPrompt').value = promptText;
-      openTabById('tabWriting');
-    } else {
-      document.getElementById('sPrompt').value = promptText;
-      openTabById('tabSpeaking');
-    }
+  async function renderParagraphGapRound() {
+    const box = document.getElementById('reviewBody');
+    const targets = [...vocabList].sort(()=>Math.random()-0.5).slice(0, Math.min(4, vocabList.length));
+    if (!settings.geminiKey) { box.innerHTML = `<div class="feedback-box fb-warn">⚠️ Cần Gemini API Key trong Cài đặt để AI tạo đoạn văn Fill-in-the-gap.</div>`; return; }
+    box.innerHTML = `<div class="feedback-box fb-warn">⏳ AI đang viết đoạn văn 3–4 câu có chỗ trống cho các từ: <strong>${targets.map(t=>t.word).join(', ')}</strong>...</div>`;
+    try {
+      const wordsStr = targets.map(t => t.word).join(', ');
+      const raw = await callGeminiAI(`Viết 1 đoạn văn học thuật IELTS ngắn (3-4 câu) sử dụng chính xác các từ: ${wordsStr}. Sau đó thay mỗi từ đó bằng ____(1)____, ____(2)____, v.v. Trả về DUY NHẤT JSON: {"paragraph":"đoạn văn có chỗ trống","answers":[{"num":1,"word":"từ gốc"}]}`);
+      const d = JSON.parse(raw.replace(/```json\s*/gi,'').replace(/```/g,'').trim());
+      box.innerHTML = `<h3>📝 Điền từ vào đoạn văn (Fill-in-the-gap)</h3>
+        <div class="rewrite-box" style="margin:10px 0;">${escapeHtml(d.paragraph)}</div>
+        <p><small>Ngân hàng từ: ${targets.map(t=>`<span class="tag tag-purple">${t.word}</span>`).join(' ')}</small></p>
+        <div class="grid-2">${d.answers.map(a=>`<div><label>Chỗ trống (${a.num}):</label><input type="text" data-ans="${escapeHtml(a.word)}" class="pg-inp" placeholder="Nhập từ..." /></div>`).join('')}</div>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="checkParagraphGap()">Kiểm tra đáp án</button>
+        <div id="pgFeedback"></div>`;
+    } catch (e) { box.innerHTML = `<div class="feedback-box fb-err">Lỗi tạo đoạn văn: ${escapeHtml(e.message)}</div>`; }
+  }
+  function checkParagraphGap() {
+    let ok = 0; const inps = document.querySelectorAll('.pg-inp');
+    inps.forEach(i => { const right = i.value.trim().toLowerCase() === i.dataset.ans.toLowerCase(); i.style.borderColor = right ? 'var(--success)' : 'var(--danger)'; if (right) ok++; });
+    document.getElementById('pgFeedback').innerHTML = ok === inps.length
+      ? `<div class="feedback-box fb-ok">🎉 Chính xác ${ok}/${inps.length}! Tuyệt vời!</div>`
+      : `<div class="feedback-box fb-err">Đúng ${ok}/${inps.length}. Hãy sửa các ô viền đỏ!</div>`;
   }
 
+  function sendToLab(type, p) { if (type==='writing') { document.getElementById('wPrompt').value=p; openTabById('tabWriting'); } else { document.getElementById('sPrompt').value=p; openTabById('tabSpeaking'); } }
   let selWordEl = null, selDefEl = null;
   function renderMatchRound() {
-    const pool = [...vocabList].filter(v => v.en).sort(() => Math.random() - 0.5).slice(0, 5);
-    selWordEl = null; selDefEl = null;
-    const defs = [...pool].sort(() => Math.random() - 0.5);
-    document.getElementById('reviewBody').innerHTML = `<h3>🧩 Nối từ với định nghĩa EN</h3>
-      <div class="match-grid"><div>${pool.map(w => `<div class="match-item" data-word="${w.word}" onclick="pickMatchWord(this)"><strong>${w.word}</strong></div>`).join('')}</div>
-      <div>${defs.map(d => `<div class="match-item" data-def-word="${d.word}" onclick="pickMatchDef(this)">${d.en}</div>`).join('')}</div></div>`;
+    const pool = [...vocabList].filter(v=>v.en).sort(()=>Math.random()-0.5).slice(0,5);
+    selWordEl=null; selDefEl=null;
+    document.getElementById('reviewBody').innerHTML = `<h3>🧩 Nối từ với định nghĩa EN</h3><div class="match-grid"><div>${pool.map(w=>`<div class="match-item" data-word="${w.word}" onclick="pickMatchWord(this)"><strong>${w.word}</strong></div>`).join('')}</div><div>${[...pool].sort(()=>Math.random()-0.5).map(d=>`<div class="match-item" data-def-word="${d.word}" onclick="pickMatchDef(this)">${d.en}</div>`).join('')}</div></div>`;
   }
   function pickMatchWord(el) { document.querySelectorAll('[data-word]').forEach(x=>x.classList.remove('selected')); el.classList.add('selected'); selWordEl=el; checkMatchPair(); }
   function pickMatchDef(el) { document.querySelectorAll('[data-def-word]').forEach(x=>x.classList.remove('selected')); el.classList.add('selected'); selDefEl=el; checkMatchPair(); }
   function checkMatchPair() {
-    if (!selWordEl || !selDefEl) return;
-    if (selWordEl.dataset.word === selDefEl.dataset.defWord) { selWordEl.classList.add('matched'); selDefEl.classList.add('matched'); }
-    else { const a=selWordEl, b=selDefEl; a.classList.add('wrong'); b.classList.add('wrong'); setTimeout(()=>{a.classList.remove('wrong','selected'); b.classList.remove('wrong','selected');}, 400); }
+    if (!selWordEl||!selDefEl) return;
+    if (selWordEl.dataset.word===selDefEl.dataset.defWord) { selWordEl.classList.add('matched'); selDefEl.classList.add('matched'); }
+    else { const a=selWordEl,b=selDefEl; a.classList.add('wrong'); b.classList.add('wrong'); setTimeout(()=>{a.classList.remove('wrong','selected');b.classList.remove('wrong','selected');},400); }
     selWordEl=null; selDefEl=null;
   }
-  function checkMC(btn, ok) { if (ok) { btn.classList.add('correct'); setTimeout(() => advanceWord(true), 350); } else btn.classList.add('wrong'); }
+  function checkMC(btn, ok) { if (ok) { btn.classList.add('correct'); setTimeout(()=>advanceWord(true),350); } else btn.classList.add('wrong'); }
   function checkStrictSpell(target) {
-    if ((document.getElementById('spellInput').value || '').trim().toLowerCase() === target.toLowerCase()) setTimeout(() => advanceWord(true), 350);
+    if ((document.getElementById('spellInput').value||'').trim().toLowerCase()===target.toLowerCase()) setTimeout(()=>advanceWord(true),350);
     else document.getElementById('revFeedback').innerHTML = `<div class="feedback-box fb-err">❌ Chưa đúng chính tả! Phải đánh đúng từ <strong>${target}</strong> mới được sang từ tiếp.</div>`;
   }
   function checkSentenceOutput(target) {
-    if ((document.getElementById('outSentence').value || '').toLowerCase().includes(target.toLowerCase())) advanceWord(true);
+    if ((document.getElementById('outSentence').value||'').toLowerCase().includes(target.toLowerCase())) advanceWord(true);
     else document.getElementById('revFeedback').innerHTML = `<div class="feedback-box fb-warn">Câu của bạn cần chứa từ <strong>${target}</strong>!</div>`;
   }
-  function advanceWord(ok) {
-    const w = reviewQueue[currentIdx], intervals = [0,1,3,7,14,30];
-    if (ok) { w.level = Math.min(5, (w.level||1)+1); w.nextReview = Date.now() + intervals[w.level]*86400000; }
-    reviewedToday++; saveData(); currentIdx++; renderCurrentCard();
-  }
+  function advanceWord(ok) { const w=reviewQueue[currentIdx], iv=[0,1,3,7,14,30]; if (ok) { w.level=Math.min(5,(w.level||1)+1); w.nextReview=Date.now()+iv[w.level]*86400000; } reviewedToday++; saveData(); currentIdx++; renderCurrentCard(); }
 
-  // --- WRITING & SPEAKING (WITH LIVE TIMER & IPA ANALYSIS) ---
-  function renderWritingTargets() {
-    document.getElementById('wTargetWords').innerHTML = vocabList.slice(0, 8).map(v => `<span class="tag tag-purple" style="cursor:pointer;" onclick="insertToWriting('${v.word}')">+ ${v.word}</span>`).join('');
-  }
+  // --- WRITING & SPEAKING ---
+  function renderWritingTargets() { document.getElementById('wTargetWords').innerHTML = vocabList.slice(0,8).map(v=>`<span class="tag tag-purple" style="cursor:pointer;" onclick="insertToWriting('${v.word}')">+ ${v.word}</span>`).join(''); }
   function insertToWriting(w) { const ta=document.getElementById('wInput'); ta.value+=(ta.value?' ':'')+w; updateWritingStats(); }
-  function splitSentences(txt) { return txt.trim().split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 3); }
+  function splitSentences(txt) { return txt.trim().split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>3); }
   function updateWritingStats() {
-    const txt = document.getElementById('wInput').value;
-    const low = txt.toLowerCase();
-    const used = vocabList.slice(0, 8).filter(v => low.includes(v.word.toLowerCase())).length;
+    const txt=document.getElementById('wInput').value, used=vocabList.slice(0,8).filter(v=>txt.toLowerCase().includes(v.word.toLowerCase())).length;
     document.getElementById('wStats').innerHTML = `Số câu: <strong>${splitSentences(txt).length}</strong> | Số từ: <strong>${txt.trim()?txt.trim().split(/\s+/).length:0}</strong> | Từ mục tiêu đã dùng: <strong>${used}</strong>`;
   }
   function loadWritingDemo() {
@@ -1049,238 +870,91 @@
     document.getElementById('wInput').value = 'Nowadays, living in smart cities have many good points for people. Firstly, the government builds modern infrastructure, so life becomes more convenient and sustainable. For example, smart traffic lights can help to mitigate traffic congestion in the city center every day. However, there are also some problems because technology is very expensive and some old people do not know how to use it. In conclusion, although smart cities can improve our well-being, it still have some difficulties that we need to fix.';
     updateWritingStats();
   }
-
   async function gradeWriting() {
-    const txt = document.getElementById('wInput').value.trim();
-    const prompt = document.getElementById('wPrompt').value.trim();
-    const res = document.getElementById('wResult');
-    if (splitSentences(txt).length <= 2) {
-      res.innerHTML = `<div class="feedback-box fb-err">❌ Đoạn văn cần trên 2 câu! (Lý tưởng 4–6 câu)</div>`; return;
-    }
-    if (!settings.geminiKey) {
-      res.innerHTML = `<div class="feedback-box fb-warn">⚠️ Bạn chưa dán Gemini API Key trong tab Cài đặt.</div>`; return;
-    }
-    res.innerHTML = `<div class="feedback-box fb-warn">⏳ Đang phân tích từng lỗi chi tiết & viết lại nâng Band...</div>`;
+    const txt=document.getElementById('wInput').value.trim(), prompt=document.getElementById('wPrompt').value.trim(), res=document.getElementById('wResult');
+    if (splitSentences(txt).length<=2) { res.innerHTML=`<div class="feedback-box fb-err">❌ Đoạn văn cần trên 2 câu!</div>`; return; }
+    if (!settings.geminiKey) { res.innerHTML=`<div class="feedback-box fb-warn">⚠️ Chưa dán Gemini API Key trong Cài đặt.</div>`; return; }
+    res.innerHTML=`<div class="feedback-box fb-warn">⏳ Đang phân tích từng lỗi chi tiết & viết lại nâng Band...</div>`;
     try {
-      const promptAI = `Bạn là giám khảo IELTS Writing nghiêm khắc. Hãy chấm đoạn văn sau theo 4 tiêu chí TR, CC, LR, GRA.
-Đề bài: "${prompt}"
-Bài viết: "${txt}"
-
-YÊU CẦU BẮT BUỘC:
-- Trả về DUY NHẤT 1 đối tượng JSON hợp lệ (KHÔNG kèm markdown \`\`\`json hay bất kỳ chữ nào ngoài JSON).
-- Soi kỹ TỪNG lỗi nhỏ nhất về ngữ pháp (hòa hợp chủ-vị, thì, mạo từ, đại từ), từ vựng chưa học thuật, lỗi liên kết, logic. Giải thích chi tiết bằng tiếng Việt kiểu "chủ ngữ số ít nên động từ phải thêm s".
-- improved_version viết lại DỰA TRÊN ĐÚNG Ý TƯỞNG CŨ của học viên nhưng logic, khoa học, học thuật (Band 7.5+).
-
-Cấu trúc JSON:
-{
-  "overall": "5.5",
-  "criteria": { "TR": "5.5", "CC": "5.5", "LR": "6.0", "GRA": "5.0" },
-  "strengths": ["Điểm mạnh 1..."],
-  "errors": [{ "type": "Ngữ pháp / Từ vựng / Liên kết", "original": "từ lỗi", "correction": "từ đúng", "explanation": "Giải thích chi tiết tiếng Việt" }],
-  "improved_version": "Đoạn văn viết lại hoàn chỉnh dựa trên ý tưởng cũ...",
-  "logic_notes": "Giải thích ngắn gọn cách đã nâng cấp logic & từ vựng."
-}`;
-      const out = await callGeminiAI(promptAI);
+      const out = await callGeminiAI(`Bạn là giám khảo IELTS Writing. Chấm đoạn văn theo TR, CC, LR, GRA.\nĐề: "${prompt}"\nBài: "${txt}"\nTrả về DUY NHẤT JSON: {"overall":"5.5","criteria":{"TR":"5.5","CC":"5.5","LR":"6.0","GRA":"5.0"},"strengths":["..."],"errors":[{"type":"Ngữ pháp/Từ vựng/Liên kết","original":"lỗi","correction":"sửa","explanation":"giải thích chi tiết tiếng Việt"}],"improved_version":"viết lại dựa trên ý tưởng cũ, logic, Band 7.5+","logic_notes":"ghi chú cải thiện"}`);
       renderAIReport(res, out, 'writing');
-    } catch (e) {
-      res.innerHTML = `<div class="feedback-box fb-err">❌ <strong>Lỗi API:</strong> ${escapeHtml(e.message)}</div>`;
-    }
+    } catch (e) { res.innerHTML=`<div class="feedback-box fb-err">Lỗi API: ${escapeHtml(e.message)}</div>`; }
   }
 
-  let mediaRecorder, recognition, timerInt, recSec = 0, isRecording = false;
-  function loadSpeakingDemo() {
-    document.getElementById('sTranscript').value = 'Honestly, I like living in smart city because it have very good infrastructure and help mitigate traffic congestion.';
-  }
-  function updateRecTimer() {
-    recSec++;
-    const m = String(Math.floor(recSec / 60)).padStart(2, '0');
-    const s = String(recSec % 60).padStart(2, '0');
-    document.getElementById('recTimer').textContent = `${m}:${s}`;
-  }
+  let mediaRecorder, recognition, timerInt, recSec=0, isRecording=false;
+  function loadSpeakingDemo() { document.getElementById('sTranscript').value='Honestly, I like living in smart city because it have very good infrastructure and help mitigate traffic congestion.'; }
+  function updateRecTimer() { recSec++; document.getElementById('recTimer').textContent=`${String(Math.floor(recSec/60)).padStart(2,'0')}:${String(recSec%60).padStart(2,'0')}`; }
   async function toggleRecording() {
-    const btn = document.getElementById('btnRecord');
-    const status = document.getElementById('recStatus');
+    const btn=document.getElementById('btnRecord'), status=document.getElementById('recStatus');
     if (!isRecording) {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaRecorder = new MediaRecorder(stream); const chunks = [];
-        mediaRecorder.ondataavailable = e => chunks.push(e.data);
-        mediaRecorder.onstop = () => { const a = document.getElementById('audioPlayback'); a.src = URL.createObjectURL(new Blob(chunks, {type:'audio/webm'})); a.classList.remove('hidden'); };
+        const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        mediaRecorder = new MediaRecorder(stream); const chunks=[];
+        mediaRecorder.ondataavailable=e=>chunks.push(e.data);
+        mediaRecorder.onstop=()=>{const a=document.getElementById('audioPlayback');a.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));a.classList.remove('hidden');};
         mediaRecorder.start();
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) {
-          recognition = new SR(); recognition.lang='en-US'; recognition.continuous=true;
-          recognition.onresult = e => { let f=''; for(let i=0;i<e.results.length;i++) f+=e.results[i][0].transcript+' '; document.getElementById('sTranscript').value=f.trim(); };
-          recognition.start();
-        }
-        recSec = 0; document.getElementById('recTimer').textContent = '00:00';
-        timerInt = setInterval(updateRecTimer, 1000);
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if (SR) { recognition=new SR(); recognition.lang='en-US'; recognition.continuous=true; recognition.onresult=e=>{let f='';for(let i=0;i<e.results.length;i++)f+=e.results[i][0].transcript+' ';document.getElementById('sTranscript').value=f.trim();}; recognition.start(); }
+        recSec=0; document.getElementById('recTimer').textContent='00:00'; timerInt=setInterval(updateRecTimer,1000);
         isRecording=true; btn.textContent='⏹️ Dừng ghi âm'; status.textContent='🔴 Đang ghi âm...';
-      } catch (e) { alert('Không mở được micro: ' + e.message); }
-    } else {
-      mediaRecorder?.stop(); recognition?.stop(); clearInterval(timerInt);
-      isRecording=false; btn.textContent='🎙️ Bắt đầu ghi âm & nhận diện'; status.textContent='✅ Đã lưu bản ghi';
-    }
+      } catch(e){alert('Không mở được micro: '+e.message);}
+    } else { mediaRecorder?.stop(); recognition?.stop(); clearInterval(timerInt); isRecording=false; btn.textContent='🎙️ Bắt đầu ghi âm & nhận diện'; status.textContent='✅ Đã lưu bản ghi'; }
   }
-
   async function gradeSpeaking() {
-    const txt = document.getElementById('sTranscript').value.trim();
-    const prompt = document.getElementById('sPrompt').value.trim();
-    const res = document.getElementById('sResult');
-    if (!txt) return alert('Chưa có transcript để phân tích!');
-    if (!settings.geminiKey) {
-      res.innerHTML = `<div class="feedback-box fb-warn">⚠️ Bạn chưa dán Gemini API Key trong tab Cài đặt.</div>`; return;
-    }
-    res.innerHTML = `<div class="feedback-box fb-warn">⏳ Đang phân tích Speaking chi tiết từng lỗi & soi IPA...</div>`;
+    const txt=document.getElementById('sTranscript').value.trim(), prompt=document.getElementById('sPrompt').value.trim(), res=document.getElementById('sResult');
+    if (!txt) return alert('Chưa có transcript!');
+    if (!settings.geminiKey) { res.innerHTML=`<div class="feedback-box fb-warn">⚠️ Chưa dán Gemini API Key trong Cài đặt.</div>`; return; }
+    res.innerHTML=`<div class="feedback-box fb-warn">⏳ Đang phân tích Speaking & soi IPA...</div>`;
     try {
-      const promptAI = `Bạn là giám khảo IELTS Speaking. Chấm transcript sau theo 4 tiêu chí FC, LR, GRA, P.
-Đề bài: "${prompt}"
-Transcript: "${txt}"
-
-YÊU CẦU BẮT BUỘC:
-- Trả về DUY NHẤT 1 đối tượng JSON hợp lệ (KHÔNG kèm \`\`\`json).
-- Bắt kỹ từng lỗi ngữ pháp, dùng từ, diễn đạt chưa tự nhiên và giải thích chi tiết bằng tiếng Việt.
-- Thêm mảng ipa_analysis liệt kê 4-6 từ quan trọng/dễ phát âm sai trong bài kèm phiên âm IPA chuẩn và lưu ý trọng âm/âm cuối.
-- improved_version viết lại DỰA TRÊN Ý TƯỞNG CŨ của học viên nhưng tự nhiên, logic và nâng Band.
-
-Cấu trúc JSON:
-{
-  "overall": "6.0",
-  "criteria": { "FC": "6.0", "LR": "6.0", "GRA": "5.5", "P": "6.0" },
-  "strengths": ["Điểm mạnh 1..."],
-  "errors": [{ "type": "Ngữ pháp / Từ vựng / Diễn đạt", "original": "cụm bị lỗi", "correction": "cụm sửa đúng", "explanation": "Giải thích chi tiết tiếng Việt" }],
-  "ipa_analysis": [{ "word": "infrastructure", "ipa": "/ˈɪn.frə.strʌk.tʃər/", "note": "nhấn âm 1, chú ý âm cuối /tʃər/" }],
-  "improved_version": "Bản nói nâng cấp tự nhiên dựa trên ý tưởng cũ...",
-  "logic_notes": "Ghi chú ngắn cách đã cải thiện mạch nói."
-}`;
-      const out = await callGeminiAI(promptAI);
+      const out = await callGeminiAI(`Bạn là giám khảo IELTS Speaking. Chấm theo FC, LR, GRA, P.\nĐề: "${prompt}"\nTranscript: "${txt}"\nTrả về DUY NHẤT JSON: {"overall":"6.0","criteria":{"FC":"6.0","LR":"6.0","GRA":"5.5","P":"6.0"},"strengths":["..."],"errors":[{"type":"Ngữ pháp/Từ vựng","original":"lỗi","correction":"sửa","explanation":"giải thích tiếng Việt"}],"ipa_analysis":[{"word":"từ","ipa":"/ipa/","note":"lưu ý phát âm"}],"improved_version":"viết lại tự nhiên dựa trên ý tưởng cũ","logic_notes":"ghi chú"}`);
       renderAIReport(res, out, 'speaking');
-    } catch (e) {
-      res.innerHTML = `<div class="feedback-box fb-err">❌ <strong>Lỗi API:</strong> ${escapeHtml(e.message)}</div>`;
-    }
+    } catch (e) { res.innerHTML=`<div class="feedback-box fb-err">Lỗi API: ${escapeHtml(e.message)}</div>`; }
   }
 
-  // --- SAMPLE ANALYZER (AI POWERED) ---
-  function loadSampleDemo() {
-    document.getElementById('sampleInput').value = 'In the long run, sustainable infrastructure mitigates traffic congestion and plays a vital role in enhancing urban well-being. It is high time governments took decisive action to address these pressing issues.';
-  }
+  // --- SAMPLE ANALYZER ---
+  function loadSampleDemo() { document.getElementById('sampleInput').value='In the long run, sustainable infrastructure mitigates traffic congestion and plays a vital role in enhancing urban well-being. It is high time governments took decisive action to address these pressing issues.'; }
   async function analyzeSample() {
-    const txt = document.getElementById('sampleInput').value.trim();
-    const outBox = document.getElementById('sampleOutput');
-    if (!txt) return alert('Hãy dán 1 đoạn văn mẫu vào ô trước nhé!');
-    if (!settings.geminiKey) {
-      outBox.innerHTML = `<div class="feedback-box fb-warn">⚠️ Bạn chưa dán Gemini API Key trong tab Cài đặt.</div>`; return;
-    }
-    outBox.innerHTML = `<div class="feedback-box fb-warn">⏳ AI đang bóc tách Collocations, Idioms & từ vựng C1–C2...</div>`;
+    const txt=document.getElementById('sampleInput').value.trim(), outBox=document.getElementById('sampleOutput');
+    if (!txt) return alert('Hãy dán 1 đoạn văn mẫu!');
+    if (!settings.geminiKey) { outBox.innerHTML=`<div class="feedback-box fb-warn">⚠️ Chưa dán Gemini API Key trong Cài đặt.</div>`; return; }
+    outBox.innerHTML=`<div class="feedback-box fb-warn">⏳ AI đang bóc tách Collocations, Idioms & từ C1–C2...</div>`;
     try {
-      const promptAI = `Bóc tách các collocations, idioms và từ vựng học thuật (B2-C2) đắt giá từ đoạn văn IELTS sau:
-"${txt}"
-Trả về DUY NHẤT 1 mảng JSON hợp lệ (không kèm markdown):
-[{"phrase":"cụm từ","type":"Collocation / Idiom / C1-C2","ipa":"/ipa/","meaning_vi":"nghĩa tiếng Việt","example":"ví dụ ngắn"}]`;
-      const raw = await callGeminiAI(promptAI);
-      const items = JSON.parse(raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim());
-      outBox.innerHTML = `<table class="err-table"><thead><tr><th>Cụm từ</th><th>Loại</th><th>Nghĩa tiếng Việt</th><th>Lưu</th></tr></thead><tbody>` +
-        items.map(it => `<tr>
-          <td><strong>${escapeHtml(it.phrase)}</strong><br><small style="color:#4338ca;">${escapeHtml(it.ipa||'')}</small></td>
-          <td><span class="tag tag-purple">${escapeHtml(it.type)}</span></td>
-          <td>${escapeHtml(it.meaning_vi)}<br><small style="color:var(--muted);"><em>${escapeHtml(it.example||'')}</em></small></td>
-          <td><button class="btn btn-success btn-sm" onclick="quickAddFromSample('${escapeHtml(it.phrase).replace(/'/g,"\\'")}','${escapeHtml(it.meaning_vi).replace(/'/g,"\\'")}','${escapeHtml(it.ipa||'').replace(/'/g,"\\'")}','${escapeHtml(it.example||'').replace(/'/g,"\\'")}')">➕ Lưu</button></td>
-        </tr>`).join('') + `</tbody></table>`;
-    } catch (e) {
-      outBox.innerHTML = `<div class="feedback-box fb-err">❌ <strong>Lỗi phân tích:</strong> ${escapeHtml(e.message)}</div>`;
-    }
+      const raw = await callGeminiAI(`Bóc tách collocations, idioms và từ vựng học thuật (B2-C2) từ đoạn văn:\n"${txt}"\nTrả về DUY NHẤT mảng JSON: [{"phrase":"cụm","type":"Collocation/Idiom/C1-C2","ipa":"/ipa/","meaning_vi":"nghĩa VI","example":"ví dụ"}]`);
+      const items = JSON.parse(raw.replace(/```json\s*/gi,'').replace(/```/g,'').trim());
+      outBox.innerHTML = `<table class="err-table"><thead><tr><th>Cụm từ</th><th>Loại</th><th>Nghĩa tiếng Việt</th><th>Lưu</th></tr></thead><tbody>`+items.map(it=>`<tr><td><strong>${escapeHtml(it.phrase)}</strong><br><small style="color:#4338ca;">${escapeHtml(it.ipa||'')}</small></td><td><span class="tag tag-purple">${escapeHtml(it.type)}</span></td><td>${escapeHtml(it.meaning_vi)}<br><small><em>${escapeHtml(it.example||'')}</em></small></td><td><button class="btn btn-success btn-sm" onclick="quickAddFromSample('${escapeHtml(it.phrase).replace(/'/g,"\\'")}','${escapeHtml(it.meaning_vi).replace(/'/g,"\\'")}','${escapeHtml(it.ipa||'').replace(/'/g,"\\'")}','${escapeHtml(it.example||'').replace(/'/g,"\\'")}')">➕ Lưu</button></td></tr>`).join('')+`</tbody></table>`;
+    } catch (e) { outBox.innerHTML=`<div class="feedback-box fb-err">Lỗi: ${escapeHtml(e.message)}</div>`; }
   }
-  function quickAddFromSample(word, vi, ipa, example) {
-    vocabList.push({ id: Date.now(), word, vi, ipa, pos: 'phrase', en: '', cefr: 'C1', folder: 'IELTS Vocabulary', topic: 'Sample Analysis', syn:'', ant:'', collo: word, example, level: 1, nextReview: 0 });
-    saveData(); renderVocabTable(); renderHome(); renderFolders();
-    alert(`Đã lưu "${word}" vào kho từ!`);
-  }
+  function quickAddFromSample(word,vi,ipa,example) { vocabList.push({id:Date.now(),word,vi,ipa,pos:'phrase',en:'',cefr:'C1',folder:'IELTS Vocabulary',topic:'Sample Analysis',syn:'',ant:'',collo:word,example,level:1,nextReview:0}); saveData(); renderVocabTable(); renderHome(); renderFolders(); alert(`Đã lưu "${word}"!`); }
 
-  // --- EXCEL ---
+  // --- EXCEL & SETTINGS ---
   function renderVocabTable() {
-    document.querySelector('#vocabTable tbody').innerHTML = vocabList.map(v => `
-      <tr>
-        <td><strong>${v.word}</strong> <span class="tag tag-blue">${v.cefr||'B2'}</span></td>
-        <td>${v.ipa||''}<br><small>(${v.pos||''})</small></td>
-        <td>${v.vi||''}<br><small>${v.en||''}</small></td>
-        <td><strong>${v.folder||'IELTS Vocabulary'}</strong><br><small>${v.topic||'Chung'}</small></td>
-        <td>Cấp ${v.level||1}</td>
-        <td><button class="btn btn-outline btn-sm" onclick="speakWord('${v.word}','en-GB')">UK</button></td>
-      </tr>`).join('');
+    document.querySelector('#vocabTable tbody').innerHTML = vocabList.map(v=>`<tr><td><strong>${v.word}</strong> <span class="tag tag-blue">${v.cefr||'B2'}</span></td><td>${v.ipa||''}<br><small>(${v.pos||''})</small></td><td>${v.vi||''}<br><small>${v.en||''}</small></td><td><strong>${v.folder||'IELTS Vocabulary'}</strong><br><small>${v.topic||'Chung'}</small></td><td>Cấp ${v.level||1}</td><td><button class="btn btn-outline btn-sm" onclick="speakWord('${v.word}','en-GB')">UK</button></td></tr>`).join('');
   }
   function downloadExcelSample() {
-    const header = ['Word','IPA','POS','Meaning_VI','Definition_EN','CEFR','Topic','Synonym','Antonym','Collocation_Idiom','Example'];
-    const ws = XLSX.utils.aoa_to_sheet([header, ...vocabList.map(v=>[v.word,v.ipa,v.pos,v.vi,v.en,v.cefr,v.topic,v.syn,v.ant,v.collo,v.example])]);
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Vocabulary');
-    XLSX.writeFile(wb, 'MochiIELTS_Vocab_Sample.xlsx');
+    const ws = XLSX.utils.aoa_to_sheet([['Word','IPA','POS','Meaning_VI','Definition_EN','CEFR','Topic','Synonym','Antonym','Collocation_Idiom','Example'],...vocabList.map(v=>[v.word,v.ipa,v.pos,v.vi,v.en,v.cefr,v.topic,v.syn,v.ant,v.collo,v.example])]);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Vocabulary'); XLSX.writeFile(wb,'MochiIELTS_Vocab_Sample.xlsx');
   }
   function importExcelOrCSV(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const targetFolder = document.getElementById('importFolderSelect').value || 'IELTS Vocabulary';
-    const targetSet = document.getElementById('importSetInput').value.trim();
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-      let added = 0;
-      for (let i = 1; i < rows.length; i++) {
-        const c = rows[i];
-        if (c && c[0]) {
-          vocabList.push({
-            id: Date.now()+i, word: String(c[0]).trim(), ipa: String(c[1]||'').trim(), pos: String(c[2]||'').trim(),
-            vi: String(c[3]||'').trim(), en: String(c[4]||'').trim(), cefr: String(c[5]||'B2').trim(),
-            folder: targetFolder, topic: targetSet || String(c[6]||'Chung').trim(),
-            syn: String(c[7]||'').trim(), ant: String(c[8]||'').trim(), collo: String(c[9]||'').trim(), example: String(c[10]||'').trim(),
-            level: 1, nextReview: 0
-          });
-          added++;
-        }
-      }
-      saveData(); renderVocabTable(); renderHome(); renderFolders();
-      alert(`Đã nhập ${added} từ vào thư mục "${targetFolder}"!`);
+    const file=e.target.files[0]; if(!file) return;
+    const tf=document.getElementById('importFolderSelect').value||'IELTS Vocabulary', ts=document.getElementById('importSetInput').value.trim(), reader=new FileReader();
+    reader.onload=ev=>{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'}), rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+      let added=0; for(let i=1;i<rows.length;i++){const c=rows[i]; if(c&&c[0]){vocabList.push({id:Date.now()+i,word:String(c[0]).trim(),ipa:String(c[1]||'').trim(),pos:String(c[2]||'').trim(),vi:String(c[3]||'').trim(),en:String(c[4]||'').trim(),cefr:String(c[5]||'B2').trim(),folder:tf,topic:ts||String(c[6]||'Chung').trim(),syn:String(c[7]||'').trim(),ant:String(c[8]||'').trim(),collo:String(c[9]||'').trim(),example:String(c[10]||'').trim(),level:1,nextReview:0});added++;}}
+      saveData(); renderVocabTable(); renderHome(); renderFolders(); alert(`Đã nhập ${added} từ vào "${tf}"!`);
     };
     reader.readAsArrayBuffer(file);
   }
-  function exportBackupJSON() {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({folders, vocabList}, null, 2)], { type: 'application/json' }));
-    a.download = 'MochiIELTS_Backup.json'; a.click();
-  }
-
-  // --- .ICS & SETTINGS ---
+  function exportBackupJSON() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({folders,vocabList},null,2)],{type:'application/json'})); a.download='MochiIELTS_Backup.json'; a.click(); }
   function exportICS() {
-    const times = [{hm:settings.rem1||'07:00',t:'Ôn từ sáng'},{hm:settings.rem2||'12:00',t:'Ôn từ trưa'},{hm:settings.rem3||'23:00',t:'Ôn từ tối'}];
-    const now = new Date(), dt = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-    const events = times.map((x,i)=>{ const [hh,mm]=x.hm.split(':'); return ['BEGIN:VEVENT',`UID:mochi-${i}-${Date.now()}@local`,`DTSTAMP:${dt}T000000Z`,`DTSTART:${dt}T${hh}${mm}00`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:MochiIELTS Pro — ${x.t}`,'END:VEVENT'].join('\r\n'); }).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\n'+events+'\r\nEND:VCALENDAR'], {type:'text/calendar'}));
-    a.download = 'MochiIELTS_Reminders.ics'; a.click();
+    const times=[{hm:settings.rem1||'07:00',t:'Ôn từ sáng'},{hm:settings.rem2||'12:00',t:'Ôn từ trưa'},{hm:settings.rem3||'23:00',t:'Ôn từ tối'}];
+    const now=new Date(), dt=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+    const evs=times.map((x,i)=>{const [h,m]=x.hm.split(':'); return ['BEGIN:VEVENT',`UID:mochi-${i}-${Date.now()}@local`,`DTSTAMP:${dt}T000000Z`,`DTSTART:${dt}T${h}${m}00`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:MochiIELTS Pro — ${x.t}`,'END:VEVENT'].join('\r\n');}).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\n'+evs+'\r\nEND:VCALENDAR'],{type:'text/calendar'})); a.download='MochiIELTS_Reminders.ics'; a.click();
   }
-  function loadSettingsUI() {
-    document.getElementById('cfgGeminiKey').value = settings.geminiKey || '';
-    document.getElementById('rem1').value = settings.rem1 || '07:00';
-    document.getElementById('rem2').value = settings.rem2 || '12:00';
-    document.getElementById('rem3').value = settings.rem3 || '23:00';
-  }
-  function saveSettings() {
-    settings = { geminiKey: document.getElementById('cfgGeminiKey').value.trim(), rem1: document.getElementById('rem1').value, rem2: document.getElementById('rem2').value, rem3: document.getElementById('rem3').value };
-    localStorage.setItem('mochi_settings', JSON.stringify(settings));
-    alert('Đã lưu cài đặt!');
-  }
-  function requestNotifPermission() {
-    playReminderChime();
-    if ('Notification' in window) Notification.requestPermission();
-    alert('Đã bật quyền thông báo & phát thử nhạc chuông nhắc ôn tập!');
-  }
-  function checkReminders() {
-    const now = new Date(), hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    if ([settings.rem1,settings.rem2,settings.rem3].includes(hm) && now.getSeconds() < 30) {
-      playReminderChime();
-      if ('Notification' in window && Notification.permission==='granted') {
-        new Notification('🧠 MochiIELTS Pro', { body: 'Đến giờ vàng ôn từ vựng rồi!' });
-      }
-    }
-  }
+  function loadSettingsUI() { document.getElementById('cfgGeminiKey').value=settings.geminiKey||''; document.getElementById('rem1').value=settings.rem1||'07:00'; document.getElementById('rem2').value=settings.rem2||'12:00'; document.getElementById('rem3').value=settings.rem3||'23:00'; }
+  function saveSettings() { settings={geminiKey:document.getElementById('cfgGeminiKey').value.trim(),rem1:document.getElementById('rem1').value,rem2:document.getElementById('rem2').value,rem3:document.getElementById('rem3').value}; localStorage.setItem('mochi_settings',JSON.stringify(settings)); alert('Đã lưu cài đặt!'); }
+  function requestNotifPermission() { playReminderChime(); if('Notification' in window) Notification.requestPermission(); alert('Đã bật quyền thông báo & phát thử nhạc chuông!'); }
+  function checkReminders() { const now=new Date(), hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`; if([settings.rem1,settings.rem2,settings.rem3].includes(hm)&&now.getSeconds()<30){ playReminderChime(); if('Notification' in window&&Notification.permission==='granted') new Notification('🧠 MochiIELTS Pro',{body:'Đến giờ vàng ôn từ vựng rồi!'}); } }
 </script>
 </body>
 </html>
