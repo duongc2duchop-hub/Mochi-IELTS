@@ -500,6 +500,22 @@
     if (sel) sel.innerHTML = folders.map(f => `<option value="${f}">${f}</option>`).join('');
   }
 
+  // --- GEMINI AI HELPER ---
+  async function callGeminiAI(promptText) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${settings.geminiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+    });
+    const d = await res.json();
+    if (!res.ok) {
+      throw new Error(d?.error?.message || `HTTP ${res.status}`);
+    }
+    const text = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('API không trả về nội dung.');
+    return text;
+  }
+
   // --- FIREBASE AUTH & SYNC ---
   function initAuthListener() {
     auth.onAuthStateChanged(user => {
@@ -934,17 +950,33 @@
     document.getElementById('wStats').innerHTML = `Số câu: <strong>${splitSentences(txt).length}</strong> | Số từ: <strong>${txt.trim()?txt.trim().split(/\s+/).length:0}</strong>`;
   }
   function loadWritingDemo() { document.getElementById('wInput').value = 'One major advantage of smart cities is sustainable development. By installing intelligent sensors, authorities can mitigate environmental damage. Consequently, residents enjoy cleaner air and reduced traffic congestion. Moreover, green spaces enhance well-being. Therefore, smart urban planning offers long-term benefits.'; updateWritingStats(); }
+
   async function gradeWriting() {
-    const txt = document.getElementById('wInput').value.trim(), res = document.getElementById('wResult');
-    if (settings.geminiKey) {
-      res.innerHTML = `<div class="feedback-box fb-warn">⏳ Đang gọi Gemini AI chấm bài...</div>`;
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${settings.geminiKey}`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ contents:[{ parts:[{ text:`Chấm IELTS Writing (TR, CC, LR, GRA) bằng tiếng Việt: "${txt}"` }]}]})
-      });
-      const d = await r.json();
-      res.innerHTML = `<div class="card" style="white-space:pre-wrap;">${d?.candidates?.[0]?.content?.parts?.[0]?.text || 'Lỗi'}</div>`;
-    } else res.innerHTML = `<div class="feedback-box fb-ok">Số câu: ${splitSentences(txt).length}. Dán Gemini API Key trong Cài đặt để AI chấm chi tiết.</div>`;
+    const txt = document.getElementById('wInput').value.trim();
+    const prompt = document.getElementById('wPrompt').value.trim();
+    const res = document.getElementById('wResult');
+    if (splitSentences(txt).length <= 2) {
+      res.innerHTML = `<div class="feedback-box fb-err">❌ Đoạn văn cần trên 2 câu!</div>`;
+      return;
+    }
+    if (!settings.geminiKey) {
+      res.innerHTML = `<div class="feedback-box fb-warn">⚠️ Bạn chưa dán Gemini API Key trong tab Cài đặt.</div>`;
+      return;
+    }
+    res.innerHTML = `<div class="feedback-box fb-warn">⏳ Đang gọi Gemini AI chấm chi tiết...</div>`;
+    try {
+      const out = await callGeminiAI(
+        `Chấm đoạn văn IELTS Writing sau (bám sát 4 tiêu chí TR, CC, LR, GRA theo Band Descriptors chính thức). Đề bài: "${prompt}". Bài làm: "${txt}".
+Hãy nhận xét chi tiết bằng tiếng Việt:
+1) Điểm band ước tính từng tiêu chí + Overall
+2) Điểm mạnh
+3) Lỗi cần sửa (ngữ pháp, dùng từ/collocation, liên kết)
+4) Viết lại 1 bản nâng band.`
+      );
+      res.innerHTML = `<div class="card" style="background:#f8fafc; white-space:pre-wrap; line-height:1.6;">${out}</div>`;
+    } catch (e) {
+      res.innerHTML = `<div class="feedback-box fb-err">❌ <strong>Lỗi API:</strong> ${e.message}</div>`;
+    }
   }
 
   let mediaRecorder, recognition, timerInt, recSec = 0, isRecording = false;
@@ -962,16 +994,26 @@
       isRecording=true; btn.textContent='⏹️ Dừng';
     } else { mediaRecorder?.stop(); recognition?.stop(); isRecording=false; btn.textContent='🎙️ Bắt đầu ghi âm & nhận diện'; }
   }
+
   async function gradeSpeaking() {
-    const txt = document.getElementById('sTranscript').value.trim(), res = document.getElementById('sResult');
-    if (settings.geminiKey) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${settings.geminiKey}`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ contents:[{ parts:[{ text:`Chấm IELTS Speaking (FC, LR, GRA, P) bằng tiếng Việt: "${txt}"` }]}]})
-      });
-      const d = await r.json();
-      res.innerHTML = `<div class="card" style="white-space:pre-wrap;">${d?.candidates?.[0]?.content?.parts?.[0]?.text || 'Lỗi'}</div>`;
-    } else res.innerHTML = `<div class="feedback-box fb-ok">Đã phân tích ${txt.split(/\s+/).length} từ. Dán Gemini API Key để chấm sâu.</div>`;
+    const txt = document.getElementById('sTranscript').value.trim();
+    const prompt = document.getElementById('sPrompt').value.trim();
+    const res = document.getElementById('sResult');
+    if (!txt) return alert('Chưa có transcript để phân tích!');
+    if (!settings.geminiKey) {
+      res.innerHTML = `<div class="feedback-box fb-warn">⚠️ Bạn chưa dán Gemini API Key trong tab Cài đặt.</div>`;
+      return;
+    }
+    res.innerHTML = `<div class="feedback-box fb-warn">⏳ Đang gọi Gemini AI chấm Speaking (FC, LR, GRA, P)...</div>`;
+    try {
+      const out = await callGeminiAI(
+        `Chấm transcript IELTS Speaking sau theo 4 tiêu chí FC, LR, GRA, P. Đề bài: "${prompt}". Transcript: "${txt}".
+Trình bày bằng tiếng Việt: Band ước tính từng tiêu chí + Overall, điểm mạnh, lỗi cần sửa, và viết lại 1 bản nâng Band tự nhiên.`
+      );
+      res.innerHTML = `<div class="card" style="background:#f8fafc; white-space:pre-wrap; line-height:1.6;">${out}</div>`;
+    } catch (e) {
+      res.innerHTML = `<div class="feedback-box fb-err">❌ <strong>Lỗi API:</strong> ${e.message}</div>`;
+    }
   }
 
   function loadSampleDemo() { document.getElementById('sampleInput').value = 'In the long run, sustainable infrastructure mitigates traffic congestion and plays a vital role in urban well-being.'; analyzeSample(); }
