@@ -631,7 +631,7 @@
       </div>
       <textarea id="wEssay" rows="7" style="width:100%;margin-top:8px;" placeholder="Dán bài Writing của bạn vào đây..."></textarea>
       <div class="row" style="margin-top:8px;">
-        <button class="primary" onclick="gradeWriting()">Chấm Writing (AI)</button>
+        <button class="primary" id="btnGradeWriting" onclick="gradeWriting()">Chấm Writing (AI)</button>
         <button onclick="saveCurrentSample('writing')">Lưu vào Kho bài sửa mẫu</button>
         <span class="muted" id="wDueInfo"></span>
       </div>
@@ -653,7 +653,7 @@
       </div>
       <textarea id="sTranscript" rows="5" style="width:100%;" placeholder="Transcript tự động (nếu trình duyệt hỗ trợ) hoặc dán transcript của bạn..."></textarea>
       <div class="row" style="margin-top:8px;">
-        <button class="primary" onclick="gradeSpeaking()">Chấm Speaking (AI)</button>
+        <button class="primary" id="btnGradeSpeaking" onclick="gradeSpeaking()">Chấm Speaking (AI)</button>
         <button onclick="saveCurrentSample('speaking')">Lưu vào Kho bài sửa mẫu</button>
         <span class="muted" id="sDueInfo"></span>
       </div>
@@ -749,6 +749,7 @@ const SRS_DAYS = [1, 3, 7, 10, 14];
 const REMINDER_SLOTS = ["07:00", "12:00", "23:00"];
 const STORAGE_KEY = "mochi_ielts_pro_v16_4";
 const MODEL_CHAIN = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const COOLDOWN_MS = 5000;
 
 const norm = (s) => (s || "").toString().trim();
 const keyEq = (a, b) => norm(a).toLowerCase() === norm(b).toLowerCase();
@@ -803,6 +804,7 @@ let drillChoicePick = null;
 let extractedBuffer = [];
 let activeErrorFilter = "ALL";
 let lastGradingData = { writing: null, speaking: null };
+let lastAiCallAt = 0;
 let mediaRecorder = null;
 let audioChunks = [];
 let speechRec = null;
@@ -1036,7 +1038,7 @@ async function autoFillIpaFromDict() {
   const word = norm(document.getElementById("f_word").value);
   if (!word) return toast("Nhập word trước.");
   try {
-    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+    const res = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word));
     const data = await res.json();
     const entry = Array.isArray(data) ? data[0] : null;
     const phonetics = entry?.phonetics || [];
@@ -1378,10 +1380,41 @@ function safeParseJsonObject(rawText) {
   }
 }
 
+function setGradeButtonsCooldown(remainingMs) {
+  const sec = Math.ceil(remainingMs / 1000);
+  const wBtn = document.getElementById("btnGradeWriting");
+  const sBtn = document.getElementById("btnGradeSpeaking");
+  if (remainingMs > 0) {
+    if (wBtn) { wBtn.disabled = true; wBtn.textContent = `Chờ ${sec}s...`; }
+    if (sBtn) { sBtn.disabled = true; sBtn.textContent = `Chờ ${sec}s...`; }
+  } else {
+    if (wBtn) { wBtn.disabled = false; wBtn.textContent = "Chấm Writing (AI)"; }
+    if (sBtn) { sBtn.disabled = false; sBtn.textContent = "Chấm Speaking (AI)"; }
+  }
+}
+
+function startCooldownTimer() {
+  clearInterval(startCooldownTimer._t);
+  startCooldownTimer._t = setInterval(() => {
+    const rem = COOLDOWN_MS - (Date.now() - lastAiCallAt);
+    setGradeButtonsCooldown(rem);
+    if (rem <= 0) clearInterval(startCooldownTimer._t);
+  }, 300);
+}
+
 async function callGeminiJson(prompt) {
   const key = norm(state.config.apiKey);
   if (!key) throw new Error("Chưa nhập Gemini API Key trong Đồng bộ / API.");
+
+  const rem = COOLDOWN_MS - (Date.now() - lastAiCallAt);
+  if (rem > 0) throw new Error(`Vui lòng đợi ${Math.ceil(rem / 1000)} giây trước khi chấm tiếp.`);
+
+  lastAiCallAt = Date.now();
+  setGradeButtonsCooldown(COOLDOWN_MS);
+  startCooldownTimer();
+
   const errors = [];
+  const baseHost = "[https://generativelanguage.googleapis.com](https://generativelanguage.googleapis.com)";
 
   for (const model of MODEL_CHAIN) {
     const maxAttempts = model === "gemini-3.5-flash" ? 2 : 1;
@@ -1389,8 +1422,8 @@ async function callGeminiJson(prompt) {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(url, {
+        const endpoint = baseHost + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1400,11 +1433,14 @@ async function callGeminiJson(prompt) {
         });
         const rawBody = await res.text();
         if (!res.ok) {
-          errors.push(`${model}#${attempt} HTTP ${res.status}: ${rawBody.slice(0, 120)}`);
+          const isHtml = /^\s*</.test(rawBody);
+          const snippet = isHtml ? "Phản hồi HTML từ proxy/gateway (bị chặn hoặc sai route)" : rawBody.slice(0, 120);
+          errors.push(`${model}#${attempt} HTTP ${res.status}: ${snippet}`);
           if (res.status === 429) {
             hitQuota = true;
             break;
           }
+          if (res.status === 405) break;
           if (res.status === 503 && attempt < maxAttempts) {
             await sleep(2000 * attempt);
             continue;
