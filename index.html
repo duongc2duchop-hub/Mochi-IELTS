@@ -122,11 +122,85 @@
     .choice-btn { width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; }
     .choice-btn.correct { border-color: var(--ok); background: #f0fdfa; color: var(--ok); }
     .choice-btn.wrong { border-color: var(--bad); background: #fef2f2; color: var(--bad); }
-    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; overflow: auto; font-size: 12px; }
-  </style>
-</head>
-<body>
-<header>
+   @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; overflow: auto; font-size: 12px; }
+
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top left, #eef2ff 0%, var(--bg) 45%, #f8fafc 100%);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+}
+
+button, .btn, [role="button"] {
+  border-radius: 11px !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+button:hover, .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+button:active, .btn:active {
+  transform: translateY(0);
+}
+
+button.active, .btn-primary, .tab.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45) !important;
+}
+
+header, nav, .topbar {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+
+.card, section, .workspace-bar, .panel {
+  background: var(--surface);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.badge, [class*="badge"], [class*="pill"] {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  padding: 4px 11px !important;
+}
   <div class="brand">MochiIELTS Pro <span class="badge">v16.4 UTF-8 + Workspace</span></div>
   <nav class="nav" id="mainNav">
     <button data-page="home" class="active">Trang chủ</button>
