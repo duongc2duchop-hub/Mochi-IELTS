@@ -22,7 +22,13 @@
       --radius: 16px;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
 
     /* Splash / Lockscreen colourful */
     #splashScreen {
@@ -152,7 +158,7 @@
   </div>
 
   <header>
-    <div class="brand">MochiIELTS Pro <span class="badge">v17 Full</span></div>
+    <div class="brand">MochiIELTS Pro <span class="badge">v17.1 Full</span></div>
     <nav class="nav" id="mainNav">
       <button data-page="home" class="active">Trang chủ</button>
       <button data-page="library">Thư viện (Folder/Set)</button>
@@ -327,7 +333,7 @@
       </div>
     </section>
 
-    <!-- 6. WRITING LAB (4-6 sentences + 4 criteria FIRST -> 6 error groups + sentence fixes + upgrade) -->
+    <!-- 6. WRITING LAB -->
     <section id="page-writing" class="page hidden">
       <div class="card">
         <h2 style="margin:0 0 8px;">Writing Lab (Đoạn 4–6 câu · 4 tiêu chí TRƯỚC → 6 nhóm lỗi)</h2>
@@ -347,7 +353,7 @@
       </div>
     </section>
 
-    <!-- 7. SPEAKING STUDIO (Mic + SpeechRecognition + IPA analysis + Timer + 4 criteria -> 6 error groups) -->
+    <!-- 7. SPEAKING STUDIO -->
     <section id="page-speaking" class="page hidden">
       <div class="card">
         <h2 style="margin:0 0 8px;">Speaking Studio (Ghi âm mic + Transcript + Phân tích IPA + Đồng hồ)</h2>
@@ -440,12 +446,14 @@
       </div>
       <div class="row" style="margin-top:12px;">
         <button class="primary" onclick="saveConfig()">Lưu</button>
+        <button onclick="discoverAndTestModels()">Tự dò &amp; test model</button>
         <button onclick="pushCloud()">Merge &amp; Đẩy Cloud</button>
         <button onclick="pullCloud()">Merge &amp; Kéo Cloud</button>
         <button onclick="exportCalibrationJson()">Xuất ai_calibration.json</button>
         <button onclick="closeSyncModal()">Đóng</button>
       </div>
-      <div id="selfTestOut" style="margin-top:12px;"></div>
+      <div id="modelDiscoveryOut" class="muted" style="margin-top:10px;"></div>
+      <div id="selfTestOut" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -456,8 +464,8 @@
     const ERROR_GROUPS = ["Từ vựng ngữ cảnh","Ngữ pháp","Liên kết","Chính tả","Logic","Lạc đề"];
     const SRS_DAYS = [1, 3, 7, 10, 14];
     const REMINDER_SLOTS = ["07:00", "12:00", "23:00"];
-    const STORAGE_KEY = "mochi_ielts_pro_v17_full";
-    const MODEL_CHAIN = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const STORAGE_KEY = "mochi_ielts_pro_v17_1_full";
+    const MODEL_CHAIN = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 
     const norm = (s) => (s || "").toString().trim();
     const keyEq = (a, b) => norm(a).toLowerCase() === norm(b).toLowerCase();
@@ -471,7 +479,8 @@
         activeFolder: "CAM 21", activeSet: "Reading Test 1",
         folders: ["CAM 21"], sets: { "CAM 21": ["Reading Test 1"] },
         words: [
-          { id: "w1", folder: "CAM 21", setName: "Reading Test 1", word: "ubiquitous", pos: "adj", ipa_uk: "/juːˈbɪk.wɪ.təs/", ipa_us: "/juːˈbɪk.wə.t̬əs/", cefr: "C1", vi: "phổ biến khắp nơi", en: "present, appearing, or found everywhere", syn: "omnipresent", ant: "rare", collocation: "ubiquitous technology", example: "Smartphones are ubiquitous in modern classrooms.", reps: 0, due: now, updatedAt: now }
+          { id: "w1", folder: "CAM 21", setName: "Reading Test 1", word: "ubiquitous", pos: "adj", ipa_uk: "/juːˈbɪk.wɪ.təs/", ipa_us: "/juːˈbɪk.wə.t̬əs/", cefr: "C1", vi: "phổ biến khắp nơi", en: "present, appearing, or found everywhere", syn: "omnipresent", ant: "rare", collocation: "ubiquitous technology", example: "Smartphones are ubiquitous in modern classrooms.", reps: 0, due: now, updatedAt: now },
+          { id: "w2", folder: "CAM 21", setName: "Reading Test 1", word: "every day", pos: "adv", ipa_uk: "/ˈev.ri deɪ/", ipa_us: "/ˈev.ri deɪ/", cefr: "A1", vi: "hằng ngày, thường ngày", en: "seen or used every day; each day", syn: "daily", ant: "rarely", collocation: "every day life", example: "Reviewing vocabulary is an every day habit for language learners.", reps: 0, due: now, updatedAt: now }
         ],
         rules: [
           "Đối chiếu IELTS Band Descriptors và 4 tiêu chí TRƯỚC khi liệt kê lỗi.",
@@ -714,7 +723,53 @@
       XLSX.writeFile(wb, "mochi_11col_template.xlsx");
     }
 
-    // Study & 5-level Drill (Cấp 2–3 ẩn đáp án, khóa spelling + Enter)
+    // Helpers for Drill v17.1
+    function formatInitialLengthHint(word) {
+      const clean = norm(word);
+      if (!clean) return "";
+      if (clean.length === 1) return `${clean} (1 chữ)`;
+      const first = clean[0].toUpperCase();
+      const rest = clean.slice(1).replace(/[A-Za-z]/g, "_");
+      return `${first}${rest} (${clean.replace(/\s+/g, "").length} chữ)`;
+    }
+
+    function auditSentenceContext(sentence, w) {
+      const clean = norm(sentence);
+      const spelling = [], grammar = [], context = [];
+      if (!clean) { grammar.push("Chưa nhập câu."); return { spelling, grammar, context }; }
+      if (!/^[A-Z]/.test(clean)) grammar.push("Chữ cái đầu câu nên viết hoa.");
+      if (!/[.!?]$/.test(clean)) grammar.push("Thiếu dấu kết thúc câu (. ! ?).");
+      if (/\balway\b/i.test(clean)) spelling.push("Sai chính tả 'alway' -> 'always'.");
+      if (/\b(he|she|it)\s+(?:always\s+|usually\s+|often\s+|sometimes\s+|never\s+)?make\b/i.test(clean)) {
+        grammar.push("Chủ ngữ số ít (he/she/it) cần 'makes' thay vì 'make'.");
+      }
+      const target = norm(w?.word).toLowerCase();
+      if (target) {
+        const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const stem = target.replace(/s$/i, "");
+        const hasMatch = new RegExp(`\\b${escaped}\\b`, "i").test(clean)
+          || new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[a-z]*\\b`, "i").test(clean);
+        if (!hasMatch) spelling.push(`Thiếu hoặc sai chính tả từ mục tiêu "${w.word}".`);
+      }
+      if (target === "every day" && /\bevery\s+day\s+(life|habit|routine|problem|work)\b/i.test(clean)) {
+        context.push("Trước danh từ nên dùng tính từ 'everyday' thay vì 'every day'.");
+      }
+      if (target === "everyday" && /\beveryday\s+i\b|\bdo\s+it\s+everyday\b/i.test(clean)) {
+        context.push("Vị trí trạng từ nên dùng 'every day' (2 từ) thay vì 'everyday'.");
+      }
+      const antList = String(w?.ant || "").split(/[,;]/).map(s => norm(s).toLowerCase()).filter(Boolean);
+      const hitAnt = antList.filter(a => new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(clean));
+      if (hitAnt.length) context.push(`Ngữ cảnh lệch nghĩa: xuất hiện trái nghĩa (${hitAnt.join(", ")}).`);
+      return { spelling, grammar, context };
+    }
+
+    function renderSentenceAuditHtml(sentence, w) {
+      const r = auditSentenceContext(sentence, w);
+      const row = (label, arr, cls) => `<div class="err-group" style="margin-top:6px;"><b>${label}:</b> ${arr.length ? `<span class="badge ${cls}">${escHtml(arr.join(" | "))}</span>` : `<span class="badge ok">Ổn</span>`}</div>`;
+      return row("Chính tả", r.spelling, "bad") + row("Ngữ pháp", r.grammar, "warn") + row("Ngữ cảnh từ", r.context, "bad");
+    }
+
+    // Study & 5-level Drill
     function setStudyMode(m) { studyMode = m; studyIdx = 0; drillIdx = 0; showBack = false; drillLocked = false; drillChoicePick = null; renderStudy(); }
     function selectDrillLevel(l) { drillLevel = l; drillLocked = false; drillChoicePick = null; renderDrillPage(); }
     function renderStudy() {
@@ -728,9 +783,10 @@
       if (studyMode === "flashcard") {
         const w = list[studyIdx % list.length];
         area.innerHTML = `<div class="flashcard ${showBack ? "flipped" : ""}" onclick="showBack=!showBack;renderStudy();"><div class="word-big">${escHtml(w.word)}</div>${showBack ? `<div><b>${escHtml(w.vi)}</b> · <span class="muted">${escHtml(w.ipa_uk || "")}</span><div class="muted" style="margin-top:6px;">${escHtml(w.example || "")}</div></div>` : `<div class="muted">Bấm để lật nghĩa</div>`}</div>
-        <div class="row" style="justify-content:center;margin-top:10px;"><button onclick="speakWord('${w.word}','en-GB')">🔊 UK</button><button onclick="speakWord('${w.word}','en-US')">🔊 US</button><button class="danger" onclick="applySrsRating('${w.id}','again');studyIdx=(studyIdx+1)%list.length;showBack=false;renderStudy();">Quên</button><button class="ok" onclick="applySrsRating('${w.id}','good');studyIdx=(studyIdx+1)%list.length;showBack=false;renderStudy();">Nhớ</button><button class="primary" onclick="applySrsRating('${w.id}','easy');studyIdx=(studyIdx+1)%list.length;showBack=false;renderStudy();">Dễ</button></div>`;
+        <div class="row" style="justify-content:center;margin-top:10px;"><button onclick="speakWord('${escHtml(w.word)}','en-GB')">🔊 UK</button><button onclick="speakWord('${escHtml(w.word)}','en-US')">🔊 US</button><button class="danger" onclick="applySrsRating('${w.id}','again');studyIdx=(studyIdx+1)%list.length;showBack=false;renderStudy();">Quên</button><button class="ok" onclick="applySrsRating('${w.id}','good');studyIdx=(studyIdx+1)%list.length;showBack=false;renderStudy();">Nhớ</button><button class="primary" onclick="applySrsRating('${w.id}','easy');studyIdx=(studyIdx+1)%list.length;showBack=false;renderStudy();">Dễ</button></div>`;
       } else renderDrillInto(area, list, "study");
     }
+
     function renderDrillInto(area, list, origin) {
       if (!list.length) { area.innerHTML = `<div class="muted">Set trống.</div>`; return; }
       const w = list[drillIdx % list.length];
@@ -739,18 +795,34 @@
         const opts = [w.vi, ...state.words.filter(x => x.id !== w.id).slice(0, 3).map(x => x.vi || x.word)].sort(() => Math.random() - 0.5);
         html = `<div class="muted">Chọn nghĩa đúng cho từ: <b>${escHtml(w.word)}</b></div>${opts.map(o => `<button class="choice-btn ${drillChoicePick===null?"":o===w.vi?"correct":o===drillChoicePick?"wrong":""}" onclick="checkMc('${escHtml(o)}','${escHtml(w.vi)}','${w.id}','${origin}')">${escHtml(o)}</button>`).join("")}`;
       } else if (drillLevel === 2) {
-        const opts = [w.en || w.vi, ...state.words.filter(x => x.id !== w.id).slice(0, 3).map(x => x.en || x.vi)].sort(() => Math.random() - 0.5);
-        html = `<div class="muted">Nối định nghĩa tiếng Anh (ẩn đáp án):</div>${opts.map(o => `<button class="choice-btn ${drillChoicePick===null?"":o===(w.en||w.vi)?"correct":o===drillChoicePick?"wrong":""}" onclick="checkMc('${escHtml(o)}','${escHtml(w.en||w.vi)}','${w.id}','${origin}')">${escHtml(o)}</button>`).join("")}`;
+        const defs = [w.en || w.vi, ...state.words.filter(x => x.id !== w.id).slice(0, 3).map(x => x.en || x.vi)].sort(() => Math.random() - 0.5);
+        html = `
+          <div class="card" style="background:#f8faff;margin-bottom:10px;">
+            <div class="row between">
+              <div><span class="muted">Từ cần nối định nghĩa:</span> <b style="font-size:22px;">${escHtml(w.word)}</b> <span class="badge">${escHtml(w.pos || "-")}</span></div>
+              <div class="row"><button onclick="speakWord('${escHtml(w.word)}','en-GB')">🔊 UK</button><button onclick="speakWord('${escHtml(w.word)}','en-US')">🔊 US</button></div>
+            </div>
+          </div>
+          ${defs.map(d => `<button class="choice-btn ${drillChoicePick===null?"":d===(w.en||w.vi)?"correct":d===drillChoicePick?"wrong":""}" onclick="checkMc('${escHtml(d)}','${escHtml(w.en||w.vi)}','${w.id}','${origin}')">${escHtml(d)}</button>`).join("")}`;
       } else if (drillLevel === 3) {
-        html = `<div class="row"><button class="primary" onclick="speakWord('${w.word}','en-GB')">🔊 Nghe UK</button><button onclick="speakWord('${w.word}','en-US')">🔊 Nghe US</button><button onclick="document.getElementById('drillHint').textContent='Gợi ý: ${w.word[0]}... (${w.word.length} chữ)'">Gợi ý</button></div>
-        <div class="row" style="margin-top:8px;"><input id="drillInput" placeholder="Gõ chính tả (Enter để kiểm tra)..." onkeydown="if(event.key==='Enter')checkTyped('${w.word}','${w.id}','${origin}')" /><button class="primary" onclick="checkTyped('${w.word}','${w.id}','${origin}')">Kiểm tra</button></div>`;
+        html = `<div class="row"><button class="primary" onclick="speakWord('${escHtml(w.word)}','en-GB')">🔊 Nghe UK</button><button onclick="speakWord('${escHtml(w.word)}','en-US')">🔊 Nghe US</button><button onclick="document.getElementById('drillHint').textContent='Gợi ý: ${escHtml(formatInitialLengthHint(w.word))}'">Gợi ý</button></div>
+        <div class="row" style="margin-top:8px;"><input id="drillInput" placeholder="Gõ chính tả (Enter để kiểm tra)..." onkeydown="if(event.key==='Enter')checkTyped('${escHtml(w.word)}','${w.id}','${origin}')" /><button class="primary" onclick="checkTyped('${escHtml(w.word)}','${w.id}','${origin}')">Kiểm tra</button></div>`;
       } else if (drillLevel === 4) {
         const masked = (w.example || w.word).replace(new RegExp("\\b" + w.word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b","i"), "_____");
-        html = `<div class="muted">Điền chỗ trống (khóa khi sai): <i>${escHtml(masked)}</i></div>
-        <div class="row" style="margin-top:8px;"><input id="drillInput" onkeydown="if(event.key==='Enter')checkTyped('${w.word}','${w.id}','${origin}')" /><button class="primary" onclick="checkTyped('${w.word}','${w.id}','${origin}')">Kiểm tra</button></div>`;
+        if (drillIdx % 2 === 0) {
+          html = `<div class="muted">Gap-fill tự luận · Gợi ý: <b>${escHtml(formatInitialLengthHint(w.word))}</b></div>
+          <div style="margin:6px 0 10px;"><i>${escHtml(masked)}</i></div>
+          <div class="row"><input id="drillInput" placeholder="Gõ đủ từ, Enter để kiểm tra..." onkeydown="if(event.key==='Enter')checkTyped('${escHtml(w.word)}','${w.id}','${origin}')" /><button class="primary" onclick="checkTyped('${escHtml(w.word)}','${w.id}','${origin}')">Kiểm tra</button></div>`;
+        } else {
+          const opts = [w.word, ...state.words.filter(x => x.id !== w.id).slice(0, 3).map(x => x.word)].sort(() => Math.random() - 0.5);
+          html = `<div class="muted">Gap-fill trắc nghiệm: <i>${escHtml(masked)}</i></div>
+          <div style="margin-top:8px;">${opts.map(o => `<button class="choice-btn ${drillChoicePick===null?"":o===w.word?"correct":o===drillChoicePick?"wrong":""}" onclick="checkMc('${escHtml(o)}','${escHtml(w.word)}','${w.id}','${origin}')">${escHtml(o)}</button>`).join("")}</div>`;
+        }
       } else {
         html = `<div class="muted">Đặt câu với <b>${escHtml(w.word)}</b> (${escHtml(w.vi)}) · Collocation: <b>${escHtml(w.collocation || "-")}</b></div>
-        <textarea id="drillSent" rows="3" style="width:100%;margin-top:8px;"></textarea><button class="primary" style="margin-top:8px;" onclick="checkSent('${w.word}','${w.id}','${origin}')">Nộp câu</button>`;
+        <textarea id="drillSent" rows="3" style="width:100%;margin-top:8px;" oninput="document.getElementById('drillLiveAudit').innerHTML=renderSentenceAuditHtml(this.value,state.words.find(x=>x.id==='${w.id}'))"></textarea>
+        <div id="drillLiveAudit">${renderSentenceAuditHtml("", w)}</div>
+        <button class="primary" style="margin-top:8px;" onclick="checkSent('${escHtml(w.word)}','${w.id}','${origin}')">Nộp câu</button>`;
       }
       area.innerHTML = `<div class="row between" style="margin-bottom:8px;"><span class="badge">Cấp ${drillLevel}/5 · Streak ${drillStreak}</span><span class="muted">${(drillIdx%list.length)+1}/${list.length}</span></div><div class="card">${html}<div id="drillHint" class="muted" style="margin-top:6px;"></div><div id="drillFb" style="margin-top:6px;font-weight:700;"></div><button id="btnDrillNext" style="margin-top:8px;" ${drillLocked?"disabled":""} onclick="advanceDrill('${origin}')">Từ tiếp theo →</button></div>`;
     }
@@ -771,8 +843,16 @@
       } else { drillStreak = 0; applySrsRating(id, "again"); drillLocked = true; document.getElementById("btnDrillNext").disabled = true; fb.style.color = "var(--bad)"; fb.textContent = "Chưa đúng — hãy gõ lại đúng để mở khóa."; }
     }
     function checkSent(word, id, origin) {
+      const w = state.words.find(x => x.id === id);
       const s = norm(document.getElementById("drillSent").value), fb = document.getElementById("drillFb");
-      if (!new RegExp("\\b"+word+"\\b","i").test(s) || s.split(/\s+/).length < 5) { fb.style.color = "var(--bad)"; fb.textContent = "Cần chứa từ mục tiêu và ≥ 5 từ."; return; }
+      const audit = auditSentenceContext(s, w);
+      document.getElementById("drillLiveAudit").innerHTML = renderSentenceAuditHtml(s, w);
+      if (!new RegExp("\\b"+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(s) || s.split(/\s+/).length < 5) {
+        fb.style.color = "var(--bad)"; fb.textContent = "Cần chứa từ mục tiêu và ≥ 5 từ."; return;
+      }
+      if (audit.spelling.length || audit.context.length) {
+        fb.style.color = "var(--bad)"; fb.textContent = "Còn lỗi chính tả hoặc ngữ cảnh — hãy sửa trước khi thăng hạng SRS."; return;
+      }
       applySrsRating(id, "easy"); fb.style.color = "var(--ok)"; fb.textContent = "Câu đạt! Đã cập nhật SRS.";
     }
 
@@ -828,6 +908,26 @@
       if (/\bi\b/.test(txt)) issues.push("Đại từ 'I' chưa viết hoa.");
       if (/\b(he|she|it)\s+make\b/i.test(txt)) issues.push("Chủ ngữ số ít cần 'makes' thay vì 'make'.");
       document.getElementById(skill === "writing" ? "wResult" : "sResult").innerHTML = `<div class="card"><b>Quick Audit:</b> ${words.length} từ · ${sents.length} câu · ${issues.length ? issues.join(" | ") : "Chưa thấy lỗi cú pháp cơ bản."}</div>`;
+    }
+    async function discoverGeminiModels(apiKey) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!res.ok) throw new Error(`ListModels HTTP ${res.status}`);
+      const data = await res.json();
+      return (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => m.name.replace(/^models\//, ""));
+    }
+    async function discoverAndTestModels() {
+      const key = norm(document.getElementById("cfgApiKey").value) || state.config.apiKey;
+      if (!key) return toast("Nhập API Key trước.");
+      const out = document.getElementById("modelDiscoveryOut");
+      out.textContent = "Đang dò model...";
+      try {
+        const models = await discoverGeminiModels(key);
+        out.innerHTML = `<span class="badge ok">Khả dụng: ${escHtml(models.slice(0, 6).join(", ") || "không rõ")}</span>`;
+      } catch (e) {
+        out.innerHTML = `<span class="badge bad">Lỗi dò model: ${escHtml(e.message)}</span>`;
+      }
     }
     async function callGeminiJson(prompt) {
       const key = state.config.apiKey; if (!key) throw new Error("Chưa nhập Gemini API Key.");
@@ -969,7 +1069,7 @@
     }
     function renderWritingChips() {
       const txt = (document.getElementById("wEssay")?.value || "").toLowerCase();
-      document.getElementById("wVocabChips").innerHTML = getDailyQueueWords().map(w => `<span class="chip ${new RegExp("\\b"+w.word.toLowerCase()+"\\b").test(txt)?"used":""}" onclick="const ta=document.getElementById('wEssay');ta.value=(ta.value+' '+${JSON.stringify(w.word)}).trim();renderWritingChips();">${escHtml(w.word)}</span>`).join("");
+      document.getElementById("wVocabChips").innerHTML = getDailyQueueWords().map(w => `<span class="chip ${new RegExp("\\b"+w.word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").toLowerCase()+"\\b").test(txt)?"used":""}" onclick="const ta=document.getElementById('wEssay');ta.value=(ta.value+' '+${JSON.stringify(w.word)}).trim();renderWritingChips();">${escHtml(w.word)}</span>`).join("");
       const words = (document.getElementById("wEssay")?.value || "").trim().split(/\s+/).filter(Boolean);
       const sents = (document.getElementById("wEssay")?.value || "").split(/[.!?]+/).map(s=>s.trim()).filter(Boolean);
       document.getElementById("wWordStat").textContent = `${words.length} từ · ${sents.length} câu`;
@@ -977,8 +1077,11 @@
     function renderAll() { renderWorkspaceBar(); renderHome(); renderLibrary(); renderTable(); renderStudy(); renderDrillPage(); renderRules(); renderWritingChips(); analyzeTranscriptIpa(); }
 
     function runSelfTests() {
-      const ok = rowsToWords(parseDelimitedRows('\uFEFFword,vi\n"ubiquitous","phổ biến"'))[0].word === "ubiquitous" && isCorruptText("gi??ng");
-      document.getElementById("selfTestOut").innerHTML = `<div class="badge ${ok?"ok":"bad"}">${ok?"Self-test OK":"Self-test FAIL"}</div>`;
+      const ok = rowsToWords(parseDelimitedRows('\uFEFFword,vi\n"ubiquitous","phổ biến"'))[0].word === "ubiquitous"
+        && isCorruptText("gi??ng")
+        && formatInitialLengthHint("ubiquitous").startsWith("U")
+        && auditSentenceContext("she always make the bed everyday", { word: "every day", ant: "" }).grammar.length > 0;
+      document.getElementById("selfTestOut").innerHTML = `<div class="badge ${ok?"ok":"bad"}">${ok?"Self-test OK (v17.1)":"Self-test FAIL"}</div>`;
     }
 
     document.getElementById("wEssay")?.addEventListener("input", renderWritingChips);
