@@ -124,6 +124,7 @@
     .err-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: .75rem; font-weight: 700; background: rgba(185,28,28,.12); color: var(--bad); margin-bottom: 5px; }
     .fix-col { color: var(--ok); font-weight: 700; }
     .ipa-chip { display: inline-block; margin: 4px; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: .85rem; }
+    .hint-mask { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .16em; font-weight: 700; }
 
     .backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.55); z-index: 60; display: flex; justify-content: flex-end; }
     .drawer { width: min(440px, 94vw); height: 100%; background: var(--surface); border-left: 1px solid var(--border); padding: 24px; overflow-y: auto; display: grid; gap: 16px; align-content: start; }
@@ -224,10 +225,10 @@
       <div class="panel-head">
         <div>
           <h2>Luyện tập 5 cấp (Tự động chuyển cấp + Khóa Spelling)</h2>
-          <div class="muted">Đúng 2 lần liên tiếp tự tăng cấp 1→5 · Cấp 2–3 ẩn từ mục tiêu · Nhấn <strong>Enter</strong> để kiểm tra và chuyển mức</div>
+          <div class="muted">Đúng 2 lần liên tiếp tự tăng cấp 1→5 · Ẩn từ mục tiêu ở mọi cấp · Nhấn <strong>Enter</strong> để kiểm tra và chuyển mức</div>
         </div>
         <div class="row">
-          <span class="tag" id="drill-status">Đang ở Cấp 1</span>
+          <span class="tag" id="drill-status">Tự động ở Cấp 1 · Streak 0/2</span>
           <button id="btn-next-drill" disabled>🔒 Nhập đúng mới mở từ khác</button>
         </div>
       </div>
@@ -376,8 +377,8 @@
         <button id="btn-export-xlsx">📊 Xuất 11 cột</button>
       </div>
       <label style="display:block;padding:12px;border:1px dashed var(--border);border-radius:10px;text-align:center;cursor:pointer;font-weight:600">
-        📥 Nhập Excel / CSV 11 cột
-        <input type="file" id="file-vocab" accept=".csv,.tsv,.txt,.json" hidden />
+        📥 Nhập Excel (.xlsx/.csv) 11 cột
+        <input type="file" id="file-vocab" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" hidden />
       </label>
     </aside>
   </div>
@@ -387,10 +388,10 @@
   <script>
     const MODEL = 'gemini-3.5-flash-lite';
     const KEYS = {
-      api: 'mochi_key_v6', fb: 'mochi_fb_v6', vocab: 'mochi_vocab_v6',
-      folders: 'mochi_folders_v6', vault: 'mochi_vault_v6',
-      autoLearn: 'mochi_autolearn_v6', autoAdv: 'mochi_autoadv_v6',
-      reviewed: 'mochi_reviewed_v6', night: 'mochi_night_v6', wide: 'mochi_wide_v6'
+      api: 'mochi_key_v8', fb: 'mochi_fb_v8', vocab: 'mochi_vocab_v8',
+      folders: 'mochi_folders_v8', vault: 'mochi_vault_v8',
+      autoLearn: 'mochi_autolearn_v8', autoAdv: 'mochi_autoadv_v8',
+      reviewed: 'mochi_reviewed_v8', night: 'mochi_night_v8', wide: 'mochi_wide_v8'
     };
     const seedVocab = [
       { word: 'mitigate', pos: 'v', ipa_uk: '/ˈmɪt.ɪ.ɡeɪt/', ipa_us: '/ˈmɪt.ə.ɡeɪt/', cefr: 'C1', vi: 'giảm nhẹ, làm dịu', en: 'reduce severity or harm', syn: 'alleviate, lessen', ant: 'aggravate', collocation: 'mitigate traffic congestion', example: 'Smart signals help mitigate congestion.', folder: 'Smart Cities', level: 1, streak: 0 },
@@ -402,7 +403,16 @@
     let activeFolder = folders[0] || 'Smart Cities';
     let vocab = JSON.parse(localStorage.getItem(KEYS.vocab) || 'null') || seedVocab;
     let vault = JSON.parse(localStorage.getItem(KEYS.vault) || '[]');
-    let cardIdx = 0, spellingUnlocked = false, hintShown = false, lastWriting = null, lastSpeaking = null, extractedSampleVocab = [], deferredInstall = null;
+    let cardIdx = 0, spellingUnlocked = false, hintCount = 0, l3BlankOk = false, l3McOk = false, lastWriting = null, lastSpeaking = null, extractedSampleVocab = [], deferredInstall = null;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
 
     if (localStorage.getItem(KEYS.night) === '1') document.body.classList.add('night');
     if (localStorage.getItem(KEYS.wide) === '1') document.body.classList.add('full-bleed');
@@ -532,20 +542,46 @@
     }
     document.getElementById('sync-now').onclick = () => { localStorage.setItem(KEYS.fb, fbRoot()); syncFirebase(); };
 
+    // Export 11 cols & Import XLSX/CSV
     document.getElementById('btn-export-xlsx').onclick = () => {
       const head = 'word,pos,ipa_uk,ipa_us,cefr,vi,en,syn,ant,collocation,example';
       const rows = vocab.map(x => [x.word,x.pos,x.ipa_uk,x.ipa_us,x.cefr,x.vi,x.en,x.syn,x.ant,x.collocation,x.example].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[head,...rows].join('\n')],{type:'text/csv;charset=utf-8;'}));
       a.download = 'mochi_11cols.csv'; a.click();
     };
+    async function ensureXLSX() {
+      if (window.XLSX) return true;
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+    function mapRowsToVocab(rows) {
+      return rows.slice(1).map(c => ({
+        word:String(c[0]||'').trim(), pos:String(c[1]||'n').trim(), ipa_uk:String(c[2]||'').trim(),
+        ipa_us:String(c[3]||'').trim(), cefr:String(c[4]||'B2').trim(), vi:String(c[5]||'').trim(),
+        en:String(c[6]||'').trim(), syn:String(c[7]||'').trim(), ant:String(c[8]||'').trim(),
+        collocation:String(c[9]||'').trim(), example:String(c[10]||'').trim(),
+        folder:activeFolder, level:1, streak:0
+      })).filter(x => x.word);
+    }
     document.getElementById('file-vocab').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      const lines = (await f.text()).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-      const sep = lines[0].includes('\t') ? '\t' : ',';
-      const items = lines.slice(1).map(l => {
-        const c = l.split(sep).map(s=>s.replace(/^"|"$/g,'').trim());
-        return { word:c[0]||'', pos:c[1]||'n', ipa_uk:c[2]||'', ipa_us:c[3]||'', cefr:c[4]||'B2', vi:c[5]||'', en:c[6]||'', syn:c[7]||'', ant:c[8]||'', collocation:c[9]||'', example:c[10]||'', folder:activeFolder, level:1, streak:0 };
-      }).filter(x=>x.word);
+      let items = [];
+      if (/\.xlsx?$/i.test(f.name)) {
+        const ok = await ensureXLSX();
+        if (!ok) return toast('Không tải được thư viện đọc .xlsx — hãy xuất CSV.');
+        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        items = mapRowsToVocab(XLSX.utils.sheet_to_json(ws, { header: 1 }));
+      } else {
+        const lines = (await f.text()).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+        const sep = lines[0].includes('\t') ? '\t' : ',';
+        items = mapRowsToVocab(lines.map(l => l.split(sep).map(s=>s.replace(/^"|"$/g,''))));
+      }
       if (items.length) { vocab=[...vocab,...items]; await pushFirebase(); renderAll(); toast(`Đã nhập ${items.length} từ.`); }
     };
 
@@ -581,7 +617,7 @@
       if (isCorrect && autoAdvToggle.checked && it.streak >= 2) {
         it.level = Math.min(5, prevLv + 1);
         it.streak = 0;
-        toast(`⬆️ Tự động chuyển "${word}" lên Cấp ${it.level}!`);
+        toast(`⬆️ Tự động chuyển lên Cấp ${it.level}!`);
       } else if (!isCorrect) {
         it.level = 1;
       }
@@ -622,7 +658,7 @@
     document.getElementById('mark-ok').onclick = () => recordAnswer(document.getElementById('fc-word').textContent, true);
     document.getElementById('mark-hard').onclick = () => recordAnswer(document.getElementById('fc-word').textContent, false);
 
-    // 5-Level Drill — hide target word on L2/L3 so user cannot cheat
+    // 5-Level Drill
     const nextDrillBtn = document.getElementById('btn-next-drill');
     nextDrillBtn.onclick = () => { if (!spellingUnlocked) return; cardIdx++; renderDrill(); };
 
@@ -637,28 +673,33 @@
       return json ? JSON.parse(raw) : raw;
     }
 
-    function maskWordInSentence(sentence, word) {
-      return (sentence || '').replace(new RegExp(`\\b${word}\\b`, 'gi'), '_____');
+    function maskWord(text, word) {
+      return (text || '').replace(new RegExp(`\\b${word}\\b`, 'gi'), '_____');
+    }
+
+    function buildLetterMask(word, revealed) {
+      return word.split('').map((ch, i) => (ch === ' ' ? ' ' : (i < revealed ? ch : '_'))).join('');
     }
 
     async function renderDrill() {
       const t = vocab[cardIdx % vocab.length] || seedVocab[0];
       const lv = Number(t.level || 1);
       spellingUnlocked = false;
-      hintShown = false;
+      hintCount = 0;
+      l3BlankOk = false;
+      l3McOk = false;
       nextDrillBtn.disabled = true;
       nextDrillBtn.textContent = '🔒 Nhập đúng mới mở từ khác';
 
-      const hideTarget = lv === 2 || lv === 3;
-      document.getElementById('drill-status').textContent = hideTarget
-        ? `Tự động ở Cấp ${lv} · Streak ${t.streak||0}/2`
-        : `Tự động ở Cấp ${lv} · Từ: ${t.word} (Streak ${t.streak||0}/2)`;
-
+      document.getElementById('drill-status').textContent = `Tự động ở Cấp ${lv} · Streak ${t.streak||0}/2`;
       const area = document.getElementById('drill-area');
 
       if (lv === 1) {
-        const opts = [t,...vocab.filter(x=>x.word!==t.word).slice(0,3)].sort(()=>Math.random()-.5);
-        area.innerHTML = `<p class="muted">Cấp 1 — EN definition: <strong style="color:var(--ink)">${t.en}</strong></p><div class="row">${opts.map(o=>`<button onclick="ansMC('${o.word}','${t.word}')">${o.word}</button>`).join('')}</div>`;
+        const distractors = shuffle(vocab.filter(x => x.word !== t.word)).slice(0, 3);
+        const opts = shuffle([t, ...distractors]);
+        area.innerHTML = `
+          <p class="muted">Cấp 1 — EN definition: <strong style="color:var(--ink)">${t.en}</strong></p>
+          <div class="row">${opts.map(o => `<button onclick="ansMC('${o.word}','${t.word}')">${o.word}</button>`).join('')}</div>`;
       } else if (lv === 2) {
         area.innerHTML = `
           <p class="muted">Cấp 2 — Dictation 100% (nghe và tự nhớ, gõ đúng + <strong>Enter</strong> để chuyển mức)</p>
@@ -674,43 +715,64 @@
           <div id="d-fb" style="margin-top:10px"></div>`;
         bindSpellEnter(t.word, 'd-in', 'd-fb');
       } else if (lv === 3) {
-        const masked = maskWordInSentence(t.example, t.word);
+        const masked = maskWord(t.example, t.word);
+        const opts = shuffle([t, ...shuffle(vocab.filter(x => x.word !== t.word)).slice(0, 3)]);
         area.innerHTML = `
           <div class="meta-tile" style="margin-bottom:12px">
             <small>Dạng 1 — Tự luận (Enter để chuyển mức)</small>
             <div style="margin-bottom:8px">${masked}</div>
             <div class="row">
               <input id="fg1" placeholder="Gõ từ còn thiếu..." autocomplete="off" />
-              <button class="primary" onclick="ansSpell('${t.word}','fg1','fg1-fb')">Check</button>
+              <button class="primary" onclick="ansL3Blank('${t.word}')">Check</button>
             </div>
             <div id="fg1-fb" style="margin-top:8px"></div>
           </div>
           <div class="meta-tile" style="margin-bottom:12px">
-            <small>Dạng 2 — Trắc nghiệm</small>
-            <select id="fg2">${vocab.map(x=>`<option>${x.word}</option>`).join('')}</select>
-            <button onclick="ansMC(document.getElementById('fg2').value,'${t.word}')">Check</button>
+            <small>Dạng 2 — Trắc nghiệm (đã trộn đáp án)</small>
+            <div class="row">${opts.map(o => `<button onclick="ansL3MC('${o.word}','${t.word}')">${o.word}</button>`).join('')}</div>
+            <div id="fg2-fb" style="margin-top:8px"></div>
           </div>
           <div class="meta-tile">
             <small>Dạng 3 — Đoạn văn AI 3–4 câu</small>
             <button id="ai-p">Tạo đoạn văn</button>
             <div id="ai-p-out" class="muted" style="margin-top:8px"></div>
           </div>`;
-        bindSpellEnter(t.word, 'fg1', 'fg1-fb');
+        bindL3Enter(t.word);
         document.getElementById('ai-p').onclick = async () => {
           const out = await callGemini('Viết đoạn văn IELTS 3–4 câu bỏ trống từ khóa.', vocab.slice(0,4).map(x=>x.word).join(', '), false);
           document.getElementById('ai-p-out').textContent = out;
         };
       } else if (lv === 4) {
-        area.innerHTML = `<p>Cấp 4 — Đặt câu với <strong>${t.word}</strong> (${t.collocation})</p><textarea id="s4" rows="4" style="width:100%"></textarea><button class="primary" style="margin-top:8px" id="s4-go">Chấm &amp; ghi nhận</button><div id="s4-out" style="margin-top:8px"></div>`;
+        const maskedColloc = maskWord(t.collocation, t.word);
+        area.innerHTML = `
+          <p>Cấp 4 — Đặt câu với collocation: <strong>${maskedColloc || '—'}</strong> · Nghĩa: <span class="muted">${t.vi || ''}</span></p>
+          <textarea id="s4" rows="4" style="width:100%" placeholder="Tự viết câu hoàn chỉnh..."></textarea>
+          <button class="primary" style="margin-top:8px" id="s4-go">Chấm &amp; ghi nhận</button>
+          <div id="s4-out" style="margin-top:8px"></div>`;
         document.getElementById('s4-go').onclick = async () => {
-          const fb = await callGemini('Nhận xét ngắn gọn 1 câu xem câu có tự nhiên & đúng collocation không.', `Từ: ${t.word}\nCâu: ${document.getElementById('s4').value}`, false);
-          document.getElementById('s4-out').textContent = fb;
-          await recordAnswer(t.word, true); renderDrill();
+          const fb = await callGemini('Nhận xét ngắn gọn 1 câu xem câu có tự nhiên & đúng collocation không.', `Từ mục tiêu: ${t.word}\nCâu: ${document.getElementById('s4').value}`, false);
+          document.getElementById('s4-out').innerHTML = `${fb} <div class="muted" style="margin-top:4px">Từ mục tiêu: <strong>${t.word}</strong></div>`;
+          await recordAnswer(t.word, true);
         };
       } else {
-        const pool = vocab.slice(0,5).map(x=>x.word).join(', ');
-        area.innerHTML = `<p>Cấp 5 — Trường từ: <span class="tag">${pool}</span></p><button class="primary" id="lv5-go">Chuyển sang Writing Lab</button>`;
-        document.getElementById('lv5-go').onclick = () => { document.getElementById('w-prompt').value = `Write a short essay using: ${pool}.`; document.querySelector('.nav-btn[data-panel="writing"]').click(); };
+        const pool = vocab.slice(0,5);
+        area.innerHTML = `
+          <p>Cấp 5 — Viết đoạn ngắn vận dụng <strong>${pool.length} từ</strong> trong chủ đề <span class="tag">${activeFolder}</span> (không hiện danh sách từ trước)</p>
+          <textarea id="lv5-txt" rows="4" style="width:100%" placeholder="Viết đoạn văn..."></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" id="lv5-go">Chuyển sang Writing Lab</button>
+            <button id="lv5-reveal">Hiện danh sách từ sau khi làm</button>
+          </div>
+          <div id="lv5-words" class="muted" style="margin-top:8px"></div>`;
+        document.getElementById('lv5-reveal').onclick = () => {
+          document.getElementById('lv5-words').textContent = 'Danh sách từ: ' + pool.map(x=>x.word).join(', ');
+        };
+        document.getElementById('lv5-go').onclick = () => {
+          const draft = document.getElementById('lv5-txt').value.trim();
+          if (draft) document.getElementById('w-essay').value = draft;
+          document.getElementById('w-prompt').value = `Write a short essay about ${activeFolder}.`;
+          document.querySelector('.nav-btn[data-panel="writing"]').click();
+        };
       }
     }
 
@@ -727,6 +789,19 @@
       });
     }
 
+    function bindL3Enter(ans) {
+      const inp = document.getElementById('fg1');
+      if (!inp) return;
+      inp.focus();
+      inp.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (spellingUnlocked) { cardIdx++; renderDrill(); return; }
+        await ansL3Blank(ans);
+        if (spellingUnlocked) { cardIdx++; renderDrill(); }
+      });
+    }
+
     window.ansMC = async (pick, ans) => {
       const ok = pick === ans;
       toast(ok ? '✅ Chuẩn!' : '❌ Chưa đúng, thử lại.');
@@ -734,25 +809,60 @@
     };
 
     window.revealSpellHint = (ans, fbId) => {
-      hintShown = true;
+      hintCount = Math.min(ans.length, hintCount + 1);
       const fb = document.getElementById(fbId);
-      if (fb) fb.innerHTML = `<span class="muted">Gợi ý: <strong>${ans}</strong> (nhấn Enter sau khi gõ đúng để chuyển mức).</span>`;
+      if (!fb) return;
+      const mask = buildLetterMask(ans, hintCount);
+      fb.innerHTML = `<span class="muted">Gợi ý (${hintCount}/${ans.length} chữ): <span class="hint-mask">${mask}</span></span> <button type="button" onclick="revealSpellHint('${ans}','${fbId}')">+1 chữ</button>`;
     };
 
     window.ansSpell = async (ans, inputId, fbId) => {
       const val = document.getElementById(inputId).value.trim();
       const fb = document.getElementById(fbId);
-      if (val.toLowerCase() === ans.toLowerCase() && val === ans) {
+      if (val === ans) {
         spellingUnlocked = true; nextDrillBtn.disabled = false; nextDrillBtn.textContent = '✓ Nhấn Enter — Mức tiếp theo';
         fb.innerHTML = '<span class="msg-ok">✅ Chính xác 100%! Nhấn Enter để chuyển mức tiếp theo.</span>';
         await recordAnswer(ans, true, false);
         return true;
       }
       spellingUnlocked = false; nextDrillBtn.disabled = true; nextDrillBtn.textContent = '🔒 Nhập đúng mới mở từ khác';
-      fb.innerHTML = `<span class="msg-bad">❌ Chưa khớp chính tả. Vẫn bị khóa!</span> <button type="button" onclick="revealSpellHint('${ans}','${fbId}')">Gợi ý</button>`;
+      const mask = buildLetterMask(ans, hintCount);
+      fb.innerHTML = `<span class="msg-bad">❌ Chưa khớp chính tả. Vẫn bị khóa!</span> <span class="hint-mask">${mask}</span> <button type="button" onclick="revealSpellHint('${ans}','${fbId}')">Gợi ý chữ</button>`;
       await recordAnswer(ans, false, false);
       return false;
     };
+
+    window.ansL3Blank = async (ans) => {
+      const ok = await ansSpell(ans, 'fg1', 'fg1-fb');
+      if (ok) l3BlankOk = true;
+      syncL3Lock(ans);
+    };
+
+    window.ansL3MC = async (pick, ans) => {
+      const fb = document.getElementById('fg2-fb');
+      if (pick === ans) {
+        l3McOk = true;
+        fb.innerHTML = '<span class="msg-ok">✅ Trắc nghiệm đúng!</span>';
+      } else {
+        l3McOk = false;
+        fb.innerHTML = '<span class="msg-bad">❌ Chưa đúng, chọn lại.</span>';
+        await recordAnswer(ans, false, false);
+      }
+      syncL3Lock(ans);
+    };
+
+    async function syncL3Lock(ans) {
+      if (l3BlankOk && l3McOk) {
+        spellingUnlocked = true;
+        nextDrillBtn.disabled = false;
+        nextDrillBtn.textContent = '✓ Nhấn Enter — Mức tiếp theo';
+        await recordAnswer(ans, true, false);
+      } else {
+        spellingUnlocked = false;
+        nextDrillBtn.disabled = true;
+        nextDrillBtn.textContent = '🔒 Hoàn thành Tự luận + Trắc nghiệm';
+      }
+    }
 
     const STRICT = '(1) Soi mâu thuẫn logic & hạ điểm TR/CC; (2) Cột fix PHẢI là cụm thay thế liền mạch, không viết nhận xét; (3) Liệt kê lỗi theo thứ tự.';
     function calBlock(skill) {
