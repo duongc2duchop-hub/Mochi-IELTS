@@ -30,7 +30,7 @@
       min-height: 100vh;
     }
 
-    /* TOP BAR (v17.3 Full style) */
+    /* TOP BAR */
     .topbar {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -172,7 +172,7 @@
     .audio-btn.us { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
     .audio-btn.playing { opacity: 0.7; transform: scale(0.97); }
 
-    /* ============ EXACT v17.3 WRITING LAB & SPEAKING STUDIO UI ============ */
+    /* WRITING LAB & SPEAKING STUDIO UI */
     .outline-card {
       background: #f5f7ff;
       border: 1px solid #c7d2fe;
@@ -221,7 +221,6 @@
     }
     .prompt-analysis-box .title { font-weight: 800; color: #1e1b4b; margin-bottom: 4px; }
 
-    /* 4 Criteria Horizontal Grid */
     .criteria-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -240,7 +239,6 @@
     .criteria-card .c-head { font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 4px; }
     .criteria-card .c-desc { font-size: 0.8rem; color: #475569; line-height: 1.45; }
 
-    /* 2 Side-by-Side Audit Cards (off_topic Red / logic_audit Yellow) */
     .audit-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -266,7 +264,6 @@
     }
     .audit-title { font-weight: 800; margin-bottom: 4px; font-size: 0.86rem; }
 
-    /* 6 Error Groups Filter Bar & Cards */
     .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
     .filter-pill {
       padding: 5px 12px;
@@ -294,7 +291,6 @@
     .err-card ul { margin-left: 18px; font-size: 0.84rem; color: #334155; }
     .err-card li { margin-bottom: 4px; }
 
-    /* Upgraded Essay Mint Box */
     .mint-upgrade-box {
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
@@ -306,7 +302,6 @@
       line-height: 1.6;
     }
 
-    /* Other tabs helpers */
     .progress-bar { width: 100%; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #10b981); width: 0%; transition: width 0.3s ease; }
     .checklist-item {
@@ -525,7 +520,7 @@
     <div class="card" id="studyStage"></div>
   </section>
 
-  <!-- TAB 4: WRITING LAB (100% MATCH TO v17.3 SCREENSHOTS) -->
+  <!-- TAB 4: WRITING LAB -->
   <section id="tab-writing" class="tab-pane">
     <div class="card">
       <h2>Writing Lab (Dàn bài → Viết 4–6 câu → 4 tiêu chí TRƯỚC → Bám đề/Logic → 6 nhóm lỗi → Nâng cấp theo Band)</h2>
@@ -549,9 +544,7 @@
         <button class="btn btn-outline btn-sm" onclick="pickRandomWritingWords()">🎲 Đổi từ mục tiêu</button>
       </div>
 
-      <!-- OUTLINE CONTAINER (MATCHES SCREENSHOT 2) -->
       <div id="wOutlineContainer" style="display:none;"></div>
-
       <div id="wSelectedWords" class="flex" style="margin-bottom:10px;"></div>
 
       <textarea id="wEssayInput" rows="7" placeholder="Viết đoạn văn 4-6 câu của bạn tại đây..." oninput="updateWritingCount()"></textarea>
@@ -564,12 +557,11 @@
       </div>
 
       <div id="wStatusMsg" style="margin-top:8px;"></div>
-      <!-- STRUCTURED RESULT CONTAINER (MATCHES SCREENSHOT 1 & 3) -->
       <div id="wResultContainer"></div>
     </div>
   </section>
 
-  <!-- TAB 5: SPEAKING STUDIO (100% MATCHED STRUCTURED JSON LAYOUT + PART 1, 2, 3 + PRONUNCIATION) -->
+  <!-- TAB 5: SPEAKING STUDIO -->
   <section id="tab-speaking" class="tab-pane">
     <div class="card">
       <h2>Speaking Studio (Part 1, 2, 3 · Ghi âm & Phát âm → 4 tiêu chí TRƯỚC → Bám đề/Logic → 6 nhóm lỗi → Nâng cấp theo Band)</h2>
@@ -601,7 +593,6 @@
       </div>
 
       <div id="spOutlineContainer" style="display:none;"></div>
-
       <div id="spSelectedWords" class="flex" style="margin-bottom:10px;"></div>
 
       <div class="flex" style="margin-bottom:8px;">
@@ -647,12 +638,12 @@
       <p class="muted">Mọi dữ liệu (Folder, SET, tiến độ 6 cấp độ, Streak, Kho mẫu) đều lưu tự động trên trình duyệt. Nhập API Key để bật toàn bộ tính năng chấm JSON structured output cho Writing Lab & Speaking Studio.</p>
       <label>Gemini API Key:</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
-      <label>Model Gemini (mới nhất 2025–2026):</label>
+      <label>Model Gemini (tự động dò model mới nhất nếu lỗi 404):</label>
       <select id="modelSelect">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng · Nhanh & Chính xác)</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro (Chấm sâu · Lý luận mạnh)</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Siêu nhanh · Tiết kiệm quota)</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất · Khuyên dùng)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
       </select>
       <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu cấu hình</button>
       <span id="saveMsg" class="muted" style="margin-left:10px;"></span>
@@ -710,13 +701,36 @@ let state = JSON.parse(localStorage.getItem('mochiIELTS_v18') || 'null') || {
   folders: DEFAULT_FOLDERS,
   activeFolderId: 'fld_ielts',
   apiKey: '',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.8-flash',
   daily: { date: getTodayStr(), wordIds: [], progress: {} },
   skillDoneDates: {},
   history: {},
   streak: 0,
   samples: []
 };
+
+// Tự động đồng bộ ipa_uk & ipa_us cho các từ mặc định nếu localStorage cũ bị thiếu
+function syncDefaultIpa() {
+  const defMap = {};
+  DEFAULT_FOLDERS.forEach(f => f.sets.forEach(s => s.words.forEach(w => {
+    defMap[w.word.toLowerCase()] = { ipa_uk: w.ipa_uk, ipa_us: w.ipa_us, cefr: w.cefr };
+  })));
+  let changed = false;
+  (state.folders || []).forEach(f => (f.sets || []).forEach(s => (s.words || []).forEach(w => {
+    const def = defMap[(w.word || '').toLowerCase()];
+    if (def) {
+      if (!w.ipa_uk && def.ipa_uk) { w.ipa_uk = def.ipa_uk; changed = true; }
+      if (!w.ipa_us && def.ipa_us) { w.ipa_us = def.ipa_us; changed = true; }
+      if (!w.cefr && def.cefr) { w.cefr = def.cefr; changed = true; }
+    }
+  })));
+  // Tự động nâng cấp model cũ bị Google khai tử
+  if (!state.model || state.model === 'gemini-2.0-flash') {
+    state.model = 'gemini-3.8-flash';
+    changed = true;
+  }
+  if (changed) saveState();
+}
 
 let currentStudyList = [], currentStudyIndex = 0, currentStudyLevel = 1;
 let writingTargetWords = ['ubiquitous', 'every day'];
@@ -772,14 +786,11 @@ function switchTab(name, btn) {
   if (name === 'samples') { renderSamplesList(); }
   if (name === 'settings') {
     document.getElementById('apiKeyInput').value = state.apiKey || '';
-    document.getElementById('modelSelect').value = state.model || 'gemini-2.5-flash';
+    document.getElementById('modelSelect').value = state.model || 'gemini-3.8-flash';
   }
 }
 
 // ===================== REAL AUDIO (UK & US) =====================
-// Ưu tiên 1: Audio người thật từ Free Dictionary API (dictionaryapi.dev)
-// Ưu tiên 2 (nếu từ ghép / cụm từ chưa có trên dictionaryapi.dev): Google Translate TTS
-// Ưu tiên 3 (offline fallback): Web Speech API (chọn giọng Google UK/US nếu có)
 function stopActiveAudio() {
   if (activeAudioEl) { try { activeAudioEl.pause(); } catch(e){} activeAudioEl = null; }
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -840,91 +851,84 @@ async function playRealAudio(text, accent = 'uk') {
         await audio.play();
         return;
       }
-    } catch (e) {
-      // Fall through to Google Translate TTS
-    }
+    } catch (e) {}
   }
   playFallbackTTS(cleanText, accent);
 }
 function speakText(text) { playRealAudio(text, 'uk'); }
 
-// ===================== GEMINI JSON HELPER =====================
-async function callGeminiJSON(promptText) {
-  if (!state.apiKey) throw new Error('Chưa nhập Gemini API Key ở nút "Đồng bộ / API" góc phải trên.');
-  let model = (state.model || 'gemini-2.5-flash').trim();
-  const makeReq = async (m) => {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+// ===================== GEMINI JSON HELPER (AUTO-DISCOVER VĨNH VIỄN) =====================
+let cachedWorkingModels = null;
+
+async function getWorkingModels(apiKey) {
+  if (cachedWorkingModels && cachedWorkingModels.length) return cachedWorkingModels;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    if (res.ok) {
+      const data = await res.json();
+      const models = (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''))
+        .filter(name => !/embedding|imagen|tts|veo/i.test(name));
+      // Ưu tiên dòng flash mới nhất lên đầu
+      models.sort((a, b) => {
+        const aFlash = /flash/i.test(a) ? 1 : 0;
+        const bFlash = /flash/i.test(b) ? 1 : 0;
+        if (aFlash !== bFlash) return bFlash - aFlash;
+        return b.localeCompare(a, undefined, { numeric: true });
+      });
+      if (models.length) {
+        cachedWorkingModels = models;
+        return models;
+      }
+    }
+  } catch (e) {}
+  return ['gemini-3.8-flash', 'gemini-2.5-flash'];
+}
+
+async function callGeminiCore(promptText, wantJSON = false) {
+  const apiKey = (state.apiKey || '').trim();
+  if (!apiKey) throw new Error('Chưa nhập Gemini API Key ở nút "Đồng bộ / API" góc phải trên.');
+
+  const available = await getWorkingModels(apiKey);
+  const preferred = (state.model || '').trim();
+  const tryList = [...new Set(['gemini-3.8-flash', preferred, ...available].filter(m => m && m !== 'gemini-2.0-flash'))];
+
+  const makeReq = (m) => {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const body = { contents: [{ parts: [{ text: promptText }] }] };
+    if (wantJSON) body.generationConfig = { responseMimeType: 'application/json' };
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { responseMimeType: 'application/json' }
-      })
+      body: JSON.stringify(body)
     });
   };
 
-  let res = await makeReq(model);
-  // Nếu bị 404 (sai tên model / model cũ), tự động thử gemini-2.5-flash hoặc gemini-2.0-flash
-  if (res.status === 404) {
-    for (const alt of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
-      if (alt !== model) {
-        const tryRes = await makeReq(alt);
-        if (tryRes.ok) {
-          model = alt;
-          state.model = alt;
-          saveState();
-          res = tryRes;
-          break;
-        }
+  let lastErr = '';
+  for (const m of tryList) {
+    const res = await makeReq(m);
+    if (res.ok) {
+      if (state.model !== m) {
+        state.model = m;
+        saveState();
       }
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || (wantJSON ? '{}' : '');
+      if (!wantJSON) return text;
+      const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      return JSON.parse(cleaned);
     }
+    lastErr = `HTTP ${res.status} (model: ${m}): ${await res.text()}`;
+    if (res.status !== 404) break;
   }
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`HTTP ${res.status} (model: ${model}): ${errText}`);
-  }
-  const data = await res.json();
-  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-  const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-  return JSON.parse(cleaned);
+  throw new Error(lastErr || 'Không tìm được model Gemini khả dụng.');
 }
 
-async function callGeminiText(promptText) {
-  if (!state.apiKey) throw new Error('Chưa nhập Gemini API Key ở nút "Đồng bộ / API".');
-  let model = (state.model || 'gemini-2.5-flash').trim();
-  const makeReq = async (m) => {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-    });
-  };
+async function callGeminiJSON(promptText) { return callGeminiCore(promptText, true); }
+async function callGeminiText(promptText) { return callGeminiCore(promptText, false); }
 
-  let res = await makeReq(model);
-  if (res.status === 404) {
-    for (const alt of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
-      if (alt !== model) {
-        const tryRes = await makeReq(alt);
-        if (tryRes.ok) {
-          model = alt;
-          state.model = alt;
-          saveState();
-          res = tryRes;
-          break;
-        }
-      }
-    }
-  }
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`HTTP ${res.status} (model: ${model}): ${errText}`);
-  }
-  const data = await res.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-}
-// ===================== RENDERERS (EXACT MATCH TO v17.3 SCREENSHOTS) =====================
+// ===================== RENDERERS =====================
 function renderOutlineUI(containerId, band, data) {
   const el = document.getElementById(containerId);
   el.style.display = 'block';
@@ -1139,7 +1143,7 @@ function saveWritingSample() {
   saveState(); alert('Đã lưu vào Kho mẫu!');
 }
 
-// ===================== SPEAKING STUDIO FUNCTIONS (PART 1, 2, 3 + JSON UI) =====================
+// ===================== SPEAKING STUDIO FUNCTIONS =====================
 const SPEAKING_PROMPTS = {
   1: ['Do you use technology every day in your daily routine and learning? How does it help you?', 'What kind of apps help you study English most effectively?'],
   2: ['Describe a piece of technology you use every day. You should say: what it is, how often you use it, how it helps your learning, and explain why it is important to you.'],
@@ -1264,7 +1268,7 @@ function saveSpeakingSample() {
   saveState(); alert('Đã lưu vào Kho mẫu!');
 }
 
-// ===================== DASHBOARD, FOLDERS, EXCEL IMPORT/EXPORT, 6-LEVEL ENGINE =====================
+// ===================== DASHBOARD, FOLDERS, EXCEL, 6-LEVEL ENGINE =====================
 function renderDashboard() {
   ensureDaily20();
   const today = state.daily.date;
@@ -1361,9 +1365,7 @@ function renameFolder(folderId) {
     renderFoldersAndSets();
   }
 }
-function renameActiveFolder() {
-  renameFolder(state.activeFolderId);
-}
+function renameActiveFolder() { renameFolder(state.activeFolderId); }
 function deleteFolder(folderId) {
   if (state.folders.length <= 1) return alert('Phải giữ lại ít nhất 1 Folder!');
   const f = state.folders.find(x => x.id === folderId);
@@ -1417,9 +1419,8 @@ function downloadExcelTemplate() {
     XLSX.utils.book_append_sheet(wb, ws, 'Vocab_Template');
     XLSX.writeFile(wb, 'MochiIELTS_Vocab_Template.xlsx');
   } else {
-    const csv = [...headers, ...sampleRows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('
-');
-    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const csv = [...headers, ...sampleRows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'MochiIELTS_Vocab_Template.csv'; a.click();
   }
 }
@@ -1499,7 +1500,7 @@ function renderWordsTable() {
   const s = getAllSets().find(x => x.id === document.getElementById('viewSetSelect').value); if (!s) return;
   document.getElementById('currentViewingSetTitle').textContent = `[${s.folderName}] ${s.name}`;
   document.getElementById('wordsTableBody').innerHTML = s.words.map((w,i) => {
-    const safeWord = w.word.replace(/'/g, "\'");
+    const safeWord = w.word.replace(/'/g, "\\'");
     return `<tr>
       <td>
         <b>${w.word}</b>
@@ -1563,7 +1564,7 @@ function nextStudyWord() {
 function renderStudyCard() {
   const stage = document.getElementById('studyStage'); if (!currentStudyList.length) { stage.innerHTML = '<p class="muted">Không có từ nào.</p>'; return; }
   const w = currentStudyList[currentStudyIndex];
-  const safeWord = w.word.replace(/'/g,"\'");
+  const safeWord = w.word.replace(/'/g,"\\'");
   const pct = Math.round(((currentStudyIndex+1)/currentStudyList.length)*100);
   document.getElementById('studyProgressFill').style.width = pct + '%';
   document.getElementById('studyProgressLabel').textContent = `Cấp ${currentStudyLevel}/6 · Từ ${currentStudyIndex+1}/${currentStudyList.length}`;
@@ -1592,16 +1593,16 @@ function renderStudyCard() {
     opts.forEach(o => { const b = document.createElement('button'); b.className='option-btn'; b.textContent=o.word; b.onclick=()=>{ if(o.id===w.id){b.classList.add('correct');markWordLevelDone(w.id,'l2');document.getElementById('l2F').innerHTML=`<div class="feedback-box ok">✅ Chính xác! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`;}else{b.classList.add('wrong');} }; document.getElementById('l2O').appendChild(b); });
   } else if (currentStudyLevel === 3) {
     const hint = w.word[0] + '_'.repeat(Math.max(1, w.word.length-1));
-    stage.innerHTML = `<span class="pill">Cấp 3: Spelling từ đơn</span><p style="margin:10px 0;"><b>${w.vi}</b> — ${w.en||''}</p><span class="pill amber">Gợi ý: ${hint}</span><input type="text" id="l3In" style="margin-top:10px;" placeholder="Gõ chính xác từ..." /><button class="btn btn-primary" onclick="const v=document.getElementById('l3In').value.trim().toLowerCase();if(v==='${w.word.toLowerCase().replace(/'/g,"\'")}'){markWordLevelDone('${w.id}','l3');document.getElementById('l3F').innerHTML='<div class=\'feedback-box ok\'>✅ Đúng! <button class=\'btn btn-success btn-sm\' onclick=\'nextStudyWord()\'>Tiếp →</button></div>';}else{document.getElementById('l3F').innerHTML='<div class=\'feedback-box err\'>❌ Sai! Đáp án: <b>${safeWord}</b></div>';}">Kiểm tra</button><div id="l3F"></div>`;
+    stage.innerHTML = `<span class="pill">Cấp 3: Spelling từ đơn</span><p style="margin:10px 0;"><b>${w.vi}</b> — ${w.en||''}</p><span class="pill amber">Gợi ý: ${hint}</span><input type="text" id="l3In" style="margin-top:10px;" placeholder="Gõ chính xác từ..." /><button class="btn btn-primary" onclick="const v=document.getElementById('l3In').value.trim().toLowerCase();if(v==='${w.word.toLowerCase().replace(/'/g,"\\'")}'){markWordLevelDone('${w.id}','l3');document.getElementById('l3F').innerHTML='<div class=\\'feedback-box ok\\'>✅ Đúng! <button class=\\'btn btn-success btn-sm\\' onclick=\\'nextStudyWord()\\'>Tiếp →</button></div>';}else{document.getElementById('l3F').innerHTML='<div class=\\'feedback-box err\\'>❌ Sai! Đáp án: <b>${safeWord}</b></div>';}">Kiểm tra</button><div id="l3F"></div>`;
   } else if (currentStudyLevel === 4) {
     const ex = w.example || `In modern life, ${w.word} plays an important role.`;
-    const masked = ex.replace(new RegExp(w.word.replace(/[.*+?^${}()|[\]\]/g,'\$&'),'i'), '______');
+    const masked = ex.replace(new RegExp(w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), '______');
     if (currentStudyIndex % 2 === 0) {
       const opts = shuffleArray([w, ...shuffleArray(getAllWords().filter(x=>x.id!==w.id)).slice(0,3)]);
       stage.innerHTML = `<span class="pill">Cấp 4: MCQ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><div id="l4O"></div><div id="l4F"></div>`;
       opts.forEach(o => { const b=document.createElement('button'); b.className='option-btn'; b.textContent=o.word; b.onclick=()=>{ if(o.id===w.id){b.classList.add('correct');markWordLevelDone(w.id,'l4');document.getElementById('l4F').innerHTML=`<div class="feedback-box ok">✅ Chính xác! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`;}else{b.classList.add('wrong');} }; document.getElementById('l4O').appendChild(b); });
     } else {
-      stage.innerHTML = `<span class="pill amber">Cấp 4: Điền từ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><p class="muted">Gợi ý: ${w.vi}</p><input type="text" id="l4In" placeholder="Điền từ..." /><button class="btn btn-primary" onclick="const v=document.getElementById('l4In').value.trim().toLowerCase();if(v==='${w.word.toLowerCase().replace(/'/g,"\'")}'){markWordLevelDone('${w.id}','l4');document.getElementById('l4F').innerHTML='<div class=\'feedback-box ok\'>✅ Đúng! <button class=\'btn btn-success btn-sm\' onclick=\'nextStudyWord()\'>Tiếp →</button></div>';}else{document.getElementById('l4F').innerHTML='<div class=\'feedback-box err\'>❌ Đáp án: <b>${safeWord}</b></div>';}">Kiểm tra</button><div id="l4F"></div>`;
+      stage.innerHTML = `<span class="pill amber">Cấp 4: Điền từ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><p class="muted">Gợi ý: ${w.vi}</p><input type="text" id="l4In" placeholder="Điền từ..." /><button class="btn btn-primary" onclick="const v=document.getElementById('l4In').value.trim().toLowerCase();if(v==='${w.word.toLowerCase().replace(/'/g,"\\'")}'){markWordLevelDone('${w.id}','l4');document.getElementById('l4F').innerHTML='<div class=\\'feedback-box ok\\'>✅ Đúng! <button class=\\'btn btn-success btn-sm\\' onclick=\\'nextStudyWord()\\'>Tiếp →</button></div>';}else{document.getElementById('l4F').innerHTML='<div class=\\'feedback-box err\\'>❌ Đáp án: <b>${safeWord}</b></div>';}">Kiểm tra</button><div id="l4F"></div>`;
     }
   } else if (currentStudyLevel === 5) {
     const types = [];
@@ -1626,7 +1627,7 @@ function localGrammarCheck(sentence, targetWord) {
   if (/\s+[.,!?;:]/.test(trimmed)) errors.push({ type:'Dấu câu', msg:'Thừa khoảng trắng trước dấu câu.' });
   if (/^[a-z]/.test(trimmed)) errors.push({ type:'Viết hoa', msg:'Chữ cái đầu câu phải viết hoa.' });
   const words = trimmed.split(/\s+/);
-  const allow = new Set(['I','I'm','I've','I'll','I'd','English','Vietnamese','Vietnam','Hanoi','AI','IELTS','TV','UK','US','USA']);
+  const allow = new Set(["I","I'm","I've","I'll","I'd","English","Vietnamese","Vietnam","Hanoi","AI","IELTS","TV","UK","US","USA"]);
   for (let i=1; i<words.length; i++) {
     const clean = words[i].replace(/[^a-zA-Z']/g,'');
     if (!/[.!?]$/.test(words[i-1]) && clean.length>1 && /^[A-Z]/.test(clean) && !allow.has(clean)) errors.push({ type:'Viết hoa không cần thiết', msg:`Từ "<b>${clean}</b>" giữa câu viết hoa không cần thiết.` });
@@ -1660,10 +1661,11 @@ function renderSamplesList() {
 function saveSettings() {
   state.apiKey = document.getElementById('apiKeyInput').value.trim();
   state.model = document.getElementById('modelSelect').value;
+  cachedWorkingModels = null;
   saveState(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!';
 }
 
-ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips();
+syncDefaultIpa(); ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips();
 </script>
 </body>
 </html>
