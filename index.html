@@ -635,15 +635,15 @@
   <section id="tab-settings" class="tab-pane">
     <div class="card">
       <h2>⚙️ Đồng bộ & Cấu hình Gemini API Key</h2>
-      <p class="muted">Mọi dữ liệu (Folder, SET, tiến độ 6 cấp độ, Streak, Kho mẫu) đều lưu tự động trên trình duyệt. Nhập API Key để bật toàn bộ tính năng chấm JSON structured output cho Writing Lab & Speaking Studio.</p>
+      <p class="muted">Mọi dữ liệu (Folder, SET, tiến độ 6 cấp độ, Streak, Kho mẫu) đều lưu tự động trên trình duyệt. Hệ thống sẽ <b>tự động chuyển đổi sang model Free khác còn lượt</b> nếu gặp giới hạn hoặc lỗi tạm thời.</p>
       <label>Gemini API Key:</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
-      <label>Model Gemini (tự động dò model mới nhất nếu lỗi 404):</label>
+      <label>Model Gemini ưu tiên (Free Tier):</label>
       <select id="modelSelect">
-        <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất · Khuyên dùng)</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash (Free · Cân bằng tốc độ & chất lượng)</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Free · Siêu nhanh · Tiết kiệm lượt)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (Free · Chấm sâu)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất)</option>
       </select>
       <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu cấu hình</button>
       <span id="saveMsg" class="muted" style="margin-left:10px;"></span>
@@ -701,7 +701,7 @@ let state = JSON.parse(localStorage.getItem('mochiIELTS_v18') || 'null') || {
   folders: DEFAULT_FOLDERS,
   activeFolderId: 'fld_ielts',
   apiKey: '',
-  model: 'gemini-3.8-flash',
+  model: 'gemini-2.5-flash',
   daily: { date: getTodayStr(), wordIds: [], progress: {} },
   skillDoneDates: {},
   history: {},
@@ -724,9 +724,8 @@ function syncDefaultIpa() {
       if (!w.cefr && def.cefr) { w.cefr = def.cefr; changed = true; }
     }
   })));
-  // Tự động nâng cấp model cũ bị Google khai tử
   if (!state.model || state.model === 'gemini-2.0-flash') {
-    state.model = 'gemini-3.8-flash';
+    state.model = 'gemini-2.5-flash';
     changed = true;
   }
   if (changed) saveState();
@@ -786,7 +785,7 @@ function switchTab(name, btn) {
   if (name === 'samples') { renderSamplesList(); }
   if (name === 'settings') {
     document.getElementById('apiKeyInput').value = state.apiKey || '';
-    document.getElementById('modelSelect').value = state.model || 'gemini-3.8-flash';
+    document.getElementById('modelSelect').value = state.model || 'gemini-2.5-flash';
   }
 }
 
@@ -857,7 +856,7 @@ async function playRealAudio(text, accent = 'uk') {
 }
 function speakText(text) { playRealAudio(text, 'uk'); }
 
-// ===================== GEMINI JSON HELPER (AUTO-DISCOVER VĨNH VIỄN) =====================
+// ===================== GEMINI JSON HELPER (AUTO-DISCOVER + RETRY + SILENT FALLBACK) =====================
 let cachedWorkingModels = null;
 
 async function getWorkingModels(apiKey) {
@@ -870,7 +869,6 @@ async function getWorkingModels(apiKey) {
         .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map(m => m.name.replace(/^models\//, ''))
         .filter(name => !/embedding|imagen|tts|veo/i.test(name));
-      // Ưu tiên dòng flash mới nhất lên đầu
       models.sort((a, b) => {
         const aFlash = /flash/i.test(a) ? 1 : 0;
         const bFlash = /flash/i.test(b) ? 1 : 0;
@@ -883,16 +881,23 @@ async function getWorkingModels(apiKey) {
       }
     }
   } catch (e) {}
-  return ['gemini-3.8-flash', 'gemini-2.5-flash'];
+  return ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-3.8-flash'];
 }
 
 async function callGeminiCore(promptText, wantJSON = false) {
   const apiKey = (state.apiKey || '').trim();
-  if (!apiKey) throw new Error('Chưa nhập Gemini API Key ở nút "Đồng bộ / API" góc phải trên.');
+  if (!apiKey) throw new Error('Bạn chưa nhập Gemini API Key ở nút "Đồng bộ / API" góc phải trên.');
 
   const available = await getWorkingModels(apiKey);
   const preferred = (state.model || '').trim();
-  const tryList = [...new Set(['gemini-3.8-flash', preferred, ...available].filter(m => m && m !== 'gemini-2.0-flash'))];
+  const tryList = [...new Set([
+    preferred,
+    ...available,
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-pro',
+    'gemini-3.8-flash'
+  ].filter(m => m && m !== 'gemini-2.0-flash'))];
 
   const makeReq = (m) => {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -905,9 +910,18 @@ async function callGeminiCore(promptText, wantJSON = false) {
     });
   };
 
-  let lastErr = '';
   for (const m of tryList) {
-    const res = await makeReq(m);
+    let res;
+    try {
+      res = await makeReq(m);
+      if (res.status === 503 || res.status === 504) {
+        await new Promise(r => setTimeout(r, 1500));
+        res = await makeReq(m);
+      }
+    } catch (netErr) {
+      continue;
+    }
+
     if (res.ok) {
       if (state.model !== m) {
         state.model = m;
@@ -919,10 +933,17 @@ async function callGeminiCore(promptText, wantJSON = false) {
       const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
       return JSON.parse(cleaned);
     }
-    lastErr = `HTTP ${res.status} (model: ${m}): ${await res.text()}`;
-    if (res.status !== 404) break;
+
+    // Tự động bỏ qua 404, 429, 500, 503, 504 để nhảy sang model Free khác còn lượt
+    if ([404, 429, 500, 503, 504].includes(res.status)) continue;
+
+    // Sai API Key hoặc chưa bật quyền
+    if ([400, 401, 403].includes(res.status)) {
+      throw new Error('API Key chưa hợp lệ hoặc chưa được kích hoạt. Bạn kiểm tra lại trong mục "Đồng bộ / API" nhé.');
+    }
   }
-  throw new Error(lastErr || 'Không tìm được model Gemini khả dụng.');
+
+  throw new Error('Hiện tại các model miễn phí trên API Key này đều đang tạm hết lượt hoặc quá tải. Bạn vui lòng đợi ít phút hoặc dán một API Key miễn phí khác ở mục "Đồng bộ / API"!');
 }
 
 async function callGeminiJSON(promptText) { return callGeminiCore(promptText, true); }
@@ -1109,7 +1130,7 @@ Trả về JSON đúng schema:
     st.innerHTML = '';
     renderStructuredFeedbackUI('wResultContainer', data, 'writing', writingTargetWords, 'all');
   } catch (e) {
-    st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message}. Đã tự động tick mục tiêu Writing hôm nay!</div>`;
+    st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message} Đã tự động tick mục tiêu Writing hôm nay!</div>`;
   }
   renderDashboard();
 }
@@ -1125,7 +1146,7 @@ async function upgradeWritingOnly() {
 ${essay}`);
     st.innerHTML = `<div class="mint-upgrade-box"><b>✨ Bản nâng cấp Band ${band}:</b> ${text}</div>`;
   } catch (e) {
-    st.innerHTML = `<div class="feedback-box err">⚠️ ${e.message}</div>`;
+    st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message}</div>`;
   }
 }
 function quickCheckWriting() {
@@ -1244,7 +1265,7 @@ Trả về JSON đúng schema:
     lastSpeakingResult = data;
     st.innerHTML = '';
     renderStructuredFeedbackUI('spResultContainer', data, 'speaking', speakingTargetWords, 'all');
-  } catch (e) { st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message}. Đã tự động tick mục tiêu Speaking hôm nay!</div>`; }
+  } catch (e) { st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message} Đã tự động tick mục tiêu Speaking hôm nay!</div>`; }
   renderDashboard();
 }
 async function upgradeSpeakingOnly() {
@@ -1258,7 +1279,7 @@ async function upgradeSpeakingOnly() {
 Câu hỏi: ${p}
 Bài gốc: ${tr || '(viết mẫu)'}`);
     st.innerHTML = `<div class="mint-upgrade-box"><b>✨ Bài nói mẫu Band ${band}:</b> ${text}</div>`;
-  } catch (e) { st.innerHTML = `<div class="feedback-box err">⚠️ ${e.message}</div>`; }
+  } catch (e) { st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message}</div>`; }
 }
 function saveSpeakingSample() {
   const title = document.getElementById('spTitle').value.trim() || 'Speaking Sample';
