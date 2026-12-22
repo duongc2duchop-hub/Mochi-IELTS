@@ -327,7 +327,6 @@
     .feedback-box.warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
     .folder-card { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 13px; background: #f8fafc; cursor: pointer; transition: all 0.15s; }
     .folder-card.active, .folder-card:hover { border-color: var(--primary); background: #eef2ff; }
-    .grammar-rule-card { border-left: 4px solid var(--primary); background: #f8fafc; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; font-size: 0.86rem; }
   </style>
 </head>
 <body>
@@ -343,7 +342,7 @@
     <button class="nav-btn" onclick="switchTab('study', this)">6 Cấp (Trộn)</button>
     <button class="nav-btn" onclick="switchTab('writing', this)">Writing Lab</button>
     <button class="nav-btn" onclick="switchTab('speaking', this)">Speaking Studio</button>
-    <button class="nav-btn" onclick="switchTab('samples', this)">Kho mẫu & Luật</button>
+    <button class="nav-btn" onclick="switchTab('samples', this)">Kho mẫu</button>
   </div>
   <div class="top-actions">
     <button class="pill-btn soft" onclick="toggleWideMode()">⛶ Rộng / Toàn màn hình</button>
@@ -612,22 +611,11 @@
     </div>
   </section>
 
-  <!-- TAB 6: SAMPLES & 25 GRAMMAR RULES -->
+  <!-- TAB 6: SAMPLES -->
   <section id="tab-samples" class="tab-pane">
     <div class="card">
       <h2>📚 Kho mẫu Writing & Speaking đã lưu</h2>
       <div id="samplesListContainer" class="muted">Chưa có bài mẫu nào được lưu.</div>
-    </div>
-    <div class="card">
-      <h2>📖 Bộ Quy Tắc Kiểm Tra Ngữ Pháp (25 Chuyên Đề)</h2>
-      <div class="grid-2">
-        <div class="grammar-rule-card"><b>1. Thì & Hòa hợp S-V (CĐ 3,4,5):</b> Ngôi 3 số ít thiếu <code>-s/-es</code>, <code>he/she/it + are/were</code>, <code>I/we/they/you + is</code>, sai thì quá khứ.</div>
-        <div class="grammar-rule-card"><b>2. Mạo từ a/an/the:</b> Bắt lỗi <i>a</i> trước nguyên âm, <i>an</i> trước phụ âm.</div>
-        <div class="grammar-rule-card"><b>3. Trật tự tính từ (OSASCOMP):</b> Opinion → Size → Age → Shape → Color → Origin → Material → Purpose.</div>
-        <div class="grammar-rule-card"><b>4. Dấu câu & Viết hoa:</b> Thiếu dấu câu cuối câu, khoảng trắng sai, không viết hoa đầu câu, viết hoa không cần thiết giữa câu.</div>
-        <div class="grammar-rule-card"><b>5. Động từ khuyết thiếu (CĐ 6):</b> Sau <i>can/could/must/should/may/might/will/would</i> phải là V nguyên thể.</div>
-        <div class="grammar-rule-card"><b>6. Gerund / To-V (CĐ 9):</b> Sau <i>enjoy/avoid/suggest/finish/mind/keep</i> dùng <code>V-ing</code>; sau <i>decide/agree/refuse/want/hope</i> dùng <code>to V</code>.</div>
-      </div>
     </div>
   </section>
 
@@ -709,7 +697,6 @@ let state = JSON.parse(localStorage.getItem('mochiIELTS_v18') || 'null') || {
   samples: []
 };
 
-// Tự động đồng bộ ipa_uk & ipa_us cho các từ mặc định nếu localStorage cũ bị thiếu
 function syncDefaultIpa() {
   const defMap = {};
   DEFAULT_FOLDERS.forEach(f => f.sets.forEach(s => s.words.forEach(w => {
@@ -789,7 +776,6 @@ function switchTab(name, btn) {
   }
 }
 
-// ===================== REAL AUDIO (UK & US) =====================
 function stopActiveAudio() {
   if (activeAudioEl) { try { activeAudioEl.pause(); } catch(e){} activeAudioEl = null; }
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -856,7 +842,6 @@ async function playRealAudio(text, accent = 'uk') {
 }
 function speakText(text) { playRealAudio(text, 'uk'); }
 
-// ===================== GEMINI JSON HELPER (AUTO-DISCOVER + RETRY + SILENT FALLBACK) =====================
 let cachedWorkingModels = null;
 
 async function getWorkingModels(apiKey) {
@@ -934,10 +919,8 @@ async function callGeminiCore(promptText, wantJSON = false) {
       return JSON.parse(cleaned);
     }
 
-    // Tự động bỏ qua 404, 429, 500, 503, 504 để nhảy sang model Free khác còn lượt
     if ([404, 429, 500, 503, 504].includes(res.status)) continue;
 
-    // Sai API Key hoặc chưa bật quyền
     if ([400, 401, 403].includes(res.status)) {
       throw new Error('API Key chưa hợp lệ hoặc chưa được kích hoạt. Bạn kiểm tra lại trong mục "Đồng bộ / API" nhé.');
     }
@@ -949,7 +932,6 @@ async function callGeminiCore(promptText, wantJSON = false) {
 async function callGeminiJSON(promptText) { return callGeminiCore(promptText, true); }
 async function callGeminiText(promptText) { return callGeminiCore(promptText, false); }
 
-// ===================== RENDERERS =====================
 function renderOutlineUI(containerId, band, data) {
   const el = document.getElementById(containerId);
   el.style.display = 'block';
@@ -1054,7 +1036,6 @@ function filterErrors(containerId, mode, filterKey) {
   if (data) renderStructuredFeedbackUI(containerId, data, mode, words, filterKey);
 }
 
-// ===================== WRITING LAB FUNCTIONS =====================
 function pickRandomWritingWords() {
   writingTargetWords = shuffleArray(getAllWords()).slice(0, 3).map(w => w.word);
   renderWritingTargetChips();
@@ -1164,7 +1145,6 @@ function saveWritingSample() {
   saveState(); alert('Đã lưu vào Kho mẫu!');
 }
 
-// ===================== SPEAKING STUDIO FUNCTIONS =====================
 const SPEAKING_PROMPTS = {
   1: ['Do you use technology every day in your daily routine and learning? How does it help you?', 'What kind of apps help you study English most effectively?'],
   2: ['Describe a piece of technology you use every day. You should say: what it is, how often you use it, how it helps your learning, and explain why it is important to you.'],
@@ -1289,7 +1269,6 @@ function saveSpeakingSample() {
   saveState(); alert('Đã lưu vào Kho mẫu!');
 }
 
-// ===================== DASHBOARD, FOLDERS, EXCEL, 6-LEVEL ENGINE =====================
 function renderDashboard() {
   ensureDaily20();
   const today = state.daily.date;
@@ -1424,7 +1403,6 @@ function addWordToSet() {
   saveState(); renderFoldersAndSets();
 }
 
-// ===================== EXCEL TEMPLATE / IMPORT / EXPORT =====================
 function downloadExcelTemplate() {
   const headers = [['word', 'pos', 'ipa_uk', 'ipa_us', 'cefr', 'vi', 'en', 'syn', 'ant', 'collocation', 'example']];
   const sampleRows = [
@@ -1765,7 +1743,6 @@ function saveSettings() {
   saveState(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!';
 }
 
-// Phím Enter hỗ trợ tự động chuyển câu ở Cấp 1, 2, 4 (MCQ), 5 (MCQ) khi đang ở tab 6 Cấp
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   const studyPane = document.getElementById('tab-study');
