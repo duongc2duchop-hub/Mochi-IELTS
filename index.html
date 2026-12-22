@@ -379,7 +379,7 @@
           <div class="checklist-item" id="chk-l3"><label class="flex" style="margin:0;"><input type="checkbox" id="box-l3" disabled /> Cấp 3: Check spelling từ đơn lẻ</label><span class="pill" id="stat-l3">0/20</span></div>
           <div class="checklist-item" id="chk-l4"><label class="flex" style="margin:0;"><input type="checkbox" id="box-l4" disabled /> Cấp 4: MCQ / Điền từ vào ngữ cảnh</label><span class="pill" id="stat-l4">0/20</span></div>
           <div class="checklist-item" id="chk-l5"><label class="flex" style="margin:0;"><input type="checkbox" id="box-l5" disabled /> Cấp 5: Syn/Ant/Collocation trong câu (MCQ)</label><span class="pill" id="stat-l5">0/20</span></div>
-          <div class="checklist-item" id="chk-l6"><label class="flex" style="margin:0;"><input type="checkbox" id="box-l6" disabled /> Cấp 6: Viết 1 câu + Check 25 chuyên đề</label><span class="pill" id="stat-l6">0/20</span></div>
+          <div class="checklist-item" id="chk-l6"><label class="flex" style="margin:0;"><input type="checkbox" id="box-l6" disabled /> Cấp 6: Viết 1 câu + Check ngữ pháp</label><span class="pill" id="stat-l6">0/20</span></div>
           <div class="checklist-item" id="chk-sw"><label class="flex" style="margin:0;"><input type="checkbox" id="box-sw" disabled /> Writing Lab HOẶC Speaking Studio (1 bài/ngày)</label><span class="pill" id="stat-sw">Chưa xong</span></div>
         </div>
         <div>
@@ -511,7 +511,7 @@
         <button class="btn btn-sm btn-outline" id="lvlBtn3" onclick="setStudyLevel(3)">Cấp 3: Spelling</button>
         <button class="btn btn-sm btn-outline" id="lvlBtn4" onclick="setStudyLevel(4)">Cấp 4: MCQ/Điền câu</button>
         <button class="btn btn-sm btn-outline" id="lvlBtn5" onclick="setStudyLevel(5)">Cấp 5: Syn/Ant/Colloc MCQ</button>
-        <button class="btn btn-sm btn-outline" id="lvlBtn6" onclick="setStudyLevel(6)">Cấp 6: Viết câu (25 CĐ)</button>
+        <button class="btn btn-sm btn-outline" id="lvlBtn6" onclick="setStudyLevel(6)">Cấp 6: Viết câu</button>
       </div>
       <div class="progress-bar" style="margin-top:10px;"><div class="progress-fill" id="studyProgressFill"></div></div>
       <div class="muted" id="studyProgressLabel">Đang học: 0 / 0</div>
@@ -1134,8 +1134,8 @@ function quickCheckWriting() {
   const txt = document.getElementById('wEssayInput').value;
   const errs = localGrammarCheck(txt, '');
   const st = document.getElementById('wStatusMsg');
-  if (!errs.length) st.innerHTML = `<div class="feedback-box ok">✅ Check nhanh 25 chuyên đề không thấy lỗi dấu câu, viết hoa hay ngữ pháp cơ bản!</div>`;
-  else st.innerHTML = `<div class="feedback-box err"><b>🔍 Lỗi nhanh (25 chuyên đề):</b><ul style="margin:6px 0 0 18px;">${errs.map(e=>`<li><b>[${e.type}]</b> ${e.msg}</li>`).join('')}</ul></div>`;
+  if (!errs.length) st.innerHTML = `<div class="feedback-box ok">✅ Check nhanh không thấy lỗi dấu câu, viết hoa hay ngữ pháp cơ bản!</div>`;
+  else st.innerHTML = `<div class="feedback-box err"><b>🔍 Lỗi nhanh:</b><ul style="margin:6px 0 0 18px;">${errs.map(e=>`<li><b>[${e.type}]</b> ${e.msg}</li>`).join('')}</ul></div>`;
 }
 function saveWritingSample() {
   const title = document.getElementById('wTitle').value.trim() || 'Writing Sample';
@@ -1645,7 +1645,7 @@ function renderStudyCard() {
     stage.innerHTML = `<span class="pill">Cấp 5: ${q.label} trong câu (MCQ)</span><p style="margin:10px 0;padding:12px;background:#eef2ff;border-radius:10px;"><i>"${w.example||w.word}"</i></p><h3>Chọn ${q.label} cho <u>${w.word}</u>:</h3><div id="l5O" style="margin-top:8px;"></div><div id="l5F"></div>`;
     opts.forEach(o => { const b=document.createElement('button'); b.className='option-btn'; b.textContent=o; b.onclick=()=>{ if(o.toLowerCase()===q.val.toLowerCase()){b.classList.add('correct');markWordLevelDone(w.id,'l5');document.getElementById('l5F').innerHTML=`<div class="feedback-box ok">✅ Chính xác! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`;}else{b.classList.add('wrong');} }; document.getElementById('l5O').appendChild(b); });
   } else {
-    stage.innerHTML = `<span class="pill">Cấp 6: Viết 1 câu + Check 25 chuyên đề</span><p style="margin:10px 0;">Từ bắt buộc: <span class="word-chip green">${w.word}</span> (${w.vi})</p><textarea id="l6In" rows="3" placeholder="Viết 1 câu hoàn chỉnh..."></textarea><button class="btn btn-primary" onclick="checkLevel6('${w.id}','${safeWord}')">🔍 Kiểm tra nghiêm ngặt</button><div id="l6F"></div>`;
+    stage.innerHTML = `<span class="pill">Cấp 6: Viết 1 câu + Check ngữ pháp</span><p style="margin:10px 0;">Từ bắt buộc: <span class="word-chip green">${w.word}</span> (${w.vi})</p><textarea id="l6In" rows="3" placeholder="Viết 1 câu hoàn chỉnh..."></textarea><button class="btn btn-primary" onclick="checkLevel6('${w.id}','${safeWord}')">🔍 Kiểm tra nghiêm ngặt</button><div id="l6F"></div>`;
     const inp = document.getElementById('l6In');
     if (inp) {
       inp.focus();
@@ -1719,9 +1719,9 @@ async function checkLevel6(wordId, targetWord) {
   const sent = inp ? inp.value : '';
   const fb = document.getElementById('l6F');
   const errs = localGrammarCheck(sent, targetWord);
-  let html = errs.length ? `<div class="feedback-box err"><b>🔍 Lỗi (25 chuyên đề nội bộ):</b><ul style="margin:6px 0 0 18px;">${errs.map(e=>`<li><b>[${e.type}]</b> ${e.msg}</li>`).join('')}</ul></div>` : '';
+  let html = errs.length ? `<div class="feedback-box err"><b>🔍 Lỗi kiểm tra nội bộ:</b><ul style="margin:6px 0 0 18px;">${errs.map(e=>`<li><b>[${e.type}]</b> ${e.msg}</li>`).join('')}</ul></div>` : '';
   try {
-    const ai = await callGeminiText(`Kiểm tra khắt khe câu tiếng Anh (từ bắt buộc: "${targetWord}") theo sách 25 Chuyên đề Ngữ pháp: "${sent}". Soi kỹ chia động từ, hòa hợp S-V, thì, a/an/the, OSASCOMP, dấu câu, viết hoa, chính tả. Trả lời tiếng Việt ngắn gọn.`);
+    const ai = await callGeminiText(`Kiểm tra khắt khe câu tiếng Anh (từ bắt buộc: "${targetWord}") "${sent}". Soi kỹ chia động từ, hòa hợp S-V, thì, a/an/the, OSASCOMP, dấu câu, viết hoa, chính tả. Trả lời tiếng Việt ngắn gọn.`);
     html += `<div class="feedback-box info" style="white-space:pre-wrap;">${ai}</div>`;
   } catch (e) {}
   if (!errs.length) {
