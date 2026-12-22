@@ -444,9 +444,9 @@
         <label>Model ưu tiên (khóa tay nếu cần)
           <select id="cfgPreferredModel">
             <option value="">Tự động theo chuỗi (khuyên dùng)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
             <option value="gemini-flash-latest">gemini-flash-latest</option>
+            <option value="gemma-4-26b-a4b-it">gemma-4-26b-a4b-it</option>
           </select>
         </label>
         <label>Sync Room ID <input id="cfgSyncId" /></label>
@@ -473,7 +473,8 @@
     const SRS_DAYS = [1, 3, 7, 10, 14];
     const REMINDER_SLOTS = ["07:00", "12:00", "23:00"];
     const STORAGE_KEY = "mochi_ielts_pro_v17_2_full";
-    const MODEL_CHAIN = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
+    const MODEL_CHAIN = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemma-4-26b-a4b-it"];
+    const MODEL_CACHE_KEY = "mochi_discovered_models_v1";
 
     const norm = (s) => (s || "").toString().trim();
     const keyEq = (a, b) => norm(a).toLowerCase() === norm(b).toLowerCase();
@@ -907,7 +908,7 @@
       document.getElementById("sIpaAnalysis").innerHTML = `<b>Phân tích IPA nhanh:</b> ` + (tokens.map(t => { const hit = map.get(t); return `<span class="badge">${escHtml(t)} ${hit?.ipa_uk ? escHtml(hit.ipa_uk) : "/.../"}</span>`; }).join(" ") || `<span class="muted">Chưa có transcript.</span>`);
     }
 
-    // Writing Quick Audit & Gemini AI (4 criteria FIRST -> 6 error groups + retry 503/429)
+    // Writing Quick Audit & Gemini AI (4 criteria FIRST -> 6 error groups + auto model sync + skip 404 + retry 503/429)
     function runQuickAudit(skill) {
       const txt = norm(document.getElementById(skill === "writing" ? "wEssay" : "sTranscript").value);
       const sents = txt.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
@@ -926,6 +927,19 @@
         .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
         .map(m => m.name.replace(/^models\//, ""));
     }
+    function populatePreferredModelSelect(models, selectedValue = "") {
+      const sel = document.getElementById("cfgPreferredModel");
+      if (!sel) return;
+      const filtered = (models || []).filter(m => !/tts|embedding|imagen|veo/i.test(m));
+      const base = Array.from(new Set([...MODEL_CHAIN, ...filtered]));
+      const current = selectedValue !== "" ? selectedValue : (state.config.preferredModel || sel.value || "");
+      sel.innerHTML = `<option value="">Tự động theo chuỗi (khuyên dùng)</option>` +
+        base.map(m => `<option value="${escHtml(m)}">${escHtml(m)}</option>`).join("");
+      if (current && !base.includes(current)) {
+        sel.add(new Option(`${current} (đã lưu)`, current));
+      }
+      sel.value = current;
+    }
     async function discoverAndTestModels() {
       const key = norm(document.getElementById("cfgApiKey").value) || state.config.apiKey;
       if (!key) return toast("Nhập API Key trước.");
@@ -933,6 +947,8 @@
       out.textContent = "Đang dò model...";
       try {
         const models = await discoverGeminiModels(key);
+        localStorage.setItem(MODEL_CACHE_KEY, JSON.stringify({ ts: Date.now(), models }));
+        populatePreferredModelSelect(models, document.getElementById("cfgPreferredModel").value);
         out.innerHTML = `<span class="badge ok">Khả dụng: ${escHtml(models.slice(0, 8).join(", ") || "không rõ")}</span>`;
       } catch (e) {
         out.innerHTML = `<span class="badge bad">Lỗi dò model: ${escHtml(e.message)}</span>`;
@@ -941,27 +957,47 @@
     async function callGeminiJson(prompt) {
       const key = state.config.apiKey;
       if (!key) throw new Error("Chưa nhập Gemini API Key.");
+
+      let discovered = [];
+      try {
+        const cached = JSON.parse(localStorage.getItem(MODEL_CACHE_KEY) || "null");
+        if (cached && Array.isArray(cached.models) && Date.now() - (cached.ts || 0) < 24 * 3600 * 1000) {
+          discovered = cached.models;
+        } else {
+          discovered = await discoverGeminiModels(key);
+          localStorage.setItem(MODEL_CACHE_KEY, JSON.stringify({ ts: Date.now(), models: discovered }));
+        }
+      } catch {}
+      const usableDiscovered = discovered.filter(m => !/tts|embedding|imagen|veo/i.test(m));
+
       const preferred = state.config.preferredModel ? [state.config.preferredModel] : [];
-      const chain = Array.from(new Set([...preferred, ...MODEL_CHAIN]));
+      const chain = Array.from(new Set([...preferred, ...MODEL_CHAIN, ...usableDiscovered]));
 
       let lastErr = new Error("Không gọi được Gemini.");
       for (const model of chain) {
+        if (discovered.length && !discovered.includes(model) && !preferred.includes(model)) continue;
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
+            const isGemma = /^gemma-/i.test(model);
+            const body = {
+              contents: [{ parts: [{ text: prompt }] }],
+              ...(isGemma ? {} : { generationConfig: { responseMimeType: "application/json" } })
+            };
             const res = await fetch(
               `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: { responseMimeType: "application/json" }
-                })
+                body: JSON.stringify(body)
               }
             );
+            if (res.status === 404) {
+              lastErr = new Error(`${model} HTTP 404 (model không tồn tại trên key)`);
+              break;
+            }
             if (res.status === 503 || res.status === 429 || res.status === 500) {
-              lastErr = new Error(`${model} HTTP ${res.status} (máy chủ đang bận)`);
-              if (attempt === 0) { await sleepMs(1200); continue; }
+              lastErr = new Error(`${model} HTTP ${res.status} (hết hạn mức hoặc máy chủ đang bận)`);
+              if (attempt === 0) { await sleepMs(1500); continue; }
               break;
             }
             if (!res.ok) throw new Error(`${model} HTTP ${res.status}`);
@@ -972,30 +1008,34 @@
           } catch (err) {
             lastErr = err;
             if (attempt === 0 && /503|429|fetch/i.test(String(err?.message || ""))) {
-              await sleepMs(1200);
+              await sleepMs(1500);
               continue;
             }
             break;
           }
         }
       }
-      throw new Error(`${lastErr.message} — thử bấm Chấm lại sau vài giây hoặc khóa model trong Đồng bộ / API.`);
+      throw new Error(`${lastErr.message} — thử bấm Chấm lại sau vài giây hoặc chọn model khác trong Đồng bộ / API.`);
     }
     async function gradeWriting() {
       const essay = norm(document.getElementById("wEssay").value); if (!essay) return toast("Nhập bài Writing.");
+      const resBox = document.getElementById("wResult");
+      resBox.innerHTML = `<div class="badge warn">⏳ Đang gửi bài tới Gemini, vui lòng đợi...</div>`;
       const task = norm(document.getElementById("wTaskName").value) || "Writing Task 2", topic = norm(document.getElementById("wTopic").value) || "General";
       const dueVocab = getDailyQueueWords().map(w => w.word).join(", ") || "không có";
       const prompt = `Giám khảo IELTS gắt. Trả về JSON 100% tiếng Việt: {"band_descriptors_summary":"","overall":0,"criteria":{"TR":0,"CC":0,"LR":0,"GRA":0},"criteria_feedback":{"TR":"","CC":"","LR":"","GRA":""},"error_groups":{"Từ vựng ngữ cảnh":[],"Ngữ pháp":[],"Liên kết":[],"Chính tả":[],"Logic":[],"Lạc đề":[]},"sentence_fixes":[{"original":"","fixed":"","why":""}],"upgraded_paragraph":"","logic_audit":"","off_topic":""}. Luật: ${state.rules.join(" | ")}. Due vocab: ${dueVocab}. Đề: ${task}. Chủ đề: ${topic}. Bài: ${essay}`;
       try { const raw = await callGeminiJson(prompt); lastGradingData.writing = { ...raw, meta: { task, topic, dueVocab } }; renderReport("wResult", lastGradingData.writing, "writing"); }
-      catch (e) { document.getElementById("wResult").innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`; }
+      catch (e) { resBox.innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`; }
     }
     async function gradeSpeaking() {
       const tr = norm(document.getElementById("sTranscript").value); if (!tr) return toast("Nhập transcript.");
+      const resBox = document.getElementById("sResult");
+      resBox.innerHTML = `<div class="badge warn">⏳ Đang gửi bài tới Gemini, vui lòng đợi...</div>`;
       const task = norm(document.getElementById("sTaskName").value) || "Speaking", topic = norm(document.getElementById("sPrompt").value) || "General";
       const dueVocab = getDailyQueueWords().map(w => w.word).join(", ") || "không có";
       const prompt = `Giám khảo IELTS Speaking gắt. Trả về JSON 100% tiếng Việt: {"band_descriptors_summary":"","overall":0,"criteria":{"TR":0,"CC":0,"LR":0,"GRA":0},"criteria_feedback":{"TR":"","CC":"","LR":"","GRA":""},"error_groups":{"Từ vựng ngữ cảnh":[],"Ngữ pháp":[],"Liên kết":[],"Chính tả":[],"Logic":[],"Lạc đề":[]},"sentence_fixes":[{"original":"","fixed":"","why":""}],"upgraded_paragraph":"","logic_audit":"","off_topic":""}. Luật: ${state.rules.join(" | ")}. Due vocab: ${dueVocab}. Đề: ${task}. Câu hỏi: ${topic}. Transcript: ${tr}`;
       try { const raw = await callGeminiJson(prompt); lastGradingData.speaking = { ...raw, meta: { task, topic, dueVocab } }; renderReport("sResult", lastGradingData.speaking, "speaking"); }
-      catch (e) { document.getElementById("sResult").innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`; }
+      catch (e) { resBox.innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`; }
     }
     function renderReport(targetId, d, skill) {
       const c = d.criteria || {};
@@ -1041,6 +1081,8 @@
     document.getElementById("btnOpenSync").onclick = () => {
       document.getElementById("cfgApiKey").value = state.config.apiKey || "";
       document.getElementById("cfgPreferredModel").value = state.config.preferredModel || "";
+      const cached = JSON.parse(localStorage.getItem(MODEL_CACHE_KEY) || "null");
+      populatePreferredModelSelect(cached?.models || [], state.config.preferredModel || "");
       document.getElementById("cfgFbUrl").value = state.config.fbUrl || "";
       document.getElementById("cfgSyncId").value = state.config.syncId || "duong-mochi-v17";
       runSelfTests(); document.getElementById("syncModal").classList.remove("hidden");
@@ -1135,6 +1177,17 @@
     document.getElementById("wEssay")?.addEventListener("input", renderWritingChips);
     setInterval(checkReminderSlots, 30000);
     renderAll();
+
+    // Auto sync available models in background on startup (once per 24h)
+    (async () => {
+      if (!state.config.apiKey) return;
+      const cached = JSON.parse(localStorage.getItem(MODEL_CACHE_KEY) || "null");
+      if (cached && Date.now() - (cached.ts || 0) < 24 * 3600 * 1000) return;
+      try {
+        const models = await discoverGeminiModels(state.config.apiKey);
+        localStorage.setItem(MODEL_CACHE_KEY, JSON.stringify({ ts: Date.now(), models }));
+      } catch {}
+    })();
   </script>
 </body>
 </html>
