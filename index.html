@@ -158,7 +158,7 @@
   </div>
 
   <header>
-    <div class="brand">MochiIELTS Pro <span class="badge">v17.2 Full</span></div>
+    <div class="brand">MochiIELTS Pro <span class="badge">v17.3 Full</span></div>
     <nav class="nav" id="mainNav">
       <button data-page="home" class="active">Trang chủ</button>
       <button data-page="library">Thư viện (Folder/Set)</button>
@@ -336,11 +336,29 @@
     <!-- 6. WRITING LAB -->
     <section id="page-writing" class="page hidden">
       <div class="card">
-        <h2 style="margin:0 0 8px;">Writing Lab (Đoạn 4–6 câu · 4 tiêu chí TRƯỚC → 6 nhóm lỗi)</h2>
+        <h2 style="margin:0 0 8px;">Writing Lab (Dàn bài → Viết 4–6 câu → 4 tiêu chí TRƯỚC → Bám đề/Logic → 6 nhóm lỗi → Nâng cấp theo Band)</h2>
         <div class="grid-2">
           <input id="wTaskName" placeholder="Tên đề bài (vd: CAM 21 - Writing Task 2)" />
           <input id="wTopic" placeholder="Chủ đề / Đề bài gợi ý" value="Write a cohesive 4-6 sentence paragraph about how technology shapes daily routines and learning." />
         </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="soft" onclick="generateWritingOutline()">🧠 Tạo dàn bài (AI)</button>
+          <label class="chip">Band mục tiêu:
+            <select id="wTargetBand" style="border:none;background:transparent;padding:0 4px;font-weight:700;">
+              <option value="5.0">5.0</option>
+              <option value="5.5">5.5</option>
+              <option value="6.0">6.0</option>
+              <option value="6.5" selected>6.5</option>
+              <option value="7.0">7.0</option>
+              <option value="7.5">7.5</option>
+              <option value="8.0">8.0</option>
+              <option value="8.5">8.5</option>
+              <option value="9.0">9.0</option>
+            </select>
+          </label>
+          <button class="ok" onclick="upgradeWritingToTargetBand()">✨ Nâng cấp theo Band đã chọn (AI)</button>
+        </div>
+        <div id="wOutlineBox" style="margin-top:10px;"></div>
         <div class="chips" id="wVocabChips" style="margin-top:8px;"></div>
         <textarea id="wEssay" rows="7" style="width:100%;margin-top:8px;" placeholder="Viết đoạn văn 4-6 câu tiếng Anh có dùng từ vựng đến hạn..."></textarea>
         <div class="row" style="margin-top:8px;">
@@ -349,6 +367,7 @@
           <button onclick="saveCurrentSample('writing')">Lưu Kho mẫu</button>
           <span class="muted" id="wWordStat">0 từ · 0 câu</span>
         </div>
+        <div id="wBandUpgradeOut" style="margin-top:10px;"></div>
         <div id="wResult" style="margin-top:12px;"></div>
       </div>
     </section>
@@ -908,7 +927,7 @@
       document.getElementById("sIpaAnalysis").innerHTML = `<b>Phân tích IPA nhanh:</b> ` + (tokens.map(t => { const hit = map.get(t); return `<span class="badge">${escHtml(t)} ${hit?.ipa_uk ? escHtml(hit.ipa_uk) : "/.../"}</span>`; }).join(" ") || `<span class="muted">Chưa có transcript.</span>`);
     }
 
-    // Writing Quick Audit & Gemini AI (4 criteria FIRST -> 6 error groups + auto model sync + skip 404 + retry 503/429)
+    // Writing Quick Audit & Gemini AI (4 criteria FIRST -> prompt_analysis / logic_audit / off_topic -> 6 error groups -> Outline -> Target Band Upgrade)
     function runQuickAudit(skill) {
       const txt = norm(document.getElementById(skill === "writing" ? "wEssay" : "sTranscript").value);
       const sents = txt.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
@@ -1017,23 +1036,78 @@
       }
       throw new Error(`${lastErr.message} — thử bấm Chấm lại sau vài giây hoặc chọn model khác trong Đồng bộ / API.`);
     }
+
+    async function generateWritingOutline() {
+      const task = norm(document.getElementById("wTaskName").value) || "Writing Task 2";
+      const topic = norm(document.getElementById("wTopic").value) || "General";
+      const targetBand = norm(document.getElementById("wTargetBand").value) || "6.5";
+      const dueVocab = getDailyQueueWords().map(w => w.word).join(", ") || "không có";
+      const box = document.getElementById("wOutlineBox");
+      box.innerHTML = `<div class="badge warn">⏳ Đang phân tích đề &amp; tạo dàn bài Band ${escHtml(targetBand)}...</div>`;
+      const prompt = `Giáo viên IELTS. Hãy phân tích đề và lập dàn bài đoạn văn 4-6 câu cho mục tiêu Band ${targetBand}. Trả về JSON 100% tiếng Việt (riêng từ/cụm tiếng Anh giữ nguyên):
+{"prompt_analysis":"Yêu cầu cốt lõi của đề để không lạc đề","outline_steps":[{"step":"Câu 1 - Topic sentence","idea":"","example":""}],"vocab_suggestions":["cách lồng ghép từng từ dueVocab + collocation"],"linking_words":["từ nối theo mạch nguyên nhân-kết quả, tương phản, bổ sung"],"grammar_structures":["2-3 cấu trúc ngữ pháp phù hợp Band mục tiêu kèm ví dụ ngắn"]}.
+Đề: ${task}. Chủ đề: ${topic}. Due vocab bắt buộc ưu tiên lồng ghép tự nhiên: ${dueVocab}.`;
+      try {
+        const d = await callGeminiJson(prompt);
+        const steps = (d.outline_steps || []).map(s => `<li><b>${escHtml(s.step || "")}:</b> ${escHtml(s.idea || "")}${s.example ? ` <span class="muted">→ Ví dụ: ${escHtml(s.example)}</span>` : ""}</li>`).join("");
+        const vocabs = (d.vocab_suggestions || []).map(v => `<li>${escHtml(v)}</li>`).join("");
+        const links = (d.linking_words || []).map(l => `<span class="badge">${escHtml(l)}</span>`).join(" ");
+        const grs = (d.grammar_structures || []).map(g => `<li>${escHtml(g)}</li>`).join("");
+        box.innerHTML = `<div class="card" style="background:#f8faff;border:1.5px solid #c7d2fe;">
+          <div class="row between"><b style="color:var(--brand);">🧠 Dàn bài gợi ý · Mục tiêu Band ${escHtml(targetBand)}</b><button class="chip" onclick="document.getElementById('wOutlineBox').innerHTML=''">Ẩn dàn bài</button></div>
+          <div style="margin-top:8px;"><b>1. Phân tích đề bài (tránh lạc đề):</b> <span class="muted">${escHtml(d.prompt_analysis || "")}</span></div>
+          <div style="margin-top:8px;"><b>2. Dàn bài logic (4–6 câu):</b><ul style="margin:4px 0 0 18px;">${steps}</ul></div>
+          <div style="margin-top:8px;"><b>3. Từ vựng gợi ý (Due vocab + collocation):</b><ul style="margin:4px 0 0 18px;">${vocabs}</ul></div>
+          <div style="margin-top:8px;"><b>4. Linking words nên dùng:</b> <div class="row" style="margin-top:4px;">${links}</div></div>
+          <div style="margin-top:8px;"><b>5. Ngữ pháp nên áp dụng:</b><ul style="margin:4px 0 0 18px;">${grs}</ul></div>
+        </div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`;
+      }
+    }
+
+    async function upgradeWritingToTargetBand() {
+      const essay = norm(document.getElementById("wEssay").value);
+      if (!essay) return toast("Nhập bài viết trước.");
+      const task = norm(document.getElementById("wTaskName").value) || "Writing Task 2";
+      const topic = norm(document.getElementById("wTopic").value) || "General";
+      const targetBand = norm(document.getElementById("wTargetBand").value) || "6.5";
+      const dueVocab = getDailyQueueWords().map(w => w.word).join(", ") || "không có";
+      const out = document.getElementById("wBandUpgradeOut");
+      out.innerHTML = `<div class="badge warn">⏳ Đang viết lại bài theo đúng chuẩn Band ${escHtml(targetBand)}...</div>`;
+      const prompt = `Giám khảo IELTS. Hãy viết lại bài dưới đây sao cho ĐÚNG mức IELTS Band ${targetBand} (không quá dễ, không quá khó hơn band ${targetBand}), bám sát đề bài, lồng ghép tự nhiên các từ dueVocab nếu hợp ngữ cảnh. Trả về JSON:
+{"target_band":"${targetBand}","upgraded_paragraph":"đoạn văn tiếng Anh 4-6 câu đúng Band ${targetBand}","key_changes":["3-4 điểm đã nâng cấp so với bài gốc bằng tiếng Việt"]}.
+Đề: ${task}. Chủ đề: ${topic}. Due vocab: ${dueVocab}. Bài gốc: ${essay}`;
+      try {
+        const d = await callGeminiJson(prompt);
+        const changes = (d.key_changes || []).map(c => `<li>${escHtml(c)}</li>`).join("");
+        out.innerHTML = `<div class="card" style="background:#f0fdfa;border:1.5px solid #99f6e4;">
+          <div class="row between"><b>✨ Bản viết lại theo Band ${escHtml(d.target_band || targetBand)}</b><button class="chip" onclick="document.getElementById('wBandUpgradeOut').innerHTML=''">Đóng</button></div>
+          <div style="margin-top:8px;font-size:15px;line-height:1.6;">${escHtml(d.upgraded_paragraph || "")}</div>
+          ${changes ? `<div style="margin-top:8px;"><b>Điểm đã nâng cấp để đạt Band ${escHtml(targetBand)}:</b><ul style="margin:4px 0 0 18px;">${changes}</ul></div>` : ""}
+        </div>`;
+      } catch (e) {
+        out.innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`;
+      }
+    }
+
     async function gradeWriting() {
       const essay = norm(document.getElementById("wEssay").value); if (!essay) return toast("Nhập bài Writing.");
       const resBox = document.getElementById("wResult");
-      resBox.innerHTML = `<div class="badge warn">⏳ Đang gửi bài tới Gemini, vui lòng đợi...</div>`;
+      resBox.innerHTML = `<div class="badge warn">⏳ Đang phân tích đề &amp; chấm bài với Gemini, vui lòng đợi...</div>`;
       const task = norm(document.getElementById("wTaskName").value) || "Writing Task 2", topic = norm(document.getElementById("wTopic").value) || "General";
       const dueVocab = getDailyQueueWords().map(w => w.word).join(", ") || "không có";
-      const prompt = `Giám khảo IELTS gắt. Trả về JSON 100% tiếng Việt: {"band_descriptors_summary":"","overall":0,"criteria":{"TR":0,"CC":0,"LR":0,"GRA":0},"criteria_feedback":{"TR":"","CC":"","LR":"","GRA":""},"error_groups":{"Từ vựng ngữ cảnh":[],"Ngữ pháp":[],"Liên kết":[],"Chính tả":[],"Logic":[],"Lạc đề":[]},"sentence_fixes":[{"original":"","fixed":"","why":""}],"upgraded_paragraph":"","logic_audit":"","off_topic":""}. Luật: ${state.rules.join(" | ")}. Due vocab: ${dueVocab}. Đề: ${task}. Chủ đề: ${topic}. Bài: ${essay}`;
+      const prompt = `Giám khảo IELTS gắt. BẮT BUỘC thực hiện bước 0 TRƯỚC khi chấm: tách rõ yêu cầu cốt lõi của đề bài (prompt_analysis), sau đó đối chiếu từng câu trong bài xem câu nào bám đề, câu nào trệch/lạc đề (off_topic) và kiểm tra mạch logic (logic_audit). Trả về JSON 100% tiếng Việt: {"prompt_analysis":"Tách các yêu cầu cốt lõi của đề bài và kiểm tra từng câu có trả lời đúng không","band_descriptors_summary":"","overall":0,"criteria":{"TR":0,"CC":0,"LR":0,"GRA":0},"criteria_feedback":{"TR":"","CC":"","LR":"","GRA":""},"error_groups":{"Từ vựng ngữ cảnh":[],"Ngữ pháp":[],"Liên kết":[],"Chính tả":[],"Logic":[],"Lạc đề":[]},"sentence_fixes":[{"original":"","fixed":"","why":""}],"upgraded_paragraph":"","logic_audit":"Đánh giá tính logic và mạch lập luận giữa các câu","off_topic":"Chỉ rõ câu/ý nào lạc đề hoặc trệch yêu cầu đề bài; nếu bám sát thì ghi rõ vì sao"}. Luật: ${state.rules.join(" | ")}. Due vocab: ${dueVocab}. Đề: ${task}. Chủ đề: ${topic}. Bài: ${essay}`;
       try { const raw = await callGeminiJson(prompt); lastGradingData.writing = { ...raw, meta: { task, topic, dueVocab } }; renderReport("wResult", lastGradingData.writing, "writing"); }
       catch (e) { resBox.innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`; }
     }
     async function gradeSpeaking() {
       const tr = norm(document.getElementById("sTranscript").value); if (!tr) return toast("Nhập transcript.");
       const resBox = document.getElementById("sResult");
-      resBox.innerHTML = `<div class="badge warn">⏳ Đang gửi bài tới Gemini, vui lòng đợi...</div>`;
+      resBox.innerHTML = `<div class="badge warn">⏳ Đang phân tích đề &amp; chấm bài với Gemini, vui lòng đợi...</div>`;
       const task = norm(document.getElementById("sTaskName").value) || "Speaking", topic = norm(document.getElementById("sPrompt").value) || "General";
       const dueVocab = getDailyQueueWords().map(w => w.word).join(", ") || "không có";
-      const prompt = `Giám khảo IELTS Speaking gắt. Trả về JSON 100% tiếng Việt: {"band_descriptors_summary":"","overall":0,"criteria":{"TR":0,"CC":0,"LR":0,"GRA":0},"criteria_feedback":{"TR":"","CC":"","LR":"","GRA":""},"error_groups":{"Từ vựng ngữ cảnh":[],"Ngữ pháp":[],"Liên kết":[],"Chính tả":[],"Logic":[],"Lạc đề":[]},"sentence_fixes":[{"original":"","fixed":"","why":""}],"upgraded_paragraph":"","logic_audit":"","off_topic":""}. Luật: ${state.rules.join(" | ")}. Due vocab: ${dueVocab}. Đề: ${task}. Câu hỏi: ${topic}. Transcript: ${tr}`;
+      const prompt = `Giám khảo IELTS Speaking gắt. BẮT BUỘC thực hiện bước 0 TRƯỚC khi chấm: tách rõ yêu cầu cốt lõi của câu hỏi (prompt_analysis), sau đó đối chiếu từng câu xem câu nào bám đề, câu nào lạc đề (off_topic) và kiểm tra logic (logic_audit). Trả về JSON 100% tiếng Việt: {"prompt_analysis":"","band_descriptors_summary":"","overall":0,"criteria":{"TR":0,"CC":0,"LR":0,"GRA":0},"criteria_feedback":{"TR":"","CC":"","LR":"","GRA":""},"error_groups":{"Từ vựng ngữ cảnh":[],"Ngữ pháp":[],"Liên kết":[],"Chính tả":[],"Logic":[],"Lạc đề":[]},"sentence_fixes":[{"original":"","fixed":"","why":""}],"upgraded_paragraph":"","logic_audit":"","off_topic":""}. Luật: ${state.rules.join(" | ")}. Due vocab: ${dueVocab}. Đề: ${task}. Câu hỏi: ${topic}. Transcript: ${tr}`;
       try { const raw = await callGeminiJson(prompt); lastGradingData.speaking = { ...raw, meta: { task, topic, dueVocab } }; renderReport("sResult", lastGradingData.speaking, "speaking"); }
       catch (e) { resBox.innerHTML = `<div class="badge bad">${escHtml(e.message)}</div>`; }
     }
@@ -1043,11 +1117,17 @@
         const items = d.error_groups?.[g] || [];
         return `<div class="err-group"><b>${escHtml(g)}</b> <span class="badge">${items.length}</span>${items.length ? `<ul>${items.map(x => `<li>${escHtml(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul>` : `<div class="muted">Không có lỗi.</div>`}</div>`;
       }).join("");
-      document.getElementById(targetId).innerHTML = `<div class="card"><div><span class="badge ok">Overall ${Number(d.overall || 0).toFixed(1)}</span> <b>${escHtml(d.meta?.task || "")}</b> · Due vocab: <b>${escHtml(d.meta?.dueVocab || "")}</b></div>
-        <div class="muted" style="margin-top:6px;"><b>1. 4 Tiêu chí (TRƯỚC):</b> ${escHtml(d.band_descriptors_summary || "")}</div>
+      const bandUpgradeBtn = skill === "writing" ? `<button class="ok" style="margin-left:auto;" onclick="upgradeWritingToTargetBand()">✨ Nâng cấp lên Band ${escHtml(document.getElementById('wTargetBand')?.value || '6.5')}</button>` : "";
+      document.getElementById(targetId).innerHTML = `<div class="card"><div class="row"><div><span class="badge ok">Overall ${Number(d.overall || 0).toFixed(1)}</span> <b>${escHtml(d.meta?.task || "")}</b> · Due vocab: <b>${escHtml(d.meta?.dueVocab || "")}</b></div>${bandUpgradeBtn}</div>
+        ${d.prompt_analysis ? `<div class="card" style="background:#eef2ff;margin-top:8px;padding:10px 12px;"><b>0. Phân tích yêu cầu đề bài:</b><div class="muted" style="margin-top:4px;">${escHtml(d.prompt_analysis)}</div></div>` : ""}
+        <div class="muted" style="margin-top:8px;"><b>1. 4 Tiêu chí (TRƯỚC):</b> ${escHtml(d.band_descriptors_summary || "")}</div>
         <div class="grid-4" style="margin-top:8px;">${["TR","CC","LR","GRA"].map(k => `<div class="card" style="padding:10px;margin:0;"><b>${k}: ${Number(c[k]||0).toFixed(1)}</b><div class="muted">${escHtml(d.criteria_feedback?.[k] || "")}</div></div>`).join("")}</div>
+        ${(d.off_topic || d.logic_audit) ? `<div class="grid-2" style="margin-top:10px;">
+          <div class="card" style="background:#fef2f2;border-color:#fecaca;margin:0;padding:10px 12px;"><b>🎯 Bám đề / Lạc đề (off_topic):</b><div class="muted" style="margin-top:4px;color:#7f1d1d;">${escHtml(d.off_topic || "Không có ghi chú.")}</div></div>
+          <div class="card" style="background:#fffbeb;border-color:#fde68a;margin:0;padding:10px 12px;"><b>🔗 Kiểm tra Logic (logic_audit):</b><div class="muted" style="margin-top:4px;color:#78350f;">${escHtml(d.logic_audit || "Không có ghi chú.")}</div></div>
+        </div>` : ""}
         <div style="margin-top:10px;"><b>2. 6 Nhóm lỗi (SAU 4 tiêu chí):</b><div class="row" style="margin:6px 0;"><button class="chip ${activeErrorFilter==="ALL"?"used":""}" onclick="activeErrorFilter='ALL';renderReport('${targetId}',lastGradingData['${skill}'],'${skill}')">Tất cả</button>${ERROR_GROUPS.map(g => `<button class="chip ${activeErrorFilter===g?"used":""}" onclick="activeErrorFilter='${g}';renderReport('${targetId}',lastGradingData['${skill}'],'${skill}')">${g}</button>`).join("")}</div>${errHtml}</div>
-        ${d.upgraded_paragraph ? `<div class="card" style="background:#f0fdfa;"><b>Bản nâng cấp:</b> ${escHtml(d.upgraded_paragraph)}</div>` : ""}
+        ${d.upgraded_paragraph ? `<div class="card" style="background:#f0fdfa;"><b>Bản nâng cấp gợi ý:</b> ${escHtml(d.upgraded_paragraph)}</div>` : ""}
       </div>`;
     }
 
@@ -1171,7 +1251,7 @@
         && isCorruptText("gi??ng")
         && formatInitialLengthHint("ubiquitous").startsWith("U")
         && auditSentenceContext("she always make the bed everyday", { word: "every day", ant: "" }).grammar.length > 0;
-      document.getElementById("selfTestOut").innerHTML = `<div class="badge ${ok?"ok":"bad"}">${ok?"Self-test OK (v17.2)":"Self-test FAIL"}</div>`;
+      document.getElementById("selfTestOut").innerHTML = `<div class="badge ${ok?"ok":"bad"}">${ok?"Self-test OK (v17.3)":"Self-test FAIL"}</div>`;
     }
 
     document.getElementById("wEssay")?.addEventListener("input", renderWritingChips);
