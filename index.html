@@ -1521,7 +1521,7 @@ function renderWordsTable() {
   const s = getAllSets().find(x => x.id === document.getElementById('viewSetSelect').value); if (!s) return;
   document.getElementById('currentViewingSetTitle').textContent = `[${s.folderName}] ${s.name}`;
   document.getElementById('wordsTableBody').innerHTML = s.words.map((w,i) => {
-    const safeWord = w.word.replace(/'/g, "\\'");
+    const safeWord = w.word.replace(/'/g, "\'");
     return `<tr>
       <td>
         <b>${w.word}</b>
@@ -1610,11 +1610,27 @@ function renderStudyCard() {
     </div>`;
   } else if (currentStudyLevel === 2) {
     const opts = shuffleArray([w, ...shuffleArray(getAllWords().filter(x=>x.id!==w.id)).slice(0,3)]);
-    stage.innerHTML = `<span class="pill">Cấp 2: Nối định nghĩa</span><p style="font-size:1.05rem;margin:10px 0;padding:12px;background:#eef2ff;border-radius:10px;"><b>"${w.en||w.vi}"</b></p><div id="l2O"></div><div id="l2F"></div>`;
+    const posBadge = w.pos ? `<span class="pill amber" style="margin-left:6px;">${w.pos}</span>` : '';
+    stage.innerHTML = `<span class="pill">Cấp 2: Nối định nghĩa</span>${posBadge}<p style="font-size:1.05rem;margin:10px 0;padding:12px;background:#eef2ff;border-radius:10px;"><b>"${w.en||w.vi}"</b></p><div id="l2O"></div><div id="l2F"></div>`;
     opts.forEach(o => { const b = document.createElement('button'); b.className='option-btn'; b.textContent=o.word; b.onclick=()=>{ if(o.id===w.id){b.classList.add('correct');markWordLevelDone(w.id,'l2');document.getElementById('l2F').innerHTML=`<div class="feedback-box ok">✅ Chính xác! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`;}else{b.classList.add('wrong');} }; document.getElementById('l2O').appendChild(b); });
   } else if (currentStudyLevel === 3) {
     const hint = w.word[0] + '_'.repeat(Math.max(1, w.word.length-1));
-    stage.innerHTML = `<span class="pill">Cấp 3: Spelling từ đơn</span><p style="margin:10px 0;"><b>${w.vi}</b> — ${w.en||''}</p><span class="pill amber">Gợi ý: ${hint}</span><input type="text" id="l3In" style="margin-top:10px;" placeholder="Gõ chính xác từ..." /><button class="btn btn-primary" onclick="const v=document.getElementById('l3In').value.trim().toLowerCase();if(v==='${w.word.toLowerCase().replace(/'/g,"\\'")}'){markWordLevelDone('${w.id}','l3');document.getElementById('l3F').innerHTML='<div class=\\'feedback-box ok\\'>✅ Đúng! <button class=\\'btn btn-success btn-sm\\' onclick=\\'nextStudyWord()\\'>Tiếp →</button></div>';}else{document.getElementById('l3F').innerHTML='<div class=\\'feedback-box err\\'>❌ Sai! Đáp án: <b>${safeWord}</b></div>';}">Kiểm tra</button><div id="l3F"></div>`;
+    const posBadge = w.pos ? `<span class="pill amber" style="margin-left:6px;">${w.pos}</span>` : '';
+    stage.innerHTML = `<span class="pill">Cấp 3: Spelling từ đơn</span>${posBadge}<p style="margin:10px 0;"><b>${w.vi}</b> — ${w.en||''}</p><span class="pill amber">Gợi ý: ${hint}</span><input type="text" id="l3In" style="margin-top:10px;" placeholder="Gõ chính xác từ..." /><button class="btn btn-primary" id="l3Btn" onclick="checkLevel3('${w.id}','${safeWord}')">Kiểm tra</button><div id="l3F"></div>`;
+    const inp = document.getElementById('l3In');
+    if (inp) {
+      inp.focus();
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (inp.dataset.checked === '1') {
+            nextStudyWord();
+          } else {
+            checkLevel3(w.id, w.word);
+          }
+        }
+      });
+    }
   } else if (currentStudyLevel === 4) {
     const ex = w.example || `In modern life, ${w.word} plays an important role.`;
     const masked = ex.replace(new RegExp(w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), '______');
@@ -1623,7 +1639,21 @@ function renderStudyCard() {
       stage.innerHTML = `<span class="pill">Cấp 4: MCQ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><div id="l4O"></div><div id="l4F"></div>`;
       opts.forEach(o => { const b=document.createElement('button'); b.className='option-btn'; b.textContent=o.word; b.onclick=()=>{ if(o.id===w.id){b.classList.add('correct');markWordLevelDone(w.id,'l4');document.getElementById('l4F').innerHTML=`<div class="feedback-box ok">✅ Chính xác! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`;}else{b.classList.add('wrong');} }; document.getElementById('l4O').appendChild(b); });
     } else {
-      stage.innerHTML = `<span class="pill amber">Cấp 4: Điền từ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><p class="muted">Gợi ý: ${w.vi}</p><input type="text" id="l4In" placeholder="Điền từ..." /><button class="btn btn-primary" onclick="const v=document.getElementById('l4In').value.trim().toLowerCase();if(v==='${w.word.toLowerCase().replace(/'/g,"\\'")}'){markWordLevelDone('${w.id}','l4');document.getElementById('l4F').innerHTML='<div class=\\'feedback-box ok\\'>✅ Đúng! <button class=\\'btn btn-success btn-sm\\' onclick=\\'nextStudyWord()\\'>Tiếp →</button></div>';}else{document.getElementById('l4F').innerHTML='<div class=\\'feedback-box err\\'>❌ Đáp án: <b>${safeWord}</b></div>';}">Kiểm tra</button><div id="l4F"></div>`;
+      stage.innerHTML = `<span class="pill amber">Cấp 4: Điền từ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><p class="muted">Gợi ý: ${w.vi}</p><input type="text" id="l4In" placeholder="Điền từ..." /><button class="btn btn-primary" id="l4Btn" onclick="checkLevel4('${w.id}','${safeWord}')">Kiểm tra</button><div id="l4F"></div>`;
+      const inp = document.getElementById('l4In');
+      if (inp) {
+        inp.focus();
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (inp.dataset.checked === '1') {
+              nextStudyWord();
+            } else {
+              checkLevel4(w.id, w.word);
+            }
+          }
+        });
+      }
     }
   } else if (currentStudyLevel === 5) {
     const types = [];
@@ -1638,6 +1668,50 @@ function renderStudyCard() {
     opts.forEach(o => { const b=document.createElement('button'); b.className='option-btn'; b.textContent=o; b.onclick=()=>{ if(o.toLowerCase()===q.val.toLowerCase()){b.classList.add('correct');markWordLevelDone(w.id,'l5');document.getElementById('l5F').innerHTML=`<div class="feedback-box ok">✅ Chính xác! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`;}else{b.classList.add('wrong');} }; document.getElementById('l5O').appendChild(b); });
   } else {
     stage.innerHTML = `<span class="pill">Cấp 6: Viết 1 câu + Check 25 chuyên đề</span><p style="margin:10px 0;">Từ bắt buộc: <span class="word-chip green">${w.word}</span> (${w.vi})</p><textarea id="l6In" rows="3" placeholder="Viết 1 câu hoàn chỉnh..."></textarea><button class="btn btn-primary" onclick="checkLevel6('${w.id}','${safeWord}')">🔍 Kiểm tra nghiêm ngặt</button><div id="l6F"></div>`;
+    const inp = document.getElementById('l6In');
+    if (inp) {
+      inp.focus();
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (inp.dataset.passed === '1') {
+            nextStudyWord();
+          } else {
+            checkLevel6(w.id, w.word);
+          }
+        }
+      });
+    }
+  }
+}
+function checkLevel3(wordId, expectedWord) {
+  const inp = document.getElementById('l3In');
+  const fb = document.getElementById('l3F');
+  if (!inp || !fb) return;
+  const v = inp.value.trim().toLowerCase();
+  const exp = String(expectedWord || '').toLowerCase();
+  if (v === exp) {
+    inp.dataset.checked = '1';
+    markWordLevelDone(wordId, 'l3');
+    fb.innerHTML = `<div class="feedback-box ok">✅ Đúng! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp → (Enter)</button></div>`;
+  } else {
+    inp.dataset.checked = '0';
+    fb.innerHTML = `<div class="feedback-box err">❌ Sai! Đáp án: <b>${expectedWord}</b> · <button class="btn btn-outline btn-sm" onclick="nextStudyWord()">Chuyển câu → (Enter)</button></div>`;
+  }
+}
+function checkLevel4(wordId, expectedWord) {
+  const inp = document.getElementById('l4In');
+  const fb = document.getElementById('l4F');
+  if (!inp || !fb) return;
+  const v = inp.value.trim().toLowerCase();
+  const exp = String(expectedWord || '').toLowerCase();
+  if (v === exp) {
+    inp.dataset.checked = '1';
+    markWordLevelDone(wordId, 'l4');
+    fb.innerHTML = `<div class="feedback-box ok">✅ Đúng! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp → (Enter)</button></div>`;
+  } else {
+    inp.dataset.checked = '0';
+    fb.innerHTML = `<div class="feedback-box err">❌ Đáp án: <b>${expectedWord}</b> · <button class="btn btn-outline btn-sm" onclick="nextStudyWord()">Chuyển câu → (Enter)</button></div>`;
   }
 }
 function localGrammarCheck(sentence, targetWord) {
@@ -1663,7 +1737,8 @@ function localGrammarCheck(sentence, targetWord) {
   return errors;
 }
 async function checkLevel6(wordId, targetWord) {
-  const sent = document.getElementById('l6In').value;
+  const inp = document.getElementById('l6In');
+  const sent = inp ? inp.value : '';
   const fb = document.getElementById('l6F');
   const errs = localGrammarCheck(sent, targetWord);
   let html = errs.length ? `<div class="feedback-box err"><b>🔍 Lỗi (25 chuyên đề nội bộ):</b><ul style="margin:6px 0 0 18px;">${errs.map(e=>`<li><b>[${e.type}]</b> ${e.msg}</li>`).join('')}</ul></div>` : '';
@@ -1671,7 +1746,11 @@ async function checkLevel6(wordId, targetWord) {
     const ai = await callGeminiText(`Kiểm tra khắt khe câu tiếng Anh (từ bắt buộc: "${targetWord}") theo sách 25 Chuyên đề Ngữ pháp: "${sent}". Soi kỹ chia động từ, hòa hợp S-V, thì, a/an/the, OSASCOMP, dấu câu, viết hoa, chính tả. Trả lời tiếng Việt ngắn gọn.`);
     html += `<div class="feedback-box info" style="white-space:pre-wrap;">${ai}</div>`;
   } catch (e) {}
-  if (!errs.length) { markWordLevelDone(wordId,'l6'); html += `<div class="feedback-box ok">✅ Hoàn thành Cấp 6! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp →</button></div>`; }
+  if (!errs.length) {
+    if (inp) inp.dataset.passed = '1';
+    markWordLevelDone(wordId,'l6');
+    html += `<div class="feedback-box ok">✅ Hoàn thành Cấp 6! <button class="btn btn-success btn-sm" onclick="nextStudyWord()">Tiếp → (Enter)</button></div>`;
+  }
   fb.innerHTML = html;
 }
 function renderSamplesList() {
@@ -1685,6 +1764,32 @@ function saveSettings() {
   cachedWorkingModels = null;
   saveState(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!';
 }
+
+// Phím Enter hỗ trợ tự động chuyển câu ở Cấp 1, 2, 4 (MCQ), 5 (MCQ) khi đang ở tab 6 Cấp
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const studyPane = document.getElementById('tab-study');
+  if (!studyPane || !studyPane.classList.contains('active')) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (currentStudyLevel === 1) {
+    e.preventDefault();
+    const rev = document.getElementById('fcRev');
+    if (rev && rev.style.display === 'none') {
+      rev.style.display = 'block';
+    } else {
+      const w = currentStudyList[currentStudyIndex];
+      if (w) markWordLevelDone(w.id, 'l1');
+      nextStudyWord();
+    }
+  } else if (currentStudyLevel === 2 || currentStudyLevel === 4 || currentStudyLevel === 5) {
+    const nextBtn = document.querySelector('#studyStage .feedback-box.ok button');
+    if (nextBtn) {
+      e.preventDefault();
+      nextBtn.click();
+    }
+  }
+});
 
 syncDefaultIpa(); ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips();
 </script>
