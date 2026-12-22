@@ -1060,7 +1060,6 @@ QUY TẮC PHẠT KHẮT KHE CHO MOCHIIELTS PRO:
 - Nếu bài nói quá ngắn, chỉ trả lời 1-2 câu đơn ngắn, lặp từ cơ bản, không có mệnh đề phụ hoặc không phát triển ý -> KHÔNG ĐƯỢC chấm FC >= 6.0 hay GRA >= 5.5 (FC trần 4.0-5.0, LR trần 4.0-4.5, GRA trần 4.0-5.0).
 - Overall = trung bình cộng 4 tiêu chí (FC, LR, GRA, PR) làm tròn đến 0.5 gần nhất. TUYỆT ĐỐI KHÔNG bơm điểm ảo.`;
 
-
 function renderOutlineUI(containerId, band, data) {
   const el = document.getElementById(containerId);
   el.style.display = 'block';
@@ -1666,7 +1665,7 @@ function renderWordsTable() {
   const s = getAllSets().find(x => x.id === document.getElementById('viewSetSelect').value); if (!s) return;
   document.getElementById('currentViewingSetTitle').textContent = `[${s.folderName}] ${s.name}`;
   document.getElementById('wordsTableBody').innerHTML = s.words.map((w,i) => {
-    const safeWord = w.word.replace(/'/g, "\'");
+    const safeWord = w.word.replace(/'/g, "\\'");
     return `<tr>
       <td>
         <b>${w.word}</b>
