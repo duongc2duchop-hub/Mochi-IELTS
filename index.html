@@ -1333,7 +1333,20 @@ function renderFoldersAndSets() {
   document.getElementById('activeFolderTitle').textContent = activeF.name;
   const sCont = document.getElementById('setCardsContainer'); sCont.innerHTML = '';
   activeF.sets.forEach(s => {
-    sCont.innerHTML += `<div class="card" style="margin:0;background:#f8fafc;"><h3>${s.name}</h3><p class="muted">${s.words.length} từ vựng</p><div class="flex" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="studySpecificSet('${s.id}')">🔀 Ôn SET này</button><button class="btn btn-outline btn-sm" onclick="document.getElementById('viewSetSelect').value='${s.id}';renderWordsTable();">Xem từ</button></div></div>`;
+    sCont.innerHTML += `<div class="card" style="margin:0;background:#f8fafc;">
+      <div class="flex between" style="align-items:flex-start;gap:6px;">
+        <h3 style="margin:0;">${s.name}</h3>
+        <div class="flex" style="gap:4px;">
+          <button class="btn btn-outline btn-xs" title="Đổi tên SET" onclick="renameSet('${activeF.id}','${s.id}')">✏️</button>
+          <button class="btn btn-danger btn-xs" title="Xóa SET" onclick="deleteSet('${activeF.id}','${s.id}')">🗑️</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:4px;">${s.words.length} từ vựng</p>
+      <div class="flex" style="margin-top:8px;">
+        <button class="btn btn-primary btn-sm" onclick="studySpecificSet('${s.id}')">🔀 Ôn SET này</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('viewSetSelect').value='${s.id}';renderWordsTable();">Xem từ</button>
+      </div>
+    </div>`;
   });
   const addSel = document.getElementById('addWordSetSelect');
   const viewSel = document.getElementById('viewSetSelect');
@@ -1380,6 +1393,27 @@ function createNewSet() {
   const f = state.folders.find(x => x.id === state.activeFolderId); f.sets.push({ id: 'set_' + Date.now(), name, words: [] });
   document.getElementById('newSetName').value = ''; document.getElementById('addSetForm').style.display = 'none';
   saveState(); renderFoldersAndSets();
+}
+function renameSet(folderId, setId) {
+  const f = state.folders.find(x => x.id === folderId) || state.folders.find(x => x.id === state.activeFolderId);
+  if (!f) return;
+  const s = f.sets.find(x => x.id === setId);
+  if (!s) return;
+  const newName = prompt('Nhập tên mới cho SET:', s.name);
+  if (newName && newName.trim()) {
+    s.name = newName.trim();
+    saveState();
+    renderFoldersAndSets();
+  }
+}
+function deleteSet(folderId, setId) {
+  const f = state.folders.find(x => x.id === folderId) || state.folders.find(x => x.id === state.activeFolderId);
+  if (!f) return;
+  const s = f.sets.find(x => x.id === setId);
+  if (!s || !confirm(`Xóa SET "${s.name}" và toàn bộ ${s.words.length} từ vựng bên trong?`)) return;
+  f.sets = f.sets.filter(x => x.id !== setId);
+  saveState();
+  renderFoldersAndSets();
 }
 function addWordToSet() {
   const setId = document.getElementById('addWordSetSelect').value;
@@ -1499,7 +1533,7 @@ function renderWordsTable() {
   const s = getAllSets().find(x => x.id === document.getElementById('viewSetSelect').value); if (!s) return;
   document.getElementById('currentViewingSetTitle').textContent = `[${s.folderName}] ${s.name}`;
   document.getElementById('wordsTableBody').innerHTML = s.words.map((w,i) => {
-    const safeWord = w.word.replace(/'/g, "\'");
+    const safeWord = w.word.replace(/'/g, "\\'");
     return `<tr>
       <td>
         <b>${w.word}</b>
