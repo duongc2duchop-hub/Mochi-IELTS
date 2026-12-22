@@ -537,6 +537,11 @@
       </div>
 
       <div class="flex" style="margin-bottom:10px;">
+        <select id="wTaskType" class="band-select-inline" title="Loại bài Writing">
+          <option value="task2" selected>Task 2 / Essay (TR)</option>
+          <option value="task1_academic">Task 1 Academic (TA)</option>
+          <option value="task1_gt">Task 1 General Training (TA)</option>
+        </select>
         <button class="btn btn-soft-indigo" onclick="generateWritingOutline()">🧠 Tạo dàn bài (AI)</button>
         <div class="flex" style="gap:6px;background:#f8fafc;border:1px solid var(--border);padding:3px 8px;border-radius:10px;">
           <span style="font-size:0.84rem;font-weight:700;">Band mục tiêu:</span>
@@ -955,110 +960,91 @@ async function callGeminiCore(promptText, wantJSON = false) {
 async function callGeminiJSON(promptText) { return callGeminiCore(promptText, true); }
 async function callGeminiText(promptText) { return callGeminiCore(promptText, false); }
 
-// ===================== STRICT IELTS BAND DESCRIPTORS (UPDATED MAY 2023) =====================
+// ===================== STRICT IELTS BAND DESCRIPTORS (FROM ATTACHED PDFs) =====================
 const IELTS_WRITING_RUBRIC_STRICT = `
-BỘ TIÊU CHÍ CHẤM IELTS WRITING CHÍNH THỨC (Updated May 2023) — CHẾ ĐỘ KHẮT KHE:
+BỘ TIÊU CHÍ CHẤM IELTS WRITING CHÍNH THỨC (Updated May 2023 — ielts_writing_band_descriptors_2.pdf) — CHẾ ĐỘ KHẮT KHE:
 Nguyên tắc bắt buộc từ IELTS.org: "A script must fully fit the positive features of the descriptor at a particular level. Bolded text indicates negative features that will limit a rating."
-(Thí sinh CHỈ được nhận điểm ở một band nếu đáp ứng ĐẦY ĐỦ các đặc điểm tích cực của band đó. Chỉ cần có 1 đặc điểm tiêu cực ở mức thấp hơn sẽ kéo trần điểm xuống.)
+(Thí sinh CHỈ được nhận điểm ở một band nếu đáp ứng ĐẦY ĐỦ các đặc điểm tích cực của band đó. Đặc điểm in đậm/tiêu cực ở mức thấp hơn sẽ giới hạn trần điểm. Bài <= 20 từ bị xếp Band 1.)
 
-1. TR (Task Response - Task 2 / Academic Paragraph):
+A. WRITING TASK 1 (Task Achievement — TA / CC / LR / GRA):
+- Band 9: All requirements fully & appropriately satisfied (extremely rare lapses); message followed effortlessly; cohesion rarely attracts attention, skilful paragraphing; full flexibility & precise vocabulary; wide range of structures & punctuation with full flexibility/control.
+- Band 8: All requirements appropriately, relevantly & sufficiently covered (Academic: key features skilfully selected/highlighted/illustrated; GT: all bullet points clearly presented & illustrated/extended); logical sequencing & well-managed cohesion; wide resource, skilful uncommon/idiomatic items; majority of sentences error-free.
+- Band 7: Requirements covered (Academic: clear overview, data categorised, main trends/differences identified; GT: clear purpose, consistent tone); clear progression, cohesive devices flexible with minor inaccuracies/over-under use; some less common/idiomatic items; variety of complex structures, error-free sentences frequent.
+- Band 6: Requirements focused & appropriate format (Academic: relevant overview attempted, data/figures used; GT: purpose generally clear); generally coherent, cohesion may be faulty/mechanical; adequate resource, restricted range/precision; mix of simple & complex with limited flexibility.
+- Band 5: Generally addresses task; format/details may be inadequate or mechanical; evident but not wholly logical organisation; limited/repetitive vocabulary, noticeable errors; limited/repetitive structures, complex sentences faulty.
+- Band 4: Attempt to address task (few key features/bullet points, tangential/irrelevant); not coherently arranged; basic/repetitive vocabulary; rare subordinate clauses, frequent errors impeding meaning.
+- Band 3/2/1: Off-topic/misunderstood, no logical organisation, inadequate resource/errors predominate; <= 20 words = Band 1.
+
+B. WRITING TASK 2 (Task Response — TR / CC / LR / GRA):
 - Band 9: Prompt appropriately addressed & explored in depth; clear, fully developed position; ideas relevant, fully extended & well supported.
-- Band 8: Prompt appropriately & sufficiently addressed; clear, well-developed position; ideas relevant, well extended & supported.
-- Band 7: Main parts appropriately addressed; clear & developed position; main ideas extended/supported (minor over-generalisation possible).
-- Band 6: Main parts addressed (unevenly); position relevant but conclusions unclear/repetitive; some ideas insufficiently developed.
+- Band 8: Prompt appropriately & sufficiently addressed; clear, well-developed position; ideas relevant, well extended & supported (occasional omissions/lapses).
+- Band 7: Main parts appropriately addressed; clear & developed position; main ideas extended/supported (possible over-generalisation or lack of focus/precision).
+- Band 6: Main parts addressed (unevenly); position relevant but conclusions may be unclear/unjustified/repetitive; some ideas insufficiently developed.
 - Band 5: Main parts incompletely addressed; development not always clear; limited ideas, insufficiently developed, or irrelevant detail; some repetition.
 - Band 4: Prompt tackled in a minimal way or tangential; position hard to find; main ideas difficult to identify, lack relevance/clarity/support; large parts repetitive.
-- Band 3: No part adequately addressed or misunderstood; no relevant position; few ideas, barely related.
-- Band 2: No position; glimpses of 1-2 undeveloped ideas. (<=20 words = Band 1).
+- Band 3/2/1: No part adequately addressed/misunderstood; no relevant position; few/undeveloped ideas; <= 20 words = Band 1.
 
-2. CC (Coherence & Cohesion):
-- Band 9: Effortless to follow; cohesion rarely attracts attention; skillful paragraphing.
-- Band 8: Followed with ease; logically sequenced; cohesion well managed.
-- Band 7: Logically organised, clear progression; range of cohesive devices (reference/substitution) used flexibly with minor inaccuracies.
-- Band 6: Generally coherent with clear overall progression; cohesive devices used to some good effect but may be faulty/mechanical due to misuse/overuse/omission.
-- Band 5: Organisation evident but not wholly logical; lack of overall progression; sentences not fluently linked; limited/overuse of cohesive devices; repetitive referencing.
-- Band 4: Ideas NOT arranged coherently, no clear progression; basic cohesive devices inaccurate/repetitive; lack of referencing.
-- Band 3: No apparent logical organisation; minimal sequencers/cohesive devices.
-
-3. LR (Lexical Resource):
-- Band 9: Full flexibility & precise use; wide range accurately & appropriately with sophisticated control; extremely rare minor errors.
-- Band 8: Wide resource fluently & flexibly used; skilful use of uncommon/idiomatic items.
-- Band 7: Sufficient to allow flexibility & precision; some less common/idiomatic items; awareness of style & collocation; few errors.
-- Band 6: Generally adequate; meaning clear despite restricted range or lack of precision; some spelling/word-formation errors not impeding communication.
-- Band 5: Limited, minimally adequate; simple vocabulary accurately used but little variation; frequent lapses in appropriacy, frequent simplifications/repetitions; noticeable spelling/word-formation errors.
-- Band 4: Limited & inadequate; basic vocabulary used repetitively; inappropriate chunks/memorised phrases; errors may impede meaning.
-- Band 3: Inadequate (possibly underlength); over-dependence on input; errors predominate and severely impede meaning.
-
-4. GRA (Grammatical Range & Accuracy):
-- Band 9: Wide range with full flexibility & control; punctuation/grammar appropriate throughout; extremely rare minor errors.
-- Band 8: Wide range flexibly & accurately used; majority of sentences error-free; well-managed punctuation.
-- Band 7: Variety of complex structures with flexibility & accuracy; error-free sentences frequent; few persistent errors.
-- Band 6: Mix of simple and complex sentence forms, limited flexibility; complex structures less accurate than simple ones; errors rarely impede communication.
-- Band 5: Limited & repetitive range; complex sentences attempted but tend to be faulty; greatest accuracy on simple sentences; frequent grammatical errors, faulty punctuation.
-- Band 4: Very limited range; subordinate clauses rare & simple sentences predominate; frequent errors may impede meaning; faulty/inadequate punctuation.
-- Band 3: Sentence forms attempted but errors predominate and prevent most meaning.
+C. CC, LR, GRA (Dùng chung Task 1 & Task 2):
+- CC: Band 9 (effortless/skilful paragraphing) -> Band 8 (logically sequenced) -> Band 7 (clear progression, minor reference/substitution lapses) -> Band 6 (generally coherent, faulty/mechanical cohesion) -> Band 5 (not wholly logical, limited/overuse) -> Band 4 (no clear progression, inaccurate/repetitive).
+- LR: Band 9 (full flexibility/precise) -> Band 8 (wide resource, uncommon/idiomatic) -> Band 7 (sufficient flexibility, awareness of style/collocation) -> Band 6 (generally adequate, restricted/imprecise) -> Band 5 (limited/repetitive, frequent lapses) -> Band 4 (limited/inadequate, memorised chunks).
+- GRA: Band 9 (full flexibility/control) -> Band 8 (majority error-free) -> Band 7 (frequent error-free sentences, complex structures) -> Band 6 (mix simple/complex, limited flexibility) -> Band 5 (limited/repetitive, faulty complex) -> Band 4 (subordinate clauses rare, simple sentences predominate).
 
 QUY TẮC PHẠT KHẮT KHE CHO MOCHIIELTS PRO:
 - PHẢI kiểm tra từng từ trong "Due vocab bắt buộc". Nếu thiếu BẤT KỲ từ nào trong bài, ghi rõ vào prompt_analysis, errors.vocab, errors.off_topic và HẠ TRỰC TIẾP điểm LR tối thiểu 0.5–1.0 band.
-- Nếu bài viết chỉ là liệt kê các câu đơn ngắn (vd: "I use my phone. I also check..."), không có mệnh đề phụ/câu phức, lặp từ cơ bản -> KHÔNG ĐƯỢC chấm TR >= 6.0 hay GRA >= 5.5 (GRA trần 4.5-5.0, CC trần 4.5-5.0, LR trần 4.0-4.5, TR trần 4.0-5.0).
-- Overall = trung bình cộng của 4 tiêu chí (TR, CC, LR, GRA) làm tròn đến 0.5 gần nhất (ví dụ: 4.375 -> 4.5, 4.25 -> 4.5, 4.125 -> 4.0). TUYỆT ĐỐI KHÔNG tự ý nâng điểm.
+- Nếu bài viết chỉ là liệt kê các câu đơn ngắn (vd: "I use my phone. I also check..."), không có mệnh đề phụ/câu phức, lặp từ cơ bản -> KHÔNG ĐƯỢC chấm TR/TA >= 6.0 hay GRA >= 5.5 (GRA trần 4.5-5.0, CC trần 4.5-5.0, LR trần 4.0-4.5, TR/TA trần 4.0-5.0).
+- Overall = trung bình cộng của 4 tiêu chí làm tròn đến 0.5 gần nhất. TUYỆT ĐỐI KHÔNG tự ý nâng điểm.
 `;
 
 const IELTS_SPEAKING_RUBRIC_STRICT = `
-BỘ TIÊU CHÍ CHẤM IELTS SPEAKING CHÍNH THỨC (IELTS.org Band Descriptors) — CHẾ ĐỘ KHẮT KHE TUYỆT ĐỐI:
-Nguyên tắc bắt buộc (Notes from IELTS.org):
-(i) "A candidate must fully fit the positive features of the descriptor at a particular level." (Thí sinh CHỈ được nhận điểm ở một band nếu đáp ứng ĐẦY ĐỦ tất cả đặc điểm tích cực của band đó. Có bất kỳ đặc điểm yếu/tiêu cực ở mức thấp hơn phải kéo điểm xuống.)
-(ii) "A candidate will be rated on their average performance across all parts of the test."
+BỘ TIÊU CHÍ CHẤM IELTS SPEAKING CHÍNH THỨC (ielts_speaking_band_descriptors_2.pdf) — CHẾ ĐỘ KHẮT KHE TUYỆT ĐỐI:
+Ghi chú bắt buộc:
+(i) A candidate must fully fit the positive features of the descriptor at a particular level.
+(ii) A candidate will be rated on their average performance across all parts of the test.
 
 1. FC (Fluency and coherence):
-- Band 9: Fluent with only very occasional repetition or self-correction. Hesitation only to prepare content, not to find words/grammar. Speech situationally appropriate, cohesive features fully acceptable. Topic development fully coherent and appropriately extended.
-- Band 8: Fluent with only very occasional repetition or self-correction. Hesitation may occasionally be used to find words/grammar, mostly content related. Topic development coherent, appropriate and relevant.
-- Band 7: Able to keep going and readily produce long turns without noticeable effort. Some hesitation, repetition and/or self-correction mid-sentence (accessing language), not affecting coherence. Flexible use of spoken discourse markers, connectives and cohesive features.
-- Band 6: Able to keep going and demonstrates willingness to produce long turns. Coherence may be lost at times as a result of hesitation, repetition and/or self-correction. Uses a range of spoken discourse markers, connectives and cohesive features though not always appropriately.
-- Band 5: Usually able to keep going, but relies on repetition and self-correction and/or slow speech. Hesitations often associated with mid-sentence searches for fairly basic lexis and grammar. Overuse of certain discourse markers, connectives and other cohesive features. More complex speech usually causes disfluency.
-- Band 4: Unable to keep going without noticeable pauses. Speech may be slow with frequent repetition. Often self-corrects. Can link simple sentences but often with repetitious use of connectives. Some breakdowns in coherence.
-- Band 3: Frequent, sometimes long, pauses while searching for words. Limited ability to link simple sentences and go beyond simple responses. Frequently unable to convey basic message.
-- Band 2: Lengthy pauses before nearly every word. Isolated words recognisable but virtually no communicative significance.
-- Band 1: Essentially none. Speech totally incoherent.
+- Band 9: Fluent with only very occasional repetition or self-correction; hesitation only to prepare content; situationally appropriate; fully coherent & extended.
+- Band 8: Fluent with only very occasional repetition/self-correction; hesitation mostly content-related; coherent, appropriate & relevant.
+- Band 7: Able to keep going & readily produce long turns without noticeable effort; mid-sentence hesitation/repetition/self-correction does not affect coherence; flexible spoken discourse markers.
+- Band 6: Willingness to produce long turns; coherence may be lost at times due to hesitation/repetition/self-correction; discourse markers not always appropriate.
+- Band 5: Usually able to keep going, relies on repetition/self-correction/slow speech; mid-sentence searches for basic lexis/grammar; overuse of discourse markers; complex speech causes disfluency.
+- Band 4: Unable to keep going without noticeable pauses; slow/frequent repetition/self-correction; links simple sentences with repetitious connectives; breakdowns in coherence.
+- Band 3: Frequent, sometimes long pauses; limited ability beyond simple responses; frequently unable to convey basic message.
+- Band 2: Lengthy pauses before nearly every word; isolated words/memorised utterances; virtually no communicative significance.
+- Band 1: Essentially none; totally incoherent. (0: Does not attend).
 
 2. LR (Lexical resource):
-- Band 9: Total flexibility and precise use in all contexts. Sustained use of accurate and idiomatic language.
-- Band 8: Wide resource, readily and flexibly used to discuss all topics and convey precise meaning. Skilful use of less common and idiomatic items despite occasional inaccuracies in word choice and collocation. Effective use of paraphrase.
-- Band 7: Resource flexibly used to discuss a variety of topics. Some ability to use less common and idiomatic items, awareness of style and collocation though inappropriacies occur. Effective use of paraphrase.
-- Band 6: Resource sufficient to discuss topics at length. Vocabulary use may be inappropriate but meaning is clear. Generally able to paraphrase successfully.
-- Band 5: Resource sufficient to discuss familiar and unfamiliar topics but limited flexibility. Attempts paraphrase but not always with success.
-- Band 4: Resource sufficient for familiar topics but only basic meaning on unfamiliar topics. Frequent inappropriacies and errors in word choice. Rarely attempts paraphrase.
-- Band 3: Resource limited to simple vocabulary used primarily to convey personal information. Vocabulary inadequate for unfamiliar topics.
-- Band 2: Very limited resource. Isolated words or memorised utterances.
-- Band 1: No resource bar a few isolated words. No communication possible.
+- Band 9: Total flexibility & precise use in all contexts; sustained accurate & idiomatic language.
+- Band 8: Wide resource, readily & flexibly used; skilful less common/idiomatic items; effective paraphrase.
+- Band 7: Resource flexibly used across topics; some less common/idiomatic items, awareness of style/collocation; effective paraphrase.
+- Band 6: Sufficient to discuss at length; meaning clear despite inappropriacies; generally able to paraphrase.
+- Band 5: Sufficient for familiar/unfamiliar topics with limited flexibility; paraphrase attempts not always successful.
+- Band 4: Sufficient for familiar topics, only basic meaning on unfamiliar topics; frequent inappropriacies; rarely attempts paraphrase.
+- Band 3/2/1: Limited to simple vocabulary / isolated words / no resource.
 
 3. GRA (Grammatical range and accuracy):
-- Band 9: Structures are precise and accurate at all times, apart from 'mistakes' characteristic of native speaker speech.
-- Band 8: Wide range of structures, flexibly used. The majority of sentences are error free. Occasional inappropriacies and non-systematic errors occur. A few basic errors may persist.
-- Band 7: A range of structures flexibly used. Error-free sentences are frequent. Both simple and complex sentences used effectively despite some errors. A few basic errors persist.
-- Band 6: Produces a mix of short and complex sentence forms and a variety of structures with limited flexibility. Though errors frequently occur in complex structures, these rarely impede communication.
-- Band 5: Basic sentence forms fairly well controlled for accuracy. Complex structures attempted but limited in range, nearly always contain errors and may lead to need for reformulation.
-- Band 4: Can produce basic sentence forms and some short utterances error-free. Subordinate clauses are rare and, overall, turns are short, structures are repetitive and errors are frequent.
-- Band 3: Basic sentence forms attempted but grammatical errors are numerous except in apparently memorised utterances.
-- Band 2: No evidence of basic sentence forms.
-- Band 1: No rateable language unless memorised.
+- Band 9: Precise & accurate at all times except native-like slips.
+- Band 8: Wide range, flexibly used; majority error-free; occasional non-systematic errors.
+- Band 7: Range flexibly used; frequent error-free sentences; simple & complex effective despite a few persistent errors.
+- Band 6: Mix of short & complex forms, limited flexibility; errors in complex structures rarely impede communication.
+- Band 5: Basic forms fairly well controlled; complex structures limited/faulty, often need reformulation.
+- Band 4: Basic forms/short utterances error-free; subordinate clauses rare, short/repetitive turns, frequent errors.
+- Band 3/2/1: Numerous errors except memorised utterances / no basic sentence forms / no rateable language.
 
 4. PR (Pronunciation — ƯỚC LƯỢNG TỪ TRANSCRIPT):
-- Band 9: Full range of phonological features, flexible connected speech sustained throughout, effortlessly understood, accent has no effect.
-- Band 8: Wide range of phonological features, appropriate rhythm, flexible stress/intonation across long utterances despite occasional lapses, easily understood.
-- Band 7: Displays all positive features of band 6 and some of band 8.
-- Band 6: Range of phonological features with variable control; chunking generally appropriate but rhythm affected by lack of stress-timing; some effective stress/intonation not sustained; occasional mispronunciations; generally understood without much effort.
-- Band 5: Displays all positive features of band 4 and some of band 6.
-- Band 4: Limited range of acceptable features; frequent lapses in rhythm; limited control of intonation/stress; frequent mispronunciations causing lack of clarity; understanding requires effort.
-- Band 3: Displays some features of band 2 and some of band 4.
-- Band 2: Few acceptable phonological features; overall problems impair connected speech; mainly mispronounced, often unintelligible.
-- Band 1: Occasional individual words recognisable, no overall meaning, unintelligible.
+- Band 9: Full range of phonological features; connected speech sustained; effortlessly understood; accent has no effect.
+- Band 8: Wide range; appropriate rhythm; flexible stress/intonation across long utterances; easily understood; minimal accent effect.
+- Band 7: All positive features of Band 6 & some of Band 8.
+- Band 6: Variable control; chunking generally appropriate, rhythm may lack stress-timing/rapid rate; intonation/stress not sustained; generally understood without much effort.
+- Band 5: All positive features of Band 4 & some of Band 6.
+- Band 4: Limited range; frequent rhythm lapses; limited intonation/stress; frequent mispronunciations; understanding requires effort.
+- Band 3/2/1: Mixed adjacent bands / mainly mispronounced / unintelligible.
 LƯU Ý BẮT BUỘC: Vì đầu vào là văn bản (transcript), PR chỉ đánh giá mức độ dự đoán/rủi ro phát âm (trọng âm từ đa âm tiết, âm cuối -s/-ed, nối âm, ngữ điệu câu) dựa trên vốn từ xuất hiện trong transcript. PHẢI ghi rõ "(Ước lượng từ transcript)" trong nhận xét PR.
 
 QUY TẮC PHẠT KHẮT KHE CHO MOCHIIELTS PRO:
 - Kiểm tra Due vocab bắt buộc: nếu thiếu BẤT KỲ từ nào trong bài nói, ghi rõ vào prompt_analysis, errors.vocab, errors.off_topic và HẠ TRỰC TIẾP điểm LR tối thiểu 0.5–1.0 band.
 - Nếu bài nói quá ngắn, chỉ trả lời 1-2 câu đơn ngắn, lặp từ cơ bản, không có mệnh đề phụ hoặc không phát triển ý -> KHÔNG ĐƯỢC chấm FC >= 6.0 hay GRA >= 5.5 (FC trần 4.0-5.0, LR trần 4.0-4.5, GRA trần 4.0-5.0).
-- Overall = trung bình cộng 4 tiêu chí (FC, LR, GRA, PR) làm tròn đến 0.5 gần nhất. TUYỆT ĐỐI KHÔNG bơm điểm ảo.`;
+- Overall = trung bình cộng 4 tiêu chí (FC, LR, GRA, PR) làm tròn đến 0.5 gần nhất. TUYỆT ĐỐI KHÔNG bơm điểm ảo.
+`;
 
 function renderOutlineUI(containerId, band, data) {
   const el = document.getElementById(containerId);
@@ -1098,6 +1084,8 @@ function renderStructuredFeedbackUI(containerId, result, mode, targetWords, acti
   const upgradeFn = mode === 'writing' ? 'upgradeWritingOnly()' : 'upgradeSpeakingOnly()';
   const bandId = mode === 'writing' ? 'wTargetBand' : 'spTargetBand';
   const targetBand = document.getElementById(bandId).value;
+  const taskType = document.getElementById('wTaskType')?.value || 'task2';
+  const writingLabel = taskType === 'task1_academic' ? 'Writing Task 1 (Academic)' : (taskType === 'task1_gt' ? 'Writing Task 1 (GT)' : 'Writing Task 2');
 
   const filterButtons = [
     `<button class="filter-pill ${activeFilter==='all'?'active':''}" onclick="filterErrors('${containerId}','${mode}','all')">Tất cả</button>`,
@@ -1117,7 +1105,7 @@ function renderStructuredFeedbackUI(containerId, result, mode, targetWords, acti
       <div class="result-header">
         <div>
           <span class="overall-badge">Overall ${result.overall || '—'}</span>
-          <b>${mode === 'writing' ? 'Writing Task 2' : 'Speaking Part ' + currentSpeakingPart}</b>
+          <b>${mode === 'writing' ? writingLabel : 'Speaking Part ' + currentSpeakingPart}</b>
           <span class="muted">· Due vocab: <b>${targetWords.join(', ')}</b></span>
         </div>
         <button class="btn btn-mint btn-sm" onclick="${upgradeFn}">✨ Nâng cấp lên Band ${targetBand}</button>
@@ -1180,11 +1168,12 @@ function updateWritingCount() {
 async function generateWritingOutline() {
   const promptText = document.getElementById('wPrompt').value.trim();
   const band = document.getElementById('wTargetBand').value;
+  const taskType = document.getElementById('wTaskType')?.value || 'task2';
   const box = document.getElementById('wOutlineContainer');
   box.style.display = 'block';
   box.innerHTML = `<span class="pill amber">⏳ Đang phân tích đề & tạo dàn bài Band ${band}...</span>`;
   try {
-    const data = await callGeminiJSON(`Bạn là giám khảo IELTS Writing. Trả về JSON (TIẾNG VIỆT) tạo dàn bài cho đề: "${promptText}" ở mục tiêu Band ${band}, lồng ghép tự nhiên: ${writingTargetWords.join(', ')}.
+    const data = await callGeminiJSON(`Bạn là giám khảo IELTS Writing (${taskType}). Trả về JSON (TIẾNG VIỆT) tạo dàn bài cho đề: "${promptText}" ở mục tiêu Band ${band}, lồng ghép tự nhiên: ${writingTargetWords.join(', ')}.
 Schema JSON bắt buộc:
 {
   "analysis": "Phân tích yêu cầu đề bài để tránh lạc đề",
@@ -1202,13 +1191,15 @@ async function gradeWritingAI() {
   const promptText = document.getElementById('wPrompt').value.trim();
   const essay = document.getElementById('wEssayInput').value.trim();
   const band = document.getElementById('wTargetBand').value;
+  const taskType = document.getElementById('wTaskType')?.value || 'task2';
+  const firstCode = taskType === 'task2' ? 'TR' : 'TA';
   if (essay.split(/\s+/).length < 5) return alert('Hãy viết ít nhất 1 câu!');
   const st = document.getElementById('wStatusMsg');
-  st.innerHTML = `<span class="pill amber">⏳ Đang chấm nghiêm ngặt theo IELTS Band Descriptors (May 2023)...</span>`;
+  st.innerHTML = `<span class="pill amber">⏳ Đang chấm nghiêm ngặt theo IELTS Band Descriptors (May 2023 · ${taskType})...</span>`;
   state.skillDoneDates[getTodayStr()] = true; saveState();
   try {
     const data = await callGeminiJSON(`${IELTS_WRITING_RUBRIC_STRICT}
-Chấm bài viết sau bằng TIẾNG VIỆT FULL.
+Chấm bài viết (${taskType}) sau bằng TIẾNG VIỆT FULL.
 Đề bài: ${promptText}
 Due vocab bắt buộc: ${writingTargetWords.join(', ')}
 Bài viết của học viên: ${essay}
@@ -1220,7 +1211,7 @@ Trả về JSON đúng schema:
   "prompt_analysis": "phân tích yêu cầu cốt lõi của đề bài + liệt kê rõ từ nào trong due vocab ĐÃ CÓ và từ nào BỊ THIẾU",
   "criteria_summary": "tóm tắt ngắn nhận xét 4 tiêu chí theo đúng Band Descriptors May 2023",
   "criteria": [
-    {"code":"TR","score":"","comment":"nhận xét tiếng Việt khắt khe theo descriptor"},
+    {"code":"${firstCode}","score":"","comment":"nhận xét tiếng Việt khắt khe theo descriptor ${firstCode}"},
     {"code":"CC","score":"","comment":"nhận xét tiếng Việt khắt khe theo descriptor"},
     {"code":"LR","score":"","comment":"nhận xét tiếng Việt khắt khe, nêu rõ lỗi thiếu due vocab nếu có"},
     {"code":"GRA","score":"","comment":"nhận xét tiếng Việt khắt khe, chỉ rõ câu đơn/phức & lỗi"}
