@@ -1062,32 +1062,134 @@ function buildClozeVariants(word = '') {
 
   return [...variants].sort((a, b) => b.length - a.length);
 }
-function maskSentenceForMCQ(example = '', word = '') {
-  const sentence = String(example || '').trim();
-  if (!sentence) return { prompt: '______', masked: false };
+function stripLeadingAuxFromTarget(phrase = '', precedingText = '') {
+  let p = String(phrase || '').trim();
+  const prev = String(precedingText || '').trim();
+  if (!p) return p;
 
-  const fillers = '(?:a|an|the|my|your|his|her|its|our|their|this|that|these|those|some|any|very|quite|rather|more|most|strong|great|deep|high|low|clear|major|minor)';
-  const variants = buildClozeVariants(word);
-
-  for (const variant of variants) {
-    const tokens = variant.split(/\s+/).filter(Boolean).map(t => escapeRegex(t));
-    if (!tokens.length) continue;
-
-    // Khớp cụm cho phép 0–2 từ đệm ở giữa
-    const flexPattern = tokens.join(`(?:\\s+${fillers}){0,2}\\s+`);
-    const regex = new RegExp(`(?<!\\w)${flexPattern}(?!\\w)`, 'i');
-    if (regex.test(sentence)) {
-      return {
-        prompt: sentence.replace(regex, '______'),
-        masked: true
-      };
+  // Nếu câu trước chỗ trống đã có sẵn động từ to-be (am/is/are/was/were/been/be) thì bỏ "be " đầu cụm
+  if (/\b(am|is|are|was|were|been|be)\s*$/i.test(prev)) {
+    p = p.replace(/^be\s+/i, '').trim();
+  }
+  // Nếu câu trước chỗ trống đã có động từ/giới từ trùng phần đầu cụm (vd: "came into" + "come into inheritance" -> "inheritance")
+  const pTokens = p.split(/\s+/);
+  if (pTokens.length > 1 && prev) {
+    const prevWords = prev.toLowerCase().match(/[a-z']+/g) || [];
+    const lastPrev = prevWords[prevWords.length - 1] || '';
+    const firstP = pTokens[0].toLowerCase().replace(/[^a-z']/g, '');
+    const stemsMatch =
+      lastPrev === firstP ||
+      (firstP === 'come' && /^(come|comes|came|coming)$/.test(lastPrev)) ||
+      (firstP === 'have' && /^(have|has|had|having)$/.test(lastPrev)) ||
+      (firstP === 'go' && /^(go|goes|went|going)$/.test(lastPrev)) ||
+      (firstP === 'get' && /^(get|gets|got|getting)$/.test(lastPrev)) ||
+      (firstP === 'take' && /^(take|takes|took|taking)$/.test(lastPrev)) ||
+      (firstP === 'make' && /^(make|makes|made|making)$/.test(lastPrev));
+    if (stemsMatch) {
+      let cutIdx = 1;
+      // Nếu từ thứ 2 là giới từ/trợ từ cũng đã xuất hiện ngay trước đó (vd: "into")
+      if (pTokens.length > 2 && prevWords.length >= 2) {
+        const secondP = pTokens[1].toLowerCase().replace(/[^a-z']/g, '');
+        if (/^(in|on|at|to|for|from|with|into|onto|of|off|up|out)$/.test(secondP) && prevWords.includes(secondP)) {
+          cutIdx = 2;
+        }
+      }
+      p = pTokens.slice(cutIdx).join(' ').trim();
     }
   }
+  return p || String(phrase || '').trim();
+}
 
-  // Fallback mới: KHÔNG BAO GIỜ in nguyên câu gốc nữa
+function maskSentenceForMCQ(example = '', word = '', fallbackMeta = {}) {
+  const rawSentence = String(example || '').trim();
+  const variants = buildClozeVariants(word);
+
+  const tryMask = (sentence) => {
+    const s = String(sentence || '').trim();
+    if (!s) return null;
+
+    // 1. Khớp cụm từ/từ chính xác (có cho phép 0–2 từ đệm giữa các token)
+    const fillers = '(?:a|an|the|my|your|his|her|its|our|their|this|that|these|those|some|any|very|quite|rather|more|most|strong|great|deep|high|low|clear|major|minor)';
+    for (const variant of variants) {
+      const tokens = variant.split(/\s+/).filter(Boolean).map(t => escapeRegex(t));
+      if (!tokens.length) continue;
+      const flexPattern = tokens.join(`(?:\\s+${fillers}){0,2}\\s+`);
+      const regex = new RegExp(`(?<!\\w)${flexPattern}(?!\\w)`, 'i');
+      const m = s.match(regex);
+      if (m) {
+        const idx = m.index ?? 0;
+        const prefix = s.slice(0, idx);
+        const matchedText = m[0];
+        let replacement = '______';
+        let offset = 0;
+
+        // Nếu khớp dính liền "be + adj/adv..." mà trước đó đã có to-be
+        if (/\b(am|is|are|was|were|been|be)\s*$/i.test(prefix) && /^be\s+/i.test(matchedText)) {
+          const beMatch = matchedText.match(/^be\s+/i);
+          offset = beMatch ? beMatch[0].length : 0;
+        }
+        const masked = s.slice(0, idx + offset) + replacement + s.slice(idx + matchedText.length);
+        const expectedAnswer = stripLeadingAuxFromTarget(word, s.slice(0, idx + offset));
+        return { prompt: masked, masked: true, expectedAnswer };
+      }
+    }
+
+    // 2. Khớp biến thể chia động từ / số nhiều (ví dụ: pursue -> pursued/pursuing, have -> has/had)
+    const stemVariants = variants.map(v => {
+      const parts = v.split(/\s+/).filter(Boolean);
+      if (!parts.length) return '';
+      const head = escapeRegex(parts[0]).replace(/(e|y)$/i, '(?:e|ed|ing|s|es|ied)?');
+      const tail = parts.slice(1).map(p => escapeRegex(p)).join('\\s+');
+      return tail ? `${head}(?:\\w*)?\\s+${tail}` : `${head}(?:\\w*)?`;
+    }).filter(Boolean);
+
+    for (const pat of stemVariants) {
+      const regex = new RegExp(`(?<!\\w)${pat}(?!\\w)`, 'i');
+      const m = s.match(regex);
+      if (m) {
+        const idx = m.index ?? 0;
+        const matchedText = m[0];
+        const masked = s.slice(0, idx) + '______' + s.slice(idx + matchedText.length);
+        const expectedAnswer = stripLeadingAuxFromTarget(word, s.slice(0, idx));
+        return { prompt: masked, masked: true, expectedAnswer };
+      }
+    }
+
+    // 3. Nếu câu ví dụ có chứa ít nhất 1 từ khóa dài >= 4 ký tự của cụm mục tiêu thì đục từ đó
+    const longestTok = variants
+      .flatMap(v => v.split(/\s+/))
+      .filter(t => t.replace(/[^a-zA-Z]/g, '').length >= 4)
+      .sort((a, b) => b.length - a.length)[0];
+    if (longestTok) {
+      const tokRegex = new RegExp(`(?<!\\w)${escapeRegex(longestTok)}(?:\\w*)?(?!\\w)`, 'i');
+      const m = s.match(tokRegex);
+      if (m) {
+        const idx = m.index ?? 0;
+        const matchedText = m[0];
+        const masked = s.slice(0, idx) + '______' + s.slice(idx + matchedText.length);
+        const expectedAnswer = stripLeadingAuxFromTarget(word, s.slice(0, idx));
+        return { prompt: masked, masked: true, expectedAnswer };
+      }
+    }
+    return null;
+  };
+
+  const maskedFromExample = tryMask(rawSentence);
+  if (maskedFromExample) return maskedFromExample;
+
+  const hint = fallbackMeta.en || fallbackMeta.vi || fallbackMeta.collocation || '';
+  if (hint) {
+    return {
+      prompt: `In context (${hint}), ______ is the most appropriate choice.`,
+      masked: false,
+      expectedAnswer: word
+    };
+  }
+
   return {
-    prompt: '______ (Chọn cụm từ phù hợp với nghĩa trong câu này)',
-    masked: false
+    prompt: `In this sentence, ______ best fits the meaning of the target phrase${fallbackMeta.pos ? ` (${fallbackMeta.pos})` : ''}.`,
+    masked: false,
+    expectedAnswer: word
   };
 }
 
@@ -1650,13 +1752,16 @@ function renderStudyCard() {
     }
   } else if (currentStudyLevel === 4) {
     const ex = w.example || `In modern life, ${w.word} plays an important role.`;
-    const { prompt: masked } = maskSentenceForMCQ(ex, w.word);
+    const { prompt: masked, expectedAnswer } = maskSentenceForMCQ(ex, w.word, { en: w.en, vi: w.vi, pos: w.pos, collocation: w.collocation });
+    const answerForBlank = expectedAnswer || w.word;
+    const safeAnswer = String(answerForBlank).replace(/'/g, "\\'");
     if (currentStudyIndex % 2 === 0) {
       const opts = shuffleArray([w, ...shuffleArray(getAllWords().filter(x => x.id !== w.id)).slice(0, 3)]);
       stage.innerHTML = `<span class="pill">Cấp 4: MCQ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><div id="l4O"></div><div id="l4F"></div>`;
       opts.forEach(o => {
         const b = document.createElement('button');
-        b.className = 'option-btn'; b.textContent = o.word;
+        const optLabel = o.id === w.id ? answerForBlank : o.word;
+        b.className = 'option-btn'; b.textContent = optLabel;
         b.onclick = () => {
           if (o.id === w.id) {
             b.classList.add('correct'); markWordLevelDone(w.id, 'l4'); reviewWordSR(w.id, 'good');
@@ -1666,7 +1771,7 @@ function renderStudyCard() {
         document.getElementById('l4O').appendChild(b);
       });
     } else {
-      stage.innerHTML = `<span class="pill amber">Cấp 4: Điền từ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><p class="muted">Gợi ý: ${w.vi}</p><input type="text" id="l4In" placeholder="Điền từ..." /><button class="btn btn-primary" id="l4Btn" onclick="checkLevel4('${w.id}','${safeWord}')">Kiểm tra</button><div id="l4F"></div>`;
+      stage.innerHTML = `<span class="pill amber">Cấp 4: Điền từ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><p class="muted">Gợi ý: ${w.vi}</p><input type="text" id="l4In" placeholder="Điền từ..." /><button class="btn btn-primary" id="l4Btn" onclick="checkLevel4('${w.id}','${safeAnswer}')">Kiểm tra</button><div id="l4F"></div>`;
       const inp = document.getElementById('l4In');
       if (inp) {
         inp.focus();
@@ -1674,7 +1779,7 @@ function renderStudyCard() {
           if (e.key === 'Enter') {
             e.preventDefault();
             if (inp.dataset.checked === '1') nextStudyWord();
-            else checkLevel4(w.id, w.word);
+            else checkLevel4(w.id, answerForBlank);
           }
         });
       }
