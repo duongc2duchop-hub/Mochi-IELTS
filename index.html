@@ -1034,7 +1034,7 @@ async function callGeminiCore(promptText, wantJSON = false) {
 async function callGeminiJSON(promptText) { return callGeminiCore(promptText, true); }
 async function callGeminiText(promptText) { return callGeminiCore(promptText, false); }
 
-// ===================== CLOZE / MCQ MASKING (FIX LEVEL 4 LEAK) =====================
+// ===================== CLOZE / MCQ MASKING (FIXED) =====================
 function escapeRegex(str = '') {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -1045,10 +1045,21 @@ function buildClozeVariants(word = '') {
     .filter(Boolean);
 
   const variants = new Set(rawParts.length ? rawParts : [String(word).trim()]);
+
   for (const part of [...variants]) {
-    const cleaned = part.replace(/^(show|reveal|make|do|have|take|give)\s+/i, '').trim();
-    if (cleaned && cleaned.length >= 3) variants.add(cleaned);
+    // 1. Bỏ tiền tố động từ chung (show / reveal...)
+    const noVerb = part.replace(/^(show|reveal|make|do|have|take|give|get|be)\s+/i, '').trim();
+    if (noVerb && noVerb.length >= 3) variants.add(noVerb);
+
+    // 2. Bỏ mạo từ / từ sở hữu ở đầu cụm (a / an / the / her / his / one's...)
+    const noDet = part.replace(/^(a|an|the|my|your|his|her|its|our|their|some|any|one's|someone's)\s+/i, '').trim();
+    if (noDet && noDet.length >= 3) variants.add(noDet);
+
+    // 3. Bỏ cả động từ chung lẫn mạo từ
+    const noBoth = noVerb.replace(/^(a|an|the|my|your|his|her|its|our|their|some|any|one's|someone's)\s+/i, '').trim();
+    if (noBoth && noBoth.length >= 3) variants.add(noBoth);
   }
+
   return [...variants].sort((a, b) => b.length - a.length);
 }
 function maskSentenceForMCQ(example = '', word = '') {
@@ -1059,12 +1070,10 @@ function maskSentenceForMCQ(example = '', word = '') {
   const variants = buildClozeVariants(word);
 
   for (const variant of variants) {
-    const tokens = variant
-      .split(/\s+/)
-      .filter(Boolean)
-      .map(t => escapeRegex(t));
+    const tokens = variant.split(/\s+/).filter(Boolean).map(t => escapeRegex(t));
     if (!tokens.length) continue;
 
+    // Khớp cụm cho phép 0–2 từ đệm ở giữa
     const flexPattern = tokens.join(`(?:\\s+${fillers}){0,2}\\s+`);
     const regex = new RegExp(`(?<!\\w)${flexPattern}(?!\\w)`, 'i');
     if (regex.test(sentence)) {
@@ -1075,14 +1084,9 @@ function maskSentenceForMCQ(example = '', word = '') {
     }
   }
 
-  const firstLetters = String(word || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map(w => `${w[0]}___`)
-    .join(' ');
-
+  // Fallback mới: KHÔNG BAO GIỜ in nguyên câu gốc nữa
   return {
-    prompt: `${sentence}  [Gợi ý: ${firstLetters || '______'}]`,
+    prompt: '______ (Chọn cụm từ phù hợp với nghĩa trong câu này)',
     masked: false
   };
 }
