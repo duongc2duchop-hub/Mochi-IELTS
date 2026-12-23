@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MochiIELTS Pro v18.1 Full v5.2 — Strict IELTS Band Descriptors (May 2023) · Folder/Set · SR · Excel Import · Audio UK/US</title>
+  <title>MochiIELTS Pro v18.2 Full v5.3 — Strict IELTS Band Descriptors (May 2023) · Folder/Set · SR · Excel Import · Audio UK/US</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -389,7 +389,7 @@
 <header class="topbar">
   <div class="brand">
     <span>MochiIELTS Pro</span>
-    <span class="ver">v18.1 Full v5.2</span>
+    <span class="ver">v18.2 Full v5.3</span>
   </div>
   <div class="nav-group">
     <button class="nav-btn active" onclick="switchTab('dashboard', this)">Trang chủ</button>
@@ -1977,7 +1977,11 @@ function renderSamplesList() {
 }
 function saveSettings() { state.apiKey = document.getElementById('apiKeyInput').value.trim(); state.model = document.getElementById('modelSelect').value; cachedWorkingModels = null; saveState(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!'; }
 let autoPushTimer = null;
+let autoPullTimer = null;
 let isApplyingRemoteState = false;
+let isSyncingNow = false;
+let pendingLocalMutation = false;
+let lastLocalMutationAt = 0;
 
 function buildSyncEndpointUrl(rawUrl, token) {
   const clean = String(rawUrl || '').trim();
@@ -1991,6 +1995,93 @@ function updateCloudRevBadge() {
   if (badge) badge.textContent = `rev: ${Number(state.cloudRev || 0)}`;
 }
 
+function mergeFoldersSmart(localFolders = [], remoteFolders = []) {
+  const map = new Map();
+  const cloneFolder = (f) => ({
+    ...f,
+    sets: (f.sets || []).map(s => ({ ...s, words: [...(s.words || [])] }))
+  });
+  (remoteFolders || []).forEach(rf => map.set(rf.id, cloneFolder(rf)));
+  (localFolders || []).forEach(lf => {
+    if (!map.has(lf.id)) {
+      map.set(lf.id, cloneFolder(lf));
+      return;
+    }
+    const target = map.get(lf.id);
+    target.name = lf.name || target.name;
+    const setMap = new Map((target.sets || []).map(s => [s.id, { ...s, words: [...(s.words || [])] }]));
+    (lf.sets || []).forEach(ls => {
+      if (!setMap.has(ls.id)) {
+        setMap.set(ls.id, { ...ls, words: [...(ls.words || [])] });
+        return;
+      }
+      const ts = setMap.get(ls.id);
+      ts.name = ls.name || ts.name;
+      const wordMap = new Map((ts.words || []).map(w => [w.id, w]));
+      (ls.words || []).forEach(lw => wordMap.set(lw.id, lw));
+      ts.words = Array.from(wordMap.values());
+    });
+    target.sets = Array.from(setMap.values());
+  });
+  return Array.from(map.values());
+}
+
+function mergeStateSmart(localState, remoteData) {
+  const mergedFolders = mergeFoldersSmart(localState.folders, remoteData.folders);
+  const mergedSr = { ...(remoteData.sr || {}), ...(localState.sr || {}) };
+  const mergedSkillDone = { ...(remoteData.skillDoneDates || {}), ...(localState.skillDoneDates || {}) };
+  const mergedHistory = { ...(remoteData.history || {}), ...(localState.history || {}) };
+
+  const localDaily = localState.daily || {};
+  const remoteDaily = remoteData.daily || {};
+  const sameDay = localDaily.date && localDaily.date === remoteDaily.date;
+  const mergedProgress = {};
+  const allProgKeys = new Set([
+    ...Object.keys(sameDay ? (remoteDaily.progress || {}) : {}),
+    ...Object.keys(sameDay ? (localDaily.progress || {}) : {})
+  ]);
+  allProgKeys.forEach(k => {
+    const lp = (localDaily.progress || {})[k] || {};
+    const rp = (remoteDaily.progress || {})[k] || {};
+    mergedProgress[k] = {
+      l1: !!(lp.l1 || rp.l1),
+      l2: !!(lp.l2 || rp.l2),
+      l3: !!(lp.l3 || rp.l3),
+      l4: !!(lp.l4 || rp.l4),
+      l5: !!(lp.l5 || rp.l5),
+      l6: !!(lp.l6 || rp.l6)
+    };
+  });
+  const mergedDaily = sameDay
+    ? {
+        date: localDaily.date,
+        wordIds: Array.from(new Set([...(localDaily.wordIds || []), ...(remoteDaily.wordIds || [])])).slice(0, 20),
+        progress: mergedProgress
+      }
+    : ((remoteDaily.date || '') > (localDaily.date || '') ? remoteDaily : localDaily);
+
+  const sampleMap = new Map();
+  [...(remoteData.samples || []), ...(localState.samples || [])].forEach(s => {
+    const key = `${s.type || ''}|${s.title || ''}|${s.date || ''}|${String(s.text || '').slice(0, 40)}`;
+    sampleMap.set(key, s);
+  });
+
+  return {
+    ...remoteData,
+    ...localState,
+    folders: mergedFolders,
+    activeFolderId: localState.activeFolderId || remoteData.activeFolderId,
+    sr: mergedSr,
+    skillDoneDates: mergedSkillDone,
+    history: mergedHistory,
+    streak: Math.max(Number(localState.streak || 0), Number(remoteData.streak || 0)),
+    daily: mergedDaily,
+    samples: Array.from(sampleMap.values()),
+    apiKey: localState.apiKey || remoteData.apiKey || '',
+    model: localState.model || remoteData.model || 'gemini-2.5-flash'
+  };
+}
+
 function saveSyncUrl() {
   state.syncUrl = (document.getElementById('syncUrlInput')?.value || '').trim();
   state.syncToken = (document.getElementById('syncTokenInput')?.value || '').trim();
@@ -1999,20 +2090,25 @@ function saveSyncUrl() {
   updateCloudRevBadge();
   const msg = document.getElementById('cloudSyncMsg');
   if (msg) msg.textContent = '✅ Đã lưu URL & Token!';
+  if (state.autoSync && state.syncUrl) pullCloudBackup({ silent: true });
 }
 
 function toggleAutoSync() {
   state.autoSync = document.getElementById('autoSyncCheckbox')?.checked !== false;
   saveState();
+  if (state.autoSync && state.syncUrl) startAutoSyncLoop();
+  else stopAutoSyncLoop();
 }
 
 function scheduleAutoCloudPush() {
   if (isApplyingRemoteState || state.autoSync === false) return;
   if (!state.syncUrl) return;
+  pendingLocalMutation = true;
+  lastLocalMutationAt = Date.now();
   clearTimeout(autoPushTimer);
   autoPushTimer = setTimeout(() => {
     pushCloudBackup({ silent: true, retryOnConflict: true });
-  }, 1500);
+  }, 600);
 }
 
 function getSerializableBackupData() {
@@ -2022,6 +2118,7 @@ function getSerializableBackupData() {
 
 async function pullCloudBackup(opts = {}) {
   const silent = !!opts.silent;
+  const forceApply = !!opts.forceApply;
   const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim();
   const token = (document.getElementById('syncTokenInput')?.value ?? state.syncToken ?? '').trim();
   const msg = document.getElementById('cloudSyncMsg');
@@ -2029,9 +2126,10 @@ async function pullCloudBackup(opts = {}) {
     if (!silent) alert('Nhập Sync Endpoint URL trước!');
     return null;
   }
+  if (isSyncingNow && silent) return null;
   state.syncUrl = url;
   state.syncToken = token;
-  if (msg) msg.textContent = '⏳ Đang kéo backup...';
+  if (msg && !silent) msg.textContent = '⏳ Đang kéo backup...';
   try {
     const endpoint = buildSyncEndpointUrl(url, token);
     const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
@@ -2044,18 +2142,29 @@ async function pullCloudBackup(opts = {}) {
       ? remote.data
       : (Array.isArray(remote?.folders) ? remote : null);
 
+    const localRev = Number(state.cloudRev || 0);
+    const hasUnpushedChanges = pendingLocalMutation || (Date.now() - lastLocalMutationAt < 2000);
+
+    if (!forceApply && silent && remoteRev > 0 && remoteRev === localRev && !hasUnpushedChanges) {
+      return remote;
+    }
+
     state.cloudRev = remoteRev;
     updateCloudRevBadge();
 
     if (remoteData) {
       isApplyingRemoteState = true;
-      const keepApiKey = state.apiKey;
-      const keepModel = state.model;
+      const shouldMerge = !forceApply && hasUnpushedChanges;
+      const nextState = shouldMerge
+        ? mergeStateSmart(state, remoteData)
+        : {
+            ...state,
+            ...remoteData,
+            apiKey: remoteData.apiKey || state.apiKey,
+            model: remoteData.model || state.model
+          };
       state = {
-        ...state,
-        ...remoteData,
-        apiKey: remoteData.apiKey || keepApiKey,
-        model: remoteData.model || keepModel,
+        ...nextState,
         syncUrl: url,
         syncToken: token,
         cloudRev: remoteRev,
@@ -2065,15 +2174,20 @@ async function pullCloudBackup(opts = {}) {
       isApplyingRemoteState = false;
       renderDashboard();
       if (document.getElementById('tab-sets')?.classList.contains('active')) renderFoldersAndSets();
-      if (msg) msg.textContent = `✅ Đã kéo backup (rev ${remoteRev})!`;
+      if (msg) msg.textContent = shouldMerge
+        ? `🔄 Đã gộp & đồng bộ (rev ${remoteRev})`
+        : `✅ Đã tự đồng bộ (rev ${remoteRev})`;
+      if (shouldMerge && state.autoSync !== false) {
+        scheduleAutoCloudPush();
+      }
     } else {
       localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
-      if (msg) msg.textContent = `ℹ️ Cloud đang trống (rev ${remoteRev}).`;
+      if (msg && !silent) msg.textContent = `ℹ️ Cloud đang trống (rev ${remoteRev}).`;
     }
     return remote;
   } catch (e) {
     isApplyingRemoteState = false;
-    if (msg) msg.textContent = `❌ Lỗi kéo: ${e.message}`;
+    if (msg && !silent) msg.textContent = `❌ Lỗi kéo: ${e.message}`;
     return null;
   }
 }
@@ -2088,9 +2202,11 @@ async function pushCloudBackup(opts = {}) {
     if (!silent) alert('Nhập Sync Endpoint URL trước!');
     return false;
   }
+  if (isSyncingNow) return false;
+  isSyncingNow = true;
   state.syncUrl = url;
   state.syncToken = token;
-  if (msg) msg.textContent = '⏳ Đang đẩy backup...';
+  if (msg) msg.textContent = silent ? '🔄 Đang tự đồng bộ...' : '⏳ Đang đẩy backup...';
   try {
     const endpoint = buildSyncEndpointUrl(url, token);
     const baseRev = Number(state.cloudRev || 0);
@@ -2104,22 +2220,65 @@ async function pushCloudBackup(opts = {}) {
     const out = await res.json();
     if (out && out.error) {
       if (retryOnConflict && /rev|đồng bộ lại|thay đổi/i.test(String(out.error))) {
-        await pullCloudBackup({ silent: true });
+        isSyncingNow = false;
+        const remote = await pullCloudBackup({ silent: true, forceApply: false });
+        if (remote && remote.data) {
+          isApplyingRemoteState = true;
+          state = { ...mergeStateSmart(state, remote.data), cloudRev: Number(remote.rev || state.cloudRev || 0) };
+          localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
+          isApplyingRemoteState = false;
+        }
         return pushCloudBackup({ silent, retryOnConflict: false });
       }
       throw new Error(out.error);
     }
     const nextRev = Number(out?.rev ?? (baseRev + 1));
     state.cloudRev = nextRev;
+    pendingLocalMutation = false;
     localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
     updateCloudRevBadge();
-    if (msg) msg.textContent = `✅ Đã đẩy backup (rev ${nextRev})!`;
+    if (msg) msg.textContent = `✅ Đã đồng bộ (rev ${nextRev})`;
     return true;
   } catch (e) {
-    if (msg) msg.textContent = `❌ Lỗi đẩy: ${e.message}`;
+    if (msg) msg.textContent = `❌ Lỗi đồng bộ: ${e.message}`;
     return false;
+  } finally {
+    isSyncingNow = false;
   }
 }
+
+function startAutoSyncLoop() {
+  stopAutoSyncLoop();
+  if (state.autoSync === false || !state.syncUrl) return;
+  autoPullTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && !pendingLocalMutation && !isSyncingNow) {
+      pullCloudBackup({ silent: true });
+    }
+  }, 20000);
+}
+
+function stopAutoSyncLoop() {
+  clearInterval(autoPullTimer);
+  autoPullTimer = null;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.autoSync !== false && state.syncUrl) {
+    if (pendingLocalMutation) {
+      pushCloudBackup({ silent: true, retryOnConflict: true });
+    } else {
+      pullCloudBackup({ silent: true });
+    }
+  } else if (document.visibilityState === 'hidden' && pendingLocalMutation && state.autoSync !== false && state.syncUrl) {
+    pushCloudBackup({ silent: true, retryOnConflict: true });
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (state.autoSync !== false && state.syncUrl && !pendingLocalMutation && !isSyncingNow) {
+    pullCloudBackup({ silent: true });
+  }
+});
 
 let spTimerInterval = null, spTimerSeconds = 120;
 function formatTimerSec(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
@@ -2136,7 +2295,7 @@ function toggleSpeakingTimer() {
 function resetSpeakingTimer() { applySpeakingTimerPreset(); }
 
 applySpeakingTimerPreset(); syncDefaultIpa(); ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips(); updateCloudRevBadge();
-if (state.autoSync !== false && state.syncUrl) { pullCloudBackup({ silent: true }); }
+if (state.autoSync !== false && state.syncUrl) { pullCloudBackup({ silent: true, forceApply: true }); startAutoSyncLoop(); }
 </script>
 </body>
 </html>
