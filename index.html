@@ -702,12 +702,18 @@
       <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
       <h3>☁️ Cloud Backup Endpoint (Tùy chọn)</h3>
       <p class="muted">Nếu bạn có endpoint JSON (Google Apps Script / Worker / REST), có thể đẩy/kéo backup ngoài `localStorage`.</p>
-      <label>Sync Endpoint URL:</label>
-      <input type="url" id="syncUrlInput" placeholder="https://..." />
+      <label>Sync Endpoint URL (Google Apps Script Web App):</label>
+      <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label>Sync Token:</label>
+      <input type="password" id="syncTokenInput" placeholder="Nhập TOKEN khớp với Apps Script..." />
       <div class="flex">
-        <button class="btn btn-outline btn-sm" onclick="saveSyncUrl()">Lưu URL</button>
+        <button class="btn btn-outline btn-sm" onclick="saveSyncUrl()">Lưu cấu hình Sync</button>
         <button class="btn btn-success btn-sm" onclick="pushCloudBackup()">⬆️ Đẩy Backup</button>
         <button class="btn btn-soft-indigo btn-sm" onclick="pullCloudBackup()">⬇️ Kéo Backup</button>
+        <label class="flex" style="margin:0 0 0 6px;font-weight:600;font-size:0.82rem;">
+          <input type="checkbox" id="autoSyncCheckbox" onchange="toggleAutoSync()" style="width:auto;margin:0;" /> Tự động đồng bộ
+        </label>
+        <span class="pill" id="cloudRevBadge">rev: 0</span>
         <span id="cloudSyncMsg" class="muted"></span>
       </div>
     </div>
@@ -823,7 +829,10 @@ let state = JSON.parse(localStorage.getItem('mochiIELTS_v18') || 'null') || migr
   activeFolderId: 'fld_ielts',
   apiKey: '',
   model: 'gemini-2.5-flash',
-  syncUrl: '',
+  syncUrl: 'https://script.google.com/macros/s/AKfycbzJNr9B6DKkXOniNHcG9mhNAc4l37PCBJ4_ysOn3BYfBtuRJEtFkyMXoPnHr3EpGiwl/exec',
+  syncToken: 'Perrymoney12012006',
+  cloudRev: 0,
+  autoSync: true,
   daily: { date: getTodayStr(), wordIds: [], progress: {} },
   sr: {},
   skillDoneDates: {},
@@ -889,7 +898,7 @@ let hasAudioSignalForSpeaking = false;
 const dictAudioCache = {};
 let activeAudioEl = null;
 
-function saveState() { localStorage.setItem('mochiIELTS_v18', JSON.stringify(state)); }
+function saveState() { localStorage.setItem('mochiIELTS_v18', JSON.stringify(state)); scheduleAutoCloudPush(); }
 function shuffleArray(arr) {
   const a = arr.slice();
   for (let i=a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
@@ -935,6 +944,9 @@ function switchTab(name, btn) {
     document.getElementById('apiKeyInput').value = state.apiKey || '';
     document.getElementById('modelSelect').value = state.model || 'gemini-2.5-flash';
     document.getElementById('syncUrlInput').value = state.syncUrl || '';
+    document.getElementById('syncTokenInput').value = state.syncToken || '';
+    document.getElementById('autoSyncCheckbox').checked = state.autoSync !== false;
+    updateCloudRevBadge();
   }
 }
 
@@ -1755,12 +1767,14 @@ function renderStudyCard() {
     const { prompt: masked, expectedAnswer } = maskSentenceForMCQ(ex, w.word, { en: w.en, vi: w.vi, pos: w.pos, collocation: w.collocation });
     const answerForBlank = expectedAnswer || w.word;
     const safeAnswer = String(answerForBlank).replace(/'/g, "\\'");
+    const blankIdx = masked.indexOf('______');
+    const prefixBeforeBlank = blankIdx >= 0 ? masked.slice(0, blankIdx) : '';
     if (currentStudyIndex % 2 === 0) {
       const opts = shuffleArray([w, ...shuffleArray(getAllWords().filter(x => x.id !== w.id)).slice(0, 3)]);
       stage.innerHTML = `<span class="pill">Cấp 4: MCQ ngữ cảnh</span><p style="margin:10px 0;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">${masked}</p><div id="l4O"></div><div id="l4F"></div>`;
       opts.forEach(o => {
         const b = document.createElement('button');
-        const optLabel = o.id === w.id ? answerForBlank : o.word;
+        const optLabel = o.id === w.id ? answerForBlank : stripLeadingAuxFromTarget(o.word, prefixBeforeBlank);
         b.className = 'option-btn'; b.textContent = optLabel;
         b.onclick = () => {
           if (o.id === w.id) {
@@ -1962,36 +1976,149 @@ function renderSamplesList() {
   el.innerHTML = state.samples.length ? state.samples.map(s=>`<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><span class="pill">${s.type}</span> <b>${s.title}</b> <span class="pill green">Band ${s.band}</span> <span class="muted">${s.date}</span><div style="margin-top:4px;">${s.text}</div></div>`).join('') : 'Chưa có bài mẫu nào được lưu.';
 }
 function saveSettings() { state.apiKey = document.getElementById('apiKeyInput').value.trim(); state.model = document.getElementById('modelSelect').value; cachedWorkingModels = null; saveState(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!'; }
-function saveSyncUrl() { state.syncUrl = document.getElementById('syncUrlInput').value.trim(); saveState(); document.getElementById('cloudSyncMsg').textContent = '✅ Đã lưu URL!'; }
-async function pushCloudBackup() {
-  const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim(), msg = document.getElementById('cloudSyncMsg');
-  if (!url) return alert('Nhập Sync Endpoint URL trước!');
-  state.syncUrl = url; saveState(); msg.textContent = '⏳ Đang đẩy backup...';
-  try {
-    const isAppsScript = /script\.google\.com\/macros\//i.test(url);
-    const res = await fetch(url, {
-      method: 'POST',
-      mode: isAppsScript ? 'no-cors' : 'cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(state)
-    });
-    if (!isAppsScript && !res.ok) throw new Error(`HTTP ${res.status}`);
-    msg.textContent = isAppsScript
-      ? '✅ Đã gửi backup lên Apps Script! Hãy bấm "Kéo Backup" hoặc mở link /exec để xác nhận.'
-      : '✅ Đã đẩy backup thành công!';
-  } catch (e) { msg.textContent = `❌ Lỗi đẩy: ${e.message}`; }
+let autoPushTimer = null;
+let isApplyingRemoteState = false;
+
+function buildSyncEndpointUrl(rawUrl, token) {
+  const clean = String(rawUrl || '').trim();
+  if (!clean) return '';
+  const sep = clean.includes('?') ? '&' : '?';
+  return token ? `${clean}${sep}token=${encodeURIComponent(token)}` : clean;
 }
-async function pullCloudBackup() {
-  const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim(), msg = document.getElementById('cloudSyncMsg');
-  if (!url) return alert('Nhập Sync Endpoint URL trước!');
-  state.syncUrl = url; saveState(); msg.textContent = '⏳ Đang kéo backup...';
+
+function updateCloudRevBadge() {
+  const badge = document.getElementById('cloudRevBadge');
+  if (badge) badge.textContent = `rev: ${Number(state.cloudRev || 0)}`;
+}
+
+function saveSyncUrl() {
+  state.syncUrl = (document.getElementById('syncUrlInput')?.value || '').trim();
+  state.syncToken = (document.getElementById('syncTokenInput')?.value || '').trim();
+  state.autoSync = document.getElementById('autoSyncCheckbox')?.checked !== false;
+  saveState();
+  updateCloudRevBadge();
+  const msg = document.getElementById('cloudSyncMsg');
+  if (msg) msg.textContent = '✅ Đã lưu URL & Token!';
+}
+
+function toggleAutoSync() {
+  state.autoSync = document.getElementById('autoSyncCheckbox')?.checked !== false;
+  saveState();
+}
+
+function scheduleAutoCloudPush() {
+  if (isApplyingRemoteState || state.autoSync === false) return;
+  if (!state.syncUrl) return;
+  clearTimeout(autoPushTimer);
+  autoPushTimer = setTimeout(() => {
+    pushCloudBackup({ silent: true, retryOnConflict: true });
+  }, 1500);
+}
+
+function getSerializableBackupData() {
+  const { syncUrl, syncToken, cloudRev, autoSync, ...rest } = state;
+  return { ...rest, updatedAt: Date.now() };
+}
+
+async function pullCloudBackup(opts = {}) {
+  const silent = !!opts.silent;
+  const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim();
+  const token = (document.getElementById('syncTokenInput')?.value ?? state.syncToken ?? '').trim();
+  const msg = document.getElementById('cloudSyncMsg');
+  if (!url) {
+    if (!silent) alert('Nhập Sync Endpoint URL trước!');
+    return null;
+  }
+  state.syncUrl = url;
+  state.syncToken = token;
+  if (msg) msg.textContent = '⏳ Đang kéo backup...';
   try {
-    const res = await fetch(url);
+    const endpoint = buildSyncEndpointUrl(url, token);
+    const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const remote = await res.json();
-    if (remote && Array.isArray(remote.folders)) { state = { ...state, ...remote }; saveState(); renderDashboard(); renderFoldersAndSets(); msg.textContent = '✅ Đã kéo & khôi phục backup!'; }
-    else msg.textContent = '⚠️ Dữ liệu từ endpoint không đúng định dạng.';
-  } catch (e) { msg.textContent = `❌ Lỗi kéo: ${e.message}`; }
+    if (remote && remote.error) throw new Error(remote.error);
+
+    const remoteRev = Number(remote?.rev || 0);
+    const remoteData = remote?.data && Array.isArray(remote.data.folders)
+      ? remote.data
+      : (Array.isArray(remote?.folders) ? remote : null);
+
+    state.cloudRev = remoteRev;
+    updateCloudRevBadge();
+
+    if (remoteData) {
+      isApplyingRemoteState = true;
+      const keepApiKey = state.apiKey;
+      const keepModel = state.model;
+      state = {
+        ...state,
+        ...remoteData,
+        apiKey: remoteData.apiKey || keepApiKey,
+        model: remoteData.model || keepModel,
+        syncUrl: url,
+        syncToken: token,
+        cloudRev: remoteRev,
+        autoSync: state.autoSync !== false
+      };
+      localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
+      isApplyingRemoteState = false;
+      renderDashboard();
+      if (document.getElementById('tab-sets')?.classList.contains('active')) renderFoldersAndSets();
+      if (msg) msg.textContent = `✅ Đã kéo backup (rev ${remoteRev})!`;
+    } else {
+      localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
+      if (msg) msg.textContent = `ℹ️ Cloud đang trống (rev ${remoteRev}).`;
+    }
+    return remote;
+  } catch (e) {
+    isApplyingRemoteState = false;
+    if (msg) msg.textContent = `❌ Lỗi kéo: ${e.message}`;
+    return null;
+  }
+}
+
+async function pushCloudBackup(opts = {}) {
+  const silent = !!opts.silent;
+  const retryOnConflict = opts.retryOnConflict !== false;
+  const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim();
+  const token = (document.getElementById('syncTokenInput')?.value ?? state.syncToken ?? '').trim();
+  const msg = document.getElementById('cloudSyncMsg');
+  if (!url) {
+    if (!silent) alert('Nhập Sync Endpoint URL trước!');
+    return false;
+  }
+  state.syncUrl = url;
+  state.syncToken = token;
+  if (msg) msg.textContent = '⏳ Đang đẩy backup...';
+  try {
+    const endpoint = buildSyncEndpointUrl(url, token);
+    const baseRev = Number(state.cloudRev || 0);
+    const payload = { baseRev, data: getSerializableBackupData() };
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const out = await res.json();
+    if (out && out.error) {
+      if (retryOnConflict && /rev|đồng bộ lại|thay đổi/i.test(String(out.error))) {
+        await pullCloudBackup({ silent: true });
+        return pushCloudBackup({ silent, retryOnConflict: false });
+      }
+      throw new Error(out.error);
+    }
+    const nextRev = Number(out?.rev ?? (baseRev + 1));
+    state.cloudRev = nextRev;
+    localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
+    updateCloudRevBadge();
+    if (msg) msg.textContent = `✅ Đã đẩy backup (rev ${nextRev})!`;
+    return true;
+  } catch (e) {
+    if (msg) msg.textContent = `❌ Lỗi đẩy: ${e.message}`;
+    return false;
+  }
 }
 
 let spTimerInterval = null, spTimerSeconds = 120;
@@ -2008,7 +2135,8 @@ function toggleSpeakingTimer() {
 }
 function resetSpeakingTimer() { applySpeakingTimerPreset(); }
 
-applySpeakingTimerPreset(); syncDefaultIpa(); ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips();
+applySpeakingTimerPreset(); syncDefaultIpa(); ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips(); updateCloudRevBadge();
+if (state.autoSync !== false && state.syncUrl) { pullCloudBackup({ silent: true }); }
 </script>
 </body>
 </html>
