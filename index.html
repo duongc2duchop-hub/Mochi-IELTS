@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MochiIELTS Pro v18.1 Full v5.2 — Strict IELTS Band Descriptors (May 2023) · Folder/Set · SR · Excel Import · Audio UK/US</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f46e5"><link rel="apple-touch-icon" href="icon-192.png">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -382,7 +385,8 @@
       background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 680px;
       max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(15,23,42,0.2);
     }
-  </style>
+  @media(max-width:760px){.nav-group{position:fixed;bottom:0;left:0;right:0;flex-wrap:nowrap;overflow-x:auto;background:#fff;border-top:1px solid var(--border);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:70}.nav-btn{white-space:nowrap}main{padding-bottom:90px}input,textarea,select{font-size:16px!important}}
+</style>
 </head>
 <body>
 
@@ -400,8 +404,8 @@
     <button class="nav-btn" onclick="switchTab('samples', this)">Kho mẫu</button>
   </div>
   <div class="top-actions">
+    <span class="pill amber" id="fbSyncBadge">Firebase: Đang nối...</span>
     <button class="pill-btn soft" onclick="toggleWideMode()">⛶ Rộng / Toàn màn hình</button>
-    <button class="pill-btn amber" onclick="alert('Nhắc học đã bật: 07:00 · 12:00 · 23:00 hằng ngày!')">🔔 Nhắc 07/12/23h</button>
     <button class="pill-btn indigo" onclick="switchTab('settings', null)">Đồng bộ / API</button>
   </div>
 </header>
@@ -686,7 +690,7 @@
   <section id="tab-settings" class="tab-pane">
     <div class="card">
       <h2>⚙️ Đồng bộ & Cấu hình Gemini API Key</h2>
-      <p class="muted">Mọi dữ liệu (Folder, SET, SR, tiến độ 6 cấp độ, Streak, Kho mẫu) đều lưu tự động trên trình duyệt. Hệ thống sẽ <b>tự động chuyển đổi sang model Free khác còn lượt</b> nếu gặp giới hạn hoặc lỗi tạm thời.</p>
+      <p class="muted">Dữ liệu học tập tự động đồng bộ hai chiều qua <b>Firebase Realtime Database</b> (MochiLearning). API Key và Sync URL chỉ lưu cục bộ trên từng máy.</p>
       <label>Gemini API Key:</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
       <label>Model Gemini ưu tiên (Free Tier):</label>
@@ -700,15 +704,21 @@
       <span id="saveMsg" class="muted" style="margin-left:10px;"></span>
 
       <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+      <h3>🔥 Firebase Realtime Auto-Sync</h3>
+      <div class="flex">
+        <button class="btn btn-success btn-sm" onclick="pushFirebaseNow(true)">⬆️ Đẩy Firebase ngay</button>
+        <button class="btn btn-outline btn-sm" onclick="pullFirebaseNow(true)">⬇️ Kéo Firebase ngay</button>
+        <span id="cloudSyncMsg" class="muted"></span>
+      </div>
+
+      <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
       <h3>☁️ Cloud Backup Endpoint (Tùy chọn)</h3>
       <p class="muted">Nếu bạn có endpoint JSON (Google Apps Script / Worker / REST), có thể đẩy/kéo backup ngoài `localStorage`.</p>
       <label>Sync Endpoint URL:</label>
       <input type="url" id="syncUrlInput" placeholder="https://..." />
       <div class="flex">
-        <button class="btn btn-outline btn-sm" onclick="saveSyncUrl()">Lưu URL</button>
-        <button class="btn btn-success btn-sm" onclick="pushCloudBackup()">⬆️ Đẩy Backup</button>
-        <button class="btn btn-soft-indigo btn-sm" onclick="pullCloudBackup()">⬇️ Kéo Backup</button>
-        <span id="cloudSyncMsg" class="muted"></span>
+        <button class="btn btn-outline btn-sm" onclick="saveSyncUrl()">Lưu và đồng bộ</button>
+        <button class="btn btn-success btn-sm" onclick="autoSync()">Đồng bộ ngay</button>
       </div>
     </div>
   </section>
@@ -746,6 +756,19 @@
 </div>
 
 <script>
+// ===================== FIREBASE CONFIG =====================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDmHe_Vx_9or2Cmw-YKUb13x9M0ZILDD60",
+  authDomain: "mochilearning-7b2a2.firebaseapp.com",
+  databaseURL: "https://mochclearning-7b2a2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mochilearning-7b2a2",
+  storageBucket: "mochilearning-7b2a2.firebasestorage.app",
+  messagingSenderId: "578665390853",
+  appId: "1:578665390853:web:e824077c5e6d76f5324d6c",
+  measurementId: "G-13HW9GZ1Q7"
+};
+const FB_STATE_PATH = 'mochiIELTS/v18/state';
+
 // ===================== DEFAULT DATA =====================
 const DEFAULT_FOLDERS = [
   {
@@ -824,6 +847,7 @@ let state = JSON.parse(localStorage.getItem('mochiIELTS_v18') || 'null') || migr
   apiKey: '',
   model: 'gemini-2.5-flash',
   syncUrl: '',
+  updatedAt: 0,
   daily: { date: getTodayStr(), wordIds: [], progress: {} },
   sr: {},
   skillDoneDates: {},
@@ -832,6 +856,7 @@ let state = JSON.parse(localStorage.getItem('mochiIELTS_v18') || 'null') || migr
   samples: []
 };
 if (!state.sr) state.sr = {};
+if (!state.updatedAt) state.updatedAt = 0;
 
 function getSrEntry(wordId) {
   if (!state.sr[wordId]) {
@@ -844,6 +869,7 @@ function isWordDue(wordId) {
 }
 function reviewWordSR(wordId, quality) {
   const entry = getSrEntry(wordId);
+  if (entry.last === getTodayStr() && (quality !== 'again' || entry.lastQ === 'again')) return;
   let interval = entry.intervalDays || 0;
   let ef = entry.easeFactor || 2.5;
   let reps = entry.reps || 0;
@@ -851,7 +877,7 @@ function reviewWordSR(wordId, quality) {
   else if (quality === 'hard') { reps = Math.max(1, reps); interval = reps === 0 ? 1 : Math.max(1, Math.round(interval * 1.2)); ef = Math.max(1.3, ef - 0.15); }
   else if (quality === 'good') { reps += 1; interval = reps === 1 ? 1 : (reps === 2 ? 3 : Math.round(interval * ef)); }
   else if (quality === 'easy') { reps += 1; ef = Math.min(3.0, ef + 0.15); interval = reps === 1 ? 4 : Math.round(interval * ef * 1.3); }
-  state.sr[wordId] = { intervalDays: interval, easeFactor: ef, reps, dueDate: addDaysStr(interval) };
+  state.sr[wordId] = { intervalDays: interval, easeFactor: ef, reps, dueDate: addDaysStr(interval), last: getTodayStr(), lastQ: quality };
   saveState();
 }
 
@@ -874,7 +900,7 @@ function syncDefaultIpa() {
     }
   })));
   if (!state.model || state.model === 'gemini-2.0-flash') { state.model = 'gemini-2.5-flash'; changed = true; }
-  if (changed) saveState();
+  if (changed) writeLocal();
 }
 
 let currentStudyList = [], currentStudyIndex = 0, currentStudyLevel = 1;
@@ -889,7 +915,199 @@ let hasAudioSignalForSpeaking = false;
 const dictAudioCache = {};
 let activeAudioEl = null;
 
-function saveState() { localStorage.setItem('mochiIELTS_v18', JSON.stringify(state)); }
+function cleanData(v, k) {
+  if (k === 'apiKey' || k === 'syncUrl') return v;
+  if (typeof v === 'string') { v = v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/&(?=#|\w+;)/g,'＆'); return /id$/i.test(k||'') ? v.replace(/['\\]/g,'') : v; }
+  if (v && typeof v === 'object') for (const key of Object.keys(v)) v[key] = cleanData(v[key], key);
+  return v;
+}
+
+// ===================== FIREBASE REALTIME AUTO-SYNC =====================
+let fbDb = null, fbRef = null, fbApplyingRemote = false, fbPushTimer = null;
+let userTouched = false, editCount = 0, pushTimer = null, syncing = false;
+['pointerdown','keydown'].forEach(t => document.addEventListener(t, () => userTouched = true, true));
+
+function setFirebaseBadge(text, cls = 'amber') {
+  const b = document.getElementById('fbSyncBadge');
+  if (!b) return;
+  b.textContent = text;
+  b.className = 'pill ' + cls;
+}
+function syncMsg(t) {
+  const m = document.getElementById('cloudSyncMsg');
+  if (m) m.textContent = t;
+}
+function publicState() {
+  const { apiKey, syncUrl, ...rest } = state;
+  return rest;
+}
+function normalizeCloudState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const { apiKey, syncUrl, ...safe } = raw;
+  const merged = cleanData(safe);
+  if (Array.isArray(merged.folders)) {
+    merged.folders = merged.folders.map(f => ({
+      ...f,
+      sets: Array.isArray(f.sets) ? f.sets.map(s => ({
+        ...s,
+        words: Array.isArray(s.words) ? s.words : []
+      })) : []
+    }));
+  }
+  if (!merged.sr || typeof merged.sr !== 'object') merged.sr = {};
+  if (!merged.daily || typeof merged.daily !== 'object') merged.daily = { date: getTodayStr(), wordIds: [], progress: {} };
+  if (!merged.daily.progress || typeof merged.daily.progress !== 'object') merged.daily.progress = {};
+  if (!merged.skillDoneDates || typeof merged.skillDoneDates !== 'object') merged.skillDoneDates = {};
+  if (!merged.history || typeof merged.history !== 'object') merged.history = {};
+  if (!Array.isArray(merged.samples)) merged.samples = [];
+  return merged;
+}
+function writeLocal() {
+  localStorage.setItem('mochiIELTS_v18', JSON.stringify(state));
+}
+function scheduleFirebasePush() {
+  if (!fbRef || fbApplyingRemote) return;
+  clearTimeout(fbPushTimer);
+  fbPushTimer = setTimeout(() => pushFirebaseNow(false), 1500);
+}
+async function pushFirebaseNow(manual = false) {
+  if (!fbRef) return;
+  try {
+    setFirebaseBadge('Firebase: Đang lưu...', 'amber');
+    const payload = publicState();
+    payload.updatedAt = Date.now();
+    state.updatedAt = payload.updatedAt;
+    writeLocal();
+    await fbRef.set(payload);
+    localStorage.removeItem('mochi_dirty');
+    const timeStr = new Date().toLocaleTimeString('vi-VN');
+    setFirebaseBadge('Firebase: Đã lưu ' + timeStr, 'green');
+    if (manual) syncMsg('✅ Đã đẩy Firebase lúc ' + timeStr);
+  } catch (e) {
+    setFirebaseBadge('Firebase: Lỗi ghi', 'red');
+    if (manual) syncMsg('❌ Lỗi đẩy Firebase: ' + e.message);
+  }
+}
+async function pullFirebaseNow(manual = false) {
+  if (!fbRef) return;
+  try {
+    const snap = await fbRef.get();
+    if (!snap.exists()) {
+      await pushFirebaseNow(manual);
+      return;
+    }
+    applyFirebaseSnapshot(snap.val(), manual);
+  } catch (e) {
+    setFirebaseBadge('Firebase: Lỗi đọc', 'red');
+    if (manual) syncMsg('❌ Lỗi kéo Firebase: ' + e.message);
+  }
+}
+function applyFirebaseSnapshot(remote, manual = false) {
+  const safe = normalizeCloudState(remote);
+  if (!safe) return;
+  const remoteTs = Number(safe.updatedAt || 0);
+  const localTs = Number(state.updatedAt || 0);
+  if (!manual && remoteTs <= localTs) {
+    setFirebaseBadge('Firebase: Đồng bộ', 'green');
+    return;
+  }
+  fbApplyingRemote = true;
+  const keepApiKey = state.apiKey;
+  const keepModel = state.model;
+  const keepSyncUrl = state.syncUrl;
+  state = {
+    ...state,
+    ...safe,
+    apiKey: keepApiKey,
+    model: keepModel || safe.model || 'gemini-2.5-flash',
+    syncUrl: keepSyncUrl,
+    updatedAt: Math.max(remoteTs, localTs)
+  };
+  writeLocal();
+  localStorage.removeItem('mochi_dirty');
+  currentStudyList = [];
+  renderDashboard();
+  if (document.getElementById('tab-sets')?.classList.contains('active')) renderFoldersAndSets();
+  if (document.getElementById('tab-samples')?.classList.contains('active')) renderSamplesList();
+  const timeStr = new Date().toLocaleTimeString('vi-VN');
+  setFirebaseBadge('Firebase: Đã đồng bộ ' + timeStr, 'green');
+  if (manual) syncMsg('✅ Đã kéo bản mới nhất từ Firebase lúc ' + timeStr);
+  setTimeout(() => { fbApplyingRemote = false; }, 120);
+}
+function initFirebaseAutoSync() {
+  if (typeof firebase === 'undefined' || !FIREBASE_CONFIG.databaseURL) {
+    setFirebaseBadge('Firebase: Offline', 'red');
+    return;
+  }
+  try {
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    fbDb = app.database();
+    fbRef = fbDb.ref(FB_STATE_PATH);
+    setFirebaseBadge('Firebase: Đang nối...', 'amber');
+
+    fbRef.on('value', (snap) => {
+      if (!snap.exists()) {
+        if (state.folders?.length) pushFirebaseNow(false);
+        else setFirebaseBadge('Firebase: Trống', 'amber');
+        return;
+      }
+      applyFirebaseSnapshot(snap.val(), false);
+    }, (err) => {
+      setFirebaseBadge('Firebase: Lỗi quyền', 'red');
+      syncMsg('❌ Firebase Rules/kết nối: ' + err.message);
+    });
+  } catch (e) {
+    setFirebaseBadge('Firebase: Lỗi khởi tạo', 'red');
+  }
+}
+
+function saveState() {
+  state.updatedAt = Date.now();
+  cleanData(state);
+  writeLocal();
+  scheduleFirebasePush();
+  if (!userTouched) return;
+  editCount++;
+  localStorage.setItem('mochi_dirty','1');
+  if (state.syncUrl) {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(autoSync, 3000);
+  }
+}
+function applyRemote(data, rev) {
+  localStorage.setItem('mochi_before_sync', JSON.stringify(publicState()));
+  const safe = normalizeCloudState(data) || {};
+  state = { ...state, ...safe, updatedAt: Date.now() };
+  writeLocal();
+  localStorage.setItem('mochi_rev', rev);
+  localStorage.removeItem('mochi_dirty');
+  currentStudyList = [];
+  renderDashboard();
+  renderFoldersAndSets();
+  scheduleFirebasePush();
+}
+async function autoSync() {
+  const url = state.syncUrl; if (!url || syncing || !navigator.onLine) return;
+  syncing = true;
+  try {
+    const res = await fetch(url, { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const remote = await res.json(); if (remote.error) throw new Error(remote.error);
+    const rev = Number(localStorage.getItem('mochi_rev') || 0);
+    let dirty = !!localStorage.getItem('mochi_dirty');
+    if (remote.rev > rev && remote.data) {
+      if (!dirty || confirm('Thiết bị khác đã thay đổi dữ liệu.\nOK: lấy bản trên cloud.\nHủy: giữ bản trên máy này (ghi đè cloud).')) { applyRemote(remote.data, remote.rev); dirty = false; }
+    }
+    if (dirty || !remote.rev) {
+      const sent = editCount;
+      const p = await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ baseRev: remote.rev, data: publicState() }) })).json();
+      if (p.error) throw new Error(p.error);
+      localStorage.setItem('mochi_rev', p.rev);
+      if (sent === editCount) localStorage.removeItem('mochi_dirty'); else pushTimer = setTimeout(autoSync, 3000);
+    }
+    syncMsg('✅ Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN'));
+  } catch (e) { syncMsg('❌ Chưa đồng bộ được: ' + e.message); }
+  finally { syncing = false; }
+}
 function shuffleArray(arr) {
   const a = arr.slice();
   for (let i=a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
@@ -1014,11 +1232,11 @@ async function callGeminiCore(promptText, wantJSON = false) {
       if (wantJSON) body.generationConfig = { responseMimeType: 'application/json' };
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (res.ok) {
-        if (state.model !== m) { state.model = m; saveState(); }
+        if (state.model !== m) { state.model = m; writeLocal(); }
         const data = await res.json();
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || (wantJSON ? '{}' : '');
-        if (!wantJSON) return text;
-        return JSON.parse(text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+        if (!wantJSON) return cleanData(text);
+        return cleanData(JSON.parse(text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim()));
       }
       if ([400, 401, 403].includes(res.status)) throw new Error('API Key chưa hợp lệ hoặc chưa được kích hoạt.');
     } catch (e) { if (String(e.message).includes('API Key')) throw e; }
@@ -1261,9 +1479,9 @@ async function gradeWritingAI() {
   const facts = computeTextFacts(essay, writingTargetWords);
   const st = document.getElementById('wStatusMsg'); st.innerHTML = `<span class="pill amber">⏳ Đang chấm độc lập...</span>`;
   writingUpgradeCache = {}; activeWritingUpgradeBand = null;
-  state.skillDoneDates[getTodayStr()] = true; saveState();
   try {
     const raw = await callGeminiJSON(`${IELTS_WRITING_RUBRIC_STRICT}\nChấm ${taskType} bằng TIẾNG VIỆT. Đề: ${promptText}\nFacts: ${JSON.stringify(facts)}\nBài: ${essay}\nJSON: {"mode":"writing","fact_check":${JSON.stringify(facts)},"descriptor_caps":[],"criteria":[{"code":"${firstCode}","score":"","comment":""},{"code":"CC","score":"","comment":""},{"code":"LR","score":"","comment":""},{"code":"GRA","score":"","comment":""}],"due_vocab_audit":{},"error_groups":{"vocab":[],"grammar":[],"cohesion":[],"spelling":[],"logic":[],"off_topic":[]},"overall_band":"","overall_rationale":"","prompt_analysis":"","off_topic_audit":"","logic_audit":""}`);
+    state.skillDoneDates[getTodayStr()] = true; saveState();
     lastWritingResult = normalizeGradingResult(raw, 'writing', firstCode, facts, promptText, writingTargetWords);
     st.innerHTML = ''; renderStructuredFeedbackUI('wResultContainer', lastWritingResult, 'writing', writingTargetWords, 'all');
   } catch (e) { st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message}</div>`; }
@@ -1314,9 +1532,9 @@ async function gradeSpeakingAI() {
   const facts = computeTextFacts(tr, speakingTargetWords);
   const st = document.getElementById('spStatusMsg'); st.innerHTML = `<span class="pill amber">⏳ Đang chấm độc lập...</span>`;
   speakingUpgradeCache = {}; activeSpeakingUpgradeBand = null;
-  state.skillDoneDates[getTodayStr()] = true; saveState();
   try {
     const raw = await callGeminiJSON(`${IELTS_SPEAKING_RUBRIC_STRICT}\nChấm Speaking Part ${currentSpeakingPart} bằng TIẾNG VIỆT. Câu hỏi: ${p}\nAudio: ${hasAudioSignalForSpeaking?'CÓ':'KHÔNG'}\nFacts: ${JSON.stringify(facts)}\nTranscript: ${tr}\nJSON: {"mode":"speaking","fact_check":${JSON.stringify(facts)},"descriptor_caps":[],"criteria":[{"code":"FC","score":"","comment":""},{"code":"LR","score":"","comment":""},{"code":"GRA","score":"","comment":""},{"code":"PR","score":"","comment":""}],"due_vocab_audit":{},"error_groups":{"vocab":[],"grammar":[],"cohesion":[],"spelling":[],"logic":[],"off_topic":[]},"overall_band":"","overall_rationale":"","prompt_analysis":"","off_topic_audit":"","logic_audit":""}`);
+    state.skillDoneDates[getTodayStr()] = true; saveState();
     lastSpeakingResult = normalizeGradingResult(raw, 'speaking', 'FC', facts, p, speakingTargetWords);
     st.innerHTML = ''; renderStructuredFeedbackUI('spResultContainer', lastSpeakingResult, 'speaking', speakingTargetWords, 'all');
   } catch (e) { st.innerHTML = `<div class="feedback-box warn">⚠️ ${e.message}</div>`; }
@@ -1362,8 +1580,11 @@ function renderDashboard() {
   }
   document.getElementById('box-sw').checked = swDone; document.getElementById('chk-sw').classList.toggle('done', swDone);
   document.getElementById('stat-sw').textContent = swDone ? 'Đã xong ✅' : 'Chưa xong'; document.getElementById('stat-sw').className = 'pill ' + (swDone?'green':'amber');
-  if (mastered === totalTarget && totalTarget > 0 && swDone && !state.history[today]) { state.history[today] = true; state.streak = (state.streak||0) + 1; saveState(); }
-  document.getElementById('streakBadge').textContent = `🔥 Streak: ${state.streak||0} ngày`;
+  if (mastered === totalTarget && totalTarget > 0 && swDone && !state.history[today]) { state.history[today] = true; state.streak = (state.streak||0) + 1; writeLocal(); scheduleFirebasePush(); }
+  let n = 0; const d0 = state.history[today] ? 0 : 1;
+  while (state.history[addDaysStr(-(n + d0))]) n++;
+  state.streak = n;
+  document.getElementById('streakBadge').textContent = `🔥 Streak: ${n} ngày`;
   const dates = Object.keys(state.history).sort().reverse();
   document.getElementById('historyLog').innerHTML = dates.length ? dates.map(d => `<span class="pill green">✅ ${d}</span>`).join('') : '<span class="muted">Chưa có ngày nào hoàn thành.</span>';
 }
@@ -1500,7 +1721,7 @@ function renderWordsTable() {
 }
 function deleteWord(setId, idx) { if (!confirm('Xóa từ này?')) return; state.folders.forEach(f=>f.sets.forEach(s=>{if(s.id===setId)s.words.splice(idx,1);})); saveState(); renderFoldersAndSets(); }
 function studySpecificSet(setId) { switchTab('study', document.querySelectorAll('.nav-btn')[2]); populateStudyDropdown(); document.getElementById('studySourceSelect').value=setId; initStudySession(); }
-function exportAllData() { const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='MochiIELTS_Pro_v18_1_Backup.json'; a.click(); }
+function exportAllData() { const blob = new Blob([JSON.stringify(publicState(),null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='MochiIELTS_Pro_v18_1_Backup.json'; a.click(); }
 
 function populateStudyDropdown() {
   const s = document.getElementById('studySourceSelect'), prev = s.value;
@@ -1580,7 +1801,7 @@ function renderStudyCard() {
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          if (inp.dataset.checked === '1') nextStudyWord();
+          if (inp.dataset.checked) nextStudyWord();
           else checkLevel3(w.id, w.word);
         }
       });
@@ -1610,7 +1831,7 @@ function renderStudyCard() {
         inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            if (inp.dataset.checked === '1') nextStudyWord();
+            if (inp.dataset.checked) nextStudyWord();
             else checkLevel4(w.id, w.word);
           }
         });
@@ -1790,38 +2011,8 @@ function renderSamplesList() {
   const el = document.getElementById('samplesListContainer');
   el.innerHTML = state.samples.length ? state.samples.map(s=>`<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><span class="pill">${s.type}</span> <b>${s.title}</b> <span class="pill green">Band ${s.band}</span> <span class="muted">${s.date}</span><div style="margin-top:4px;">${s.text}</div></div>`).join('') : 'Chưa có bài mẫu nào được lưu.';
 }
-function saveSettings() { state.apiKey = document.getElementById('apiKeyInput').value.trim(); state.model = document.getElementById('modelSelect').value; cachedWorkingModels = null; saveState(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!'; }
-function saveSyncUrl() { state.syncUrl = document.getElementById('syncUrlInput').value.trim(); saveState(); document.getElementById('cloudSyncMsg').textContent = '✅ Đã lưu URL!'; }
-async function pushCloudBackup() {
-  const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim(), msg = document.getElementById('cloudSyncMsg');
-  if (!url) return alert('Nhập Sync Endpoint URL trước!');
-  state.syncUrl = url; saveState(); msg.textContent = '⏳ Đang đẩy backup...';
-  try {
-    const isAppsScript = /script\.google\.com\/macros\//i.test(url);
-    const res = await fetch(url, {
-      method: 'POST',
-      mode: isAppsScript ? 'no-cors' : 'cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(state)
-    });
-    if (!isAppsScript && !res.ok) throw new Error(`HTTP ${res.status}`);
-    msg.textContent = isAppsScript
-      ? '✅ Đã gửi backup lên Apps Script! Hãy bấm "Kéo Backup" hoặc mở link /exec để xác nhận.'
-      : '✅ Đã đẩy backup thành công!';
-  } catch (e) { msg.textContent = `❌ Lỗi đẩy: ${e.message}`; }
-}
-async function pullCloudBackup() {
-  const url = (document.getElementById('syncUrlInput')?.value || state.syncUrl || '').trim(), msg = document.getElementById('cloudSyncMsg');
-  if (!url) return alert('Nhập Sync Endpoint URL trước!');
-  state.syncUrl = url; saveState(); msg.textContent = '⏳ Đang kéo backup...';
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const remote = await res.json();
-    if (remote && Array.isArray(remote.folders)) { state = { ...state, ...remote }; saveState(); renderDashboard(); renderFoldersAndSets(); msg.textContent = '✅ Đã kéo & khôi phục backup!'; }
-    else msg.textContent = '⚠️ Dữ liệu từ endpoint không đúng định dạng.';
-  } catch (e) { msg.textContent = `❌ Lỗi kéo: ${e.message}`; }
-}
+function saveSettings() { state.apiKey = document.getElementById('apiKeyInput').value.trim(); state.model = document.getElementById('modelSelect').value; cachedWorkingModels = null; writeLocal(); document.getElementById('saveMsg').textContent = '✅ Đã lưu!'; }
+function saveSyncUrl() { state.syncUrl = document.getElementById('syncUrlInput').value.trim(); localStorage.removeItem('mochi_rev'); writeLocal(); autoSync(); }
 
 let spTimerInterval = null, spTimerSeconds = 120;
 function formatTimerSec(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
@@ -1838,6 +2029,11 @@ function toggleSpeakingTimer() {
 function resetSpeakingTimer() { applySpeakingTimerPreset(); }
 
 applySpeakingTimerPreset(); syncDefaultIpa(); ensureDaily20(); renderDashboard(); renderWritingTargetChips(); renderSpeakingTargetChips();
+initFirebaseAutoSync();
+if (state.syncUrl) autoSync();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && fbRef) pullFirebaseNow(false); if (state.syncUrl) autoSync(); });
+window.addEventListener('online', () => { if (fbRef) pullFirebaseNow(false); if (state.syncUrl) autoSync(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
