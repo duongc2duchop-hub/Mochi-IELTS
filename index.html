@@ -1335,11 +1335,16 @@ function renderDashboard() {
   const allWords = getAllWords();
   document.getElementById('dueCountBadge').textContent = `Due SR: ${allWords.filter(w=>isWordDue(w.id)).length} từ`;
   const map = {}; allWords.forEach(w => map[w.id] = w);
+  const validWords = (state.daily.wordIds || []).map(id => map[id]).filter(Boolean);
+  if (allWords.length > 0 && validWords.length === 0) {
+    regenerateDaily20(true);
+    return;
+  }
   let c=[0,0,0,0,0,0], mastered=0;
   const listEl = document.getElementById('dailyWordList'); listEl.innerHTML = '';
-  const totalTarget = Math.min(20, state.daily.wordIds.length);
-  state.daily.wordIds.forEach(id => {
-    const w = map[id]; if (!w) return;
+  const totalTarget = Math.min(20, validWords.length);
+  validWords.forEach(w => {
+    const id = w.id;
     const p = state.daily.progress[id] || {};
     for (let i=1;i<=6;i++) if (p['l'+i]) c[i-1]++;
     const done = p.l1 && p.l2 && p.l3 && p.l4 && p.l5 && p.l6;
@@ -1792,9 +1797,17 @@ async function pushCloudBackup() {
   if (!url) return alert('Nhập Sync Endpoint URL trước!');
   state.syncUrl = url; saveState(); msg.textContent = '⏳ Đang đẩy backup...';
   try {
-    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    msg.textContent = '✅ Đã đẩy backup thành công!';
+    const isAppsScript = /script\.google\.com\/macros\//i.test(url);
+    const res = await fetch(url, {
+      method: 'POST',
+      mode: isAppsScript ? 'no-cors' : 'cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(state)
+    });
+    if (!isAppsScript && !res.ok) throw new Error(`HTTP ${res.status}`);
+    msg.textContent = isAppsScript
+      ? '✅ Đã gửi backup lên Apps Script! Hãy bấm "Kéo Backup" hoặc mở link /exec để xác nhận.'
+      : '✅ Đã đẩy backup thành công!';
   } catch (e) { msg.textContent = `❌ Lỗi đẩy: ${e.message}`; }
 }
 async function pullCloudBackup() {
